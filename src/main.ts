@@ -751,29 +751,63 @@ function applyPaidUnlock(token, message) {
   void attemptApprovedPdfDownload();
 }
 
+function pointGreenButtonAtReadyFile() {
+  const btn = document.getElementById("btn-download-cv-pdf");
+  if (!(btn instanceof HTMLElement) || window.__qcPdfBusy) return;
+  btn.textContent = qcT("pdfClickToSave", "לחצו כאן להורדת הקובץ");
+  btn.removeAttribute("disabled");
+  btn.setAttribute("aria-busy", "false");
+}
+
+/** Save a PDF that is already built. Call this in the click turn, before any await. */
+async function savePendingPdfNow() {
+  const file = pendingPdf;
+  if (!file?.blob) return false;
+  const status = document.getElementById("download-status");
+  const mode = await savePdfFileOnly(file.blob, file.filename);
+  if (mode === "aborted") {
+    if (status) status.textContent = "";
+    return true;
+  }
+  if (status) status.textContent = qcT("downloadStarted", "ההורדה התחילה.");
+  return true;
+}
+
 async function attemptApprovedPdfDownload() {
   const status = document.getElementById("download-status");
   const mobile = isMobileClient();
   if (status) {
     status.textContent = mobile
       ? qcT("autoDownloadTryMobile", "מכין PDF… אם לא נפתח שיתוף/הורדה, לחצו על הכפתור הירוק.")
-      : qcT("autoDownloadTry", "מנסה להוריד אוטומטית... אם זה לא מתחיל, לחצו על הכפתור הירוק.");
+      : qcT("autoDownloadTry", "מכין את הקובץ... לחצו על הכפתור הירוק כדי לשמור אותו.");
   }
   try {
-    // iPad/iPhone: prepare only, then ask for a fresh tap (gesture required).
+    await preparePendingPdf();
+    pointGreenButtonAtReadyFile();
+    // iPad/iPhone: the save itself needs a fresh tap.
     if (mobile) {
-      await preparePendingPdf();
       openPdfReadySheet();
       if (status) {
         status.textContent = qcT(
           "downloadReadyMobile",
-          "ה-PDF מוכן. אם לא נשמר — לחצו שוב על הכפתור הירוק.",
+          "ה-PDF מוכן. לחצו «שמור PDF לקבצים».",
         );
       }
       return;
     }
-    await runHighResExport();
-    if (status) status.textContent = qcT("downloadStarted", "ההורדה התחילה.");
+    // Approval arrives from a poll, so this save is outside a click and the
+    // browser often drops it. The green button saves the same ready file.
+    try {
+      await savePdfFileOnly(pendingPdf.blob, pendingPdf.filename);
+    } catch {
+      /* the green button still has the file */
+    }
+    if (status) {
+      status.textContent = qcT(
+        "pdfClickIfMissing",
+        "הקובץ מוכן. אם הוא לא ירד, לחצו על הכפתור הירוק.",
+      );
+    }
   } catch {
     if (status) status.textContent = qcT("clickGreenDownload", "לחצו על הכפתור הירוק להורדת ה-PDF.");
   }
@@ -1216,10 +1250,26 @@ function onOrderBumpChange() {
 }
 
 async function runHighResExport() {
+  const status = document.getElementById("download-status");
+  if (pendingPdf?.blob && !isMobileClient()) {
+    try {
+      await savePendingPdfNow();
+    } catch {
+      if (status) status.textContent = qcT("downloadFailed", "ההורדה נכשלה. נסו שוב.");
+    }
+    return;
+  }
   const busyAt = Number(window.__qcPdfBusyAt || 0);
   const lockMs = isMobileClient() ? 45000 : 90000;
-  if (window.__qcPdfBusy && busyAt && Date.now() - busyAt < lockMs) return;
-  const status = document.getElementById("download-status");
+  if (window.__qcPdfBusy && busyAt && Date.now() - busyAt < lockMs) {
+    if (status) {
+      status.textContent = qcT(
+        "pdfClickIfMissing",
+        "הקובץ מוכן. אם הוא לא ירד, לחצו על הכפתור הירוק.",
+      );
+    }
+    return;
+  }
   if (status) {
     status.textContent = isMobileClient()
       ? qcT("preparingPdfMobile", "מכין PDF באיכות מלאה לתצוגה שלכם…")
@@ -1227,12 +1277,22 @@ async function runHighResExport() {
   }
   try {
     await preparePendingPdf();
+    pointGreenButtonAtReadyFile();
     if (isMobileClient()) {
       openPdfReadySheet();
       return;
     }
-    await savePdfFileOnly(pendingPdf.blob, pendingPdf.filename);
-    if (status) status.textContent = qcT("downloadStarted", "ההורדה התחילה.");
+    try {
+      await savePdfFileOnly(pendingPdf.blob, pendingPdf.filename);
+    } catch {
+      /* the next green click saves the file that is already built */
+    }
+    if (status) {
+      status.textContent = qcT(
+        "pdfClickIfMissing",
+        "הקובץ מוכן. אם הוא לא ירד, לחצו שוב על הכפתור הירוק.",
+      );
+    }
   } catch {
     if (status) status.textContent = qcT("downloadFailed", "ההורדה נכשלה. נסו שוב.");
   }
@@ -1299,6 +1359,25 @@ function openCheckoutModal() {
     applyPackUi();
     showDownloadStep();
     startPaidSessionTimer();
+    const status = document.getElementById("download-status");
+    if (pendingPdf?.blob) {
+      pointGreenButtonAtReadyFile();
+      if (status) {
+        status.textContent = qcT("pdfClickIfMissing", "הקובץ מוכן. לחצו על הכפתור הירוק להורדה.");
+      }
+    } else if (!window.__qcPdfBusy) {
+      if (status) status.textContent = qcT("preparingPdf", "מכין קובץ PDF...");
+      void preparePendingPdf()
+        .then(() => {
+          pointGreenButtonAtReadyFile();
+          if (status) {
+            status.textContent = qcT("pdfClickIfMissing", "הקובץ מוכן. לחצו על הכפתור הירוק להורדה.");
+          }
+        })
+        .catch(() => {
+          if (status) status.textContent = qcT("clickGreenDownload", "לחצו על הכפתור הירוק להורדת ה-PDF.");
+        });
+    }
     return;
   }
   openModal();
@@ -1345,6 +1424,12 @@ async function onPaidDownloadCvPdf(e) {
   }
   const status = document.getElementById("download-status");
   try {
+    // Desktop: the file is already built after approval. Save it in this click,
+    // before another capture, or the browser drops the download.
+    if (pendingPdf?.blob && !isMobileClient()) {
+      await savePendingPdfNow();
+      return;
+    }
     // iPad/iPhone: share/save must run in the same user-gesture turn.
     if (isMobileClient()) {
       if (!pendingPdf?.blob) {
@@ -1402,9 +1487,18 @@ async function onPaidDownloadCvPdf(e) {
 
 function downloadFormat(kind) {
   if (!assertCheckoutReady()) return;
-  if (kind === "pdf" && window.__qcPdfBusy) {
+  if (kind === "pdf" && window.__qcPdfBusy && !pendingPdf?.blob) {
     const busyAt = Number(window.__qcPdfBusyAt || 0);
-    if (busyAt && Date.now() - busyAt < 90000) return;
+    if (busyAt && Date.now() - busyAt < 90000) {
+      const status = document.getElementById("download-status");
+      if (status) {
+        status.textContent = qcT(
+          "pdfClickIfMissing",
+          "הקובץ מוכן. אם הוא לא ירד, לחצו על הכפתור הירוק.",
+        );
+      }
+      return;
+    }
   }
   if (!isUnlocked()) {
     openCheckoutModal();

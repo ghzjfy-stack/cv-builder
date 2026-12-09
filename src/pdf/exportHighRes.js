@@ -1102,7 +1102,7 @@ async function downloadPdfBlob(blob, filename, pdf) {
         a.style.display = "none";
         document.body.appendChild(a);
         a.click();
-        a.remove();
+        setTimeout(() => a.remove(), 1500);
       }
       return "ios-viewer";
     }
@@ -1115,7 +1115,7 @@ async function downloadPdfBlob(blob, filename, pdf) {
     a.style.display = "none";
     document.body.appendChild(a);
     a.click();
-    a.remove();
+    setTimeout(() => a.remove(), 1500);
     return "anchor";
   } catch {
     throw new Error("pdf-download-failed");

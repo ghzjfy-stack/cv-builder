@@ -701,6 +701,11 @@ async function proceedToPayment() {
     } catch {
       created = { ok: false, error: qcT("orderOpenFail", "לא הצלחנו לפתוח הזמנה. נסו שוב.") };
     }
+    if (created.paid === true || String(created.status || "").toUpperCase() === "PAID") {
+      persistManualOrderId("");
+      applyPaidUnlock(created.token, qcT("paySuccess", "התשלום אושר בהצלחה!"));
+      return created;
+    }
     if (!created.ok || !created.order_id) {
       if (existingId) {
         void startManualOrderPolling(existingId);
@@ -754,6 +759,12 @@ function pointGreenButtonAtReadyFile() {
   btn.textContent = qcT("pdfClickToSave", "לחצו כאן להורדת הקובץ");
   btn.removeAttribute("disabled");
   btn.setAttribute("aria-busy", "false");
+  if (btn instanceof HTMLAnchorElement && pendingPdf?.blob && !isMobileClient()) {
+    if (pendingPdf.objectUrl) URL.revokeObjectURL(pendingPdf.objectUrl);
+    pendingPdf.objectUrl = URL.createObjectURL(pendingPdf.blob);
+    btn.href = pendingPdf.objectUrl;
+    btn.setAttribute("download", "QuickCV.pdf");
+  }
 }
 
 /** Save a PDF that is already built. Call this in the click turn, before any await. */
@@ -796,7 +807,7 @@ async function attemptApprovedPdfDownload() {
     if (status) {
       status.textContent = qcT(
         "pdfClickIfMissing",
-        "הקובץ מוכן. לחצו על הכפתור הירוק ובחרו איפה לשמור.",
+        "הקובץ מוכן. לחצו על הכפתור הירוק וההורדה תתחיל.",
       );
     }
   } catch {
@@ -1256,7 +1267,7 @@ async function runHighResExport() {
     if (status) {
       status.textContent = qcT(
         "pdfClickIfMissing",
-        "הקובץ מוכן. לחצו על הכפתור הירוק ובחרו איפה לשמור.",
+        "הקובץ מוכן. לחצו על הכפתור הירוק וההורדה תתחיל.",
       );
     }
     return;
@@ -1276,7 +1287,7 @@ async function runHighResExport() {
     if (status) {
       status.textContent = qcT(
         "pdfClickIfMissing",
-        "הקובץ מוכן. לחצו על הכפתור הירוק ובחרו איפה לשמור.",
+        "הקובץ מוכן. לחצו על הכפתור הירוק וההורדה תתחיל.",
       );
     }
   } catch {
@@ -1351,7 +1362,7 @@ function openCheckoutModal() {
     if (pendingPdf?.blob) {
       pointGreenButtonAtReadyFile();
       if (status) {
-        status.textContent = qcT("pdfClickIfMissing", "הקובץ מוכן. לחצו על הכפתור הירוק ובחרו איפה לשמור.");
+        status.textContent = qcT("pdfClickIfMissing", "הקובץ מוכן. לחצו על הכפתור הירוק וההורדה תתחיל.");
       }
     } else if (!window.__qcPdfBusy) {
       if (status) status.textContent = qcT("preparingPdf", "מכין קובץ PDF...");
@@ -1359,7 +1370,7 @@ function openCheckoutModal() {
         .then(() => {
           pointGreenButtonAtReadyFile();
           if (status) {
-            status.textContent = qcT("pdfClickIfMissing", "הקובץ מוכן. לחצו על הכפתור הירוק ובחרו איפה לשמור.");
+            status.textContent = qcT("pdfClickIfMissing", "הקובץ מוכן. לחצו על הכפתור הירוק וההורדה תתחיל.");
           }
         })
         .catch(() => {
@@ -1419,6 +1430,17 @@ function askForFormPhone() {
 }
 
 async function onPaidDownloadCvPdf(e) {
+  const link = e?.currentTarget;
+  if (
+    !isMobileClient() &&
+    link instanceof HTMLAnchorElement &&
+    pendingPdf?.blob &&
+    String(link.href || "").startsWith("blob:")
+  ) {
+    const status = document.getElementById("download-status");
+    if (status) status.textContent = qcT("downloadStarted", "ההורדה התחילה.");
+    return;
+  }
   e?.preventDefault?.();
   e?.stopPropagation?.();
   if (!isUnlocked() && !assertCheckoutReady()) return;

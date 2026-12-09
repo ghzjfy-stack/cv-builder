@@ -4,6 +4,8 @@ export type ManualOrderSessionResponse = {
   ok?: boolean;
   order_id?: string;
   status?: string;
+  paid?: boolean;
+  token?: string;
   amount_ils?: number;
   pack?: string;
   telegram_sent?: boolean;
@@ -100,7 +102,10 @@ export async function createManualOrderSession(input: {
 export async function fetchManualOrderStatus(orderId: string): Promise<ManualOrderStatusResponse> {
   const id = String(orderId || "").trim().toUpperCase();
   if (!id) return { ok: false, paid: false, error: FAIL_STATUS };
-  const res = await fetch(`/api/order-status?order=${encodeURIComponent(id)}`, {
+  const phoneEl = document.getElementById("in-phone") || document.getElementById("checkout-contact");
+  const phone = phoneEl && "value" in phoneEl ? String(phoneEl.value || "").trim() : "";
+  const phoneQuery = phone ? `&phone=${encodeURIComponent(phone)}` : "";
+  const res = await fetch(`/api/order-status?order=${encodeURIComponent(id)}${phoneQuery}`, {
     method: "GET",
     headers: { Accept: "application/json" },
     cache: "no-store",

@@ -1,5 +1,6 @@
 import { clientIp, json, parseBody, rateLimited, readBody } from "./http.js";
 import { orderStorageMode } from "./orderStore.js";
+import { paidOrderByPhone, paidRecordFromLog, rememberPaidOrder } from "./paidOrderLog.js";
 import { packAmount } from "../src/config/checkout.js";
 import {
   approveManualOrder,
@@ -18,6 +19,7 @@ import {
   isSupabaseConfigured,
 } from "./supabaseOrders.js";
 import { ensureTelegramWebhook } from "./telegramBot.js";
+import { signUnlockToken } from "./unlockToken.js";
 
 const MAX_BYTES = 32 * 1024;
 
@@ -87,14 +89,25 @@ export async function handleOrderSessionRequest(req, res) {
   try {
     let order = requestedId ? await getManualOrder(requestedId) : null;
     if (order && order.status === "PENDING") {
+      const phone = contacts.phone || order.phone;
+      const alreadyPaid = phone ? await paidOrderByPhone(phone).catch(() => null) : null;
       order = await updateManualOrder(order.order_id, {
         customer_name: customerName || order.customer_name,
-        phone: contacts.phone || order.phone,
+        phone,
         email: contacts.email || order.email,
         contact: contacts.contact || order.contact,
         payment_method: paymentMethod,
         amount_ils: amountIls,
         pack,
+        ...(alreadyPaid
+          ? {
+              status: "PAID",
+              confirm: "yes",
+              unlock_token: signUnlockToken(),
+              paid_at: new Date().toISOString(),
+              exp_date: new Date(alreadyPaid.exp).toISOString(),
+            }
+          : {}),
       });
     } else if (order && (order.status === "PAID" || order.status === "CANCELLED")) {
       order = await createManualOrder({
@@ -131,15 +144,18 @@ export async function handleOrderSessionRequest(req, res) {
       console.warn("[quickcv] TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID missing. Order alert not sent.");
     }
 
+    const paidNow = order.status === "PAID";
     json(res, 200, {
       ok: true,
       order_id: order.order_id,
       status: order.status,
+      paid: paidNow,
       amount_ils: order.amount_ils,
       pack: order.pack,
       payment_method: order.payment_method,
       telegram_sent: Boolean(notify.sent),
       storage: orderStorageMode(),
+      ...(paidNow && order.unlock_token ? { token: order.unlock_token } : {}),
     });
   } catch (err) {
     console.error("[quickcv] order-session failed:", err?.message || err);
@@ -225,6 +241,25 @@ export async function handleOrderStatusRequest(req, res) {
       if (approved.ok) order = approved.order;
     } catch (err) {
       console.warn("[quickcv] supabase confirm sync failed:", err?.message || err);
+    }
+  }
+
+  const phoneParam = String(url.searchParams.get("phone") || order?.phone || "").trim();
+  if (order?.status !== "PAID") {
+    try {
+      const entry = await paidOrderByPhone(phoneParam);
+      if (entry) {
+        order = {
+          ...paidRecordFromLog(orderId, entry),
+          order_id: orderId,
+          phone: phoneParam || entry.phone,
+          customer_name: order?.customer_name || "",
+          email: order?.email || "",
+        };
+        void rememberPaidOrder(order);
+      }
+    } catch (err) {
+      console.warn("[quickcv] paid phone lookup failed:", err?.message || err);
     }
   }
 

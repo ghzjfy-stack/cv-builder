@@ -16,7 +16,9 @@ function token() {
 }
 
 function phoneDigits(value) {
-  return String(value || "").replace(/\D/g, "").slice(-12);
+  const digits = String(value || "").replace(/\D/g, "");
+  if (digits.length < 9) return "";
+  return digits.slice(-9);
 }
 
 function orderDigits(orderId) {
@@ -74,15 +76,15 @@ let cached = { at: 0, text: "", where: "", entries: [] };
 
 async function readSlot() {
   const full = await telegram("getMyDescription", {});
+  if (!full.ok) return { text: "", where: "blocked", max: 0 };
   const description = String(full.result?.description || "");
-  if (!full.ok && full.error === "not_configured") return { text: "", where: "blocked" };
-  if (description.startsWith(PREFIX)) return { text: description, where: "description", max: 500 };
+  if (description.startsWith(PREFIX) || !description.trim()) {
+    return { text: description, where: "description", max: 500 };
+  }
   const briefRes = await telegram("getMyShortDescription", {});
+  if (!briefRes.ok) return { text: "", where: "blocked", max: 0 };
   const brief = String(briefRes.result?.short_description || "");
-  if (brief.startsWith(PREFIX)) return { text: brief, where: "short", max: 120 };
-  if (!description.trim()) return { text: "", where: "description", max: 500 };
-  if (!brief.trim()) return { text: "", where: "short", max: 120 };
-  return { text: "", where: "blocked", max: 0 };
+  return { text: brief.startsWith(PREFIX) ? brief : "", where: "short", max: 120 };
 }
 
 async function writeSlot(text, where) {
@@ -105,7 +107,7 @@ async function loadEntries() {
 async function saveEntries(entries) {
   const slot = await readSlot();
   if (slot.where === "blocked") {
-    console.warn("[quickcv] bot description is in use, paid log not written");
+    console.warn("[quickcv] paid log has no bot token");
     return false;
   }
   const text = serializePaidLog(entries, slot.max || 500);

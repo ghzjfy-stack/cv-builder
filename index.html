@@ -655,8 +655,12 @@
                         <span id="details-heading-title">פרטים אישיים</span>
                         <span id="details-heading-hint">(שדה ריק לא יופיע)</span>
                     </h4>
-                    <button type="button" id="btn-clear-form" onclick="clearCvForm()" class="form-clear-btn">נקה טופס</button>
+                    <div class="details-actions">
+                        <button type="button" id="btn-save-form" onclick="saveCvForm()" class="form-save-btn">שמור טופס</button>
+                        <button type="button" id="btn-clear-form" onclick="clearCvForm()" class="form-clear-btn">נקה טופס</button>
+                    </div>
                 </div>
+                <p id="form-save-status" class="form-save-status" role="status">הפרטים נשמרים אוטומטית במכשיר. רענון לא מוחק אותם.</p>
                 <div class="space-y-3">
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
                         <div>
@@ -689,6 +693,7 @@
                             <div class="photo-upload-row">
                                 <input type="file" id="in-photo" accept="image/png,image/jpeg,image/jpg,image/webp" onchange="onPhotoChange(event)" class="photo-upload-input" disabled tabindex="-1">
                                 <button type="button" id="btn-photo-pick" class="photo-upload-btn" onclick="document.getElementById('in-photo').click()" disabled aria-disabled="true">בחירת קובץ</button>
+                                <button type="button" id="btn-photo-remove" class="photo-remove-btn" onclick="togglePhotoPresence()" hidden>הסר תמונה</button>
                                 <span id="photo-file-status" class="photo-upload-status">לא נבחר קובץ</span>
                             </div>
                         </div>
@@ -1341,7 +1346,7 @@
     <script src="lib/security/log.js"></script>
     <script src="lib/security/rateLimit.js"></script>
     <script src="lib/siteI18n.js?v=site-i18n-steps1"></script>
-    <script src="lib/draft.js?v=autosave2"></script>
+    <script src="lib/draft.js?v=autosave3"></script>
     <script src="lib/cvStrength.js"></script>
     <script src="lib/experienceEditor.js?v=exp-ui8"></script>
     <script src="lib/addJobBoot.js?v=exp-ui6"></script>
@@ -1593,11 +1598,17 @@
                 switchTemplate: 'החלף תבנית',
                 quickDesign: 'עיצוב וצבעים 🎨',
                 clearForm: 'נקה טופס',
+                saveForm: 'שמור טופס',
+                formSaveHint: 'הפרטים נשמרים אוטומטית במכשיר. רענון לא מוחק אותם.',
+                formSaved: 'הטופס נשמר במכשיר. רענון לא מוחק את הפרטים.',
                 clearFormConfirm: 'למחוק את כל השדות ולשחזר טופס ריק?',
                 langSwitchToEnConfirm: 'מעבר לשפה האנגלית ינקה את הטופס הנוכחי. מאשר?',
                 langSwitchToHeConfirm: 'מעבר לשפה העברית ינקה את הטופס הנוכחי. מאשר?',
                 photoChoose: 'בחירת קובץ',
+                photoRemove: 'הסר תמונה',
+                photoShow: 'הצג תמונה',
                 photoNone: 'לא נבחר קובץ',
+                photoRemoved: 'התמונה הוסרה מהתצוגה',
                 downloadPdfCta: 'הורד PDF ב-',
                 designHeadingTitle: 'עיצוב וערכת נושא',
                 designHeadingStatus: 'השינויים מופיעים מיד בתצוגה',
@@ -1718,11 +1729,17 @@
                 switchTemplate: 'Change template',
                 quickDesign: 'Design & colors 🎨',
                 clearForm: 'Clear form',
+                saveForm: 'Save form',
+                formSaveHint: 'Details are saved automatically on this device. A refresh keeps them.',
+                formSaved: 'Saved on this device. A refresh keeps your details.',
                 clearFormConfirm: 'Clear all fields and start with an empty form?',
                 langSwitchToEnConfirm: 'Switching to English will clear the current form. Continue?',
                 langSwitchToHeConfirm: 'Switching to Hebrew will clear the current form. Continue?',
                 photoChoose: 'Choose file',
+                photoRemove: 'Remove photo',
+                photoShow: 'Show photo',
                 photoNone: 'No file chosen',
+                photoRemoved: 'Photo removed from the preview',
                 downloadPdfCta: 'Download PDF · ',
                 designHeadingTitle: 'Theme & Design',
                 designHeadingStatus: 'Changes reflect immediately in preview',
@@ -2118,7 +2135,14 @@
             setLabel('details-heading-title', pack.detailsHeading);
             setLabel('details-heading-hint', pack.detailsHeadingHint);
             setLabel('btn-clear-form', pack.clearForm);
+            setLabel('btn-save-form', pack.saveForm);
             setLabel('btn-photo-pick', pack.photoChoose);
+            const saveStatus = document.getElementById('form-save-status');
+            if (saveStatus) {
+                saveStatus.textContent = saveStatus.dataset.saved === '1'
+                    ? (pack.formSaved || pack.formSaveHint)
+                    : (pack.formSaveHint || '');
+            }
             setLabelHtml('label-name', (pack.labels.name || 'שם מלא') + ' <span class="text-teal-300" aria-hidden="true">*</span>');
             setLabel('label-title', pack.labels.title);
             setLabel('label-phone', pack.labels.phone);
@@ -2349,6 +2373,7 @@
                     if (short[key]) el.textContent = short[key];
                 });
             }
+            if (typeof applyPhotoPresence === 'function') applyPhotoPresence();
         }
 
         function snapshotCvFields() {
@@ -2839,6 +2864,7 @@
                 btn.disabled = !show;
                 btn.setAttribute('aria-disabled', show ? 'false' : 'true');
             }
+            applyPhotoPresence();
         }
         window.syncPhotoFieldVisibility = syncPhotoFieldVisibility;
         window.layoutSupportsPhoto = layoutSupportsPhoto;
@@ -5620,24 +5646,64 @@
             if (typeof syncAccentResetControl === 'function') syncAccentResetControl();
         }
 
+        function photoPack() {
+            return CV_I18N[window.QCCvLang === 'en' ? 'en' : 'he'] || {};
+        }
+
+        function showChosenPhoto(dataUrl) {
+            const img = document.getElementById('out-photo');
+            const fallback = document.getElementById('out-photo-fallback');
+            window.QCPhotoDataUrl = dataUrl || '';
+            window.QCPhotoHidden = false;
+            if (img && dataUrl) {
+                img.src = dataUrl;
+                img.hidden = false;
+                img.alt = getVal('in-name') || 'Profile photo';
+            }
+            if (fallback) fallback.style.display = dataUrl ? 'none' : '';
+            applyPhotoPresence();
+        }
+
+        function compressPhotoFile(file, done) {
+            const reader = new FileReader();
+            reader.onload = () => {
+                const src = String(reader.result || '');
+                const img = new Image();
+                img.onload = () => {
+                    const max = 640;
+                    const scale = Math.min(1, max / Math.max(img.width || 1, img.height || 1));
+                    const canvas = document.createElement('canvas');
+                    canvas.width = Math.max(1, Math.round((img.width || 1) * scale));
+                    canvas.height = Math.max(1, Math.round((img.height || 1) * scale));
+                    const ctx = canvas.getContext('2d');
+                    if (!ctx) {
+                        done(src);
+                        return;
+                    }
+                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                    let url = canvas.toDataURL('image/jpeg', 0.72);
+                    if (url.length > 180000) url = canvas.toDataURL('image/jpeg', 0.5);
+                    done(url);
+                };
+                img.onerror = () => done(src);
+                img.src = src;
+            };
+            reader.onerror = () => done('');
+            reader.readAsDataURL(file);
+        }
+
         function onPhotoChange(e) {
             const file = e?.target && e.target.files ? e.target.files[0] : null;
             const status = document.getElementById('photo-file-status');
-            const pack = CV_I18N[window.QCCvLang === 'en' ? 'en' : 'he'] || {};
+            const pack = photoPack();
             if (status) status.textContent = file ? file.name : (pack.photoNone || 'לא נבחר קובץ');
-            const img = document.getElementById('out-photo');
-            const fallback = document.getElementById('out-photo-fallback');
-            if (!file || !img) return;
-            const reader = new FileReader();
-            reader.onload = () => {
-                img.src = String(reader.result || '');
-                window.QCPhotoDataUrl = String(reader.result || '');
-                img.hidden = false;
-                img.alt = getVal('in-name') || 'Profile photo';
-                if (fallback) fallback.style.display = 'none';
+            if (!file) return;
+            if (window.QCDummy) QCDummy.dirty = true;
+            compressPhotoFile(file, (url) => {
+                if (!url) return;
+                showChosenPhoto(url);
                 if (window.QCDraft) QCDraft.save();
-            };
-            reader.readAsDataURL(file);
+            });
         }
 
         function clearPhoto() {
@@ -5651,10 +5717,65 @@
             if (fallback) fallback.style.display = '';
             if (input) input.value = '';
             window.QCPhotoDataUrl = '';
+            window.QCPhotoHidden = false;
             const status = document.getElementById('photo-file-status');
-            const pack = CV_I18N[window.QCCvLang === 'en' ? 'en' : 'he'] || {};
-            if (status && !window.QCPhotoDataUrl) status.textContent = pack.photoNone || 'לא נבחר קובץ';
+            const pack = photoPack();
+            if (status) status.textContent = pack.photoNone || 'לא נבחר קובץ';
+            applyPhotoPresence();
         }
+
+        function applyPhotoPresence() {
+            const hidden = !!window.QCPhotoHidden;
+            ['cv-target', 'cv-target-page2'].forEach((id) => {
+                const el = document.getElementById(id);
+                if (el) el.classList.toggle('cv-no-photo', hidden);
+            });
+            const btn = document.getElementById('btn-photo-remove');
+            const pack = photoPack();
+            const show = typeof layoutSupportsPhoto === 'function' && layoutSupportsPhoto();
+            if (btn) {
+                btn.hidden = !show;
+                btn.textContent = hidden
+                    ? (pack.photoShow || 'הצג תמונה')
+                    : (pack.photoRemove || 'הסר תמונה');
+                btn.classList.toggle('is-restore', hidden);
+            }
+        }
+        window.applyPhotoPresence = applyPhotoPresence;
+
+        function togglePhotoPresence() {
+            if (typeof layoutSupportsPhoto === 'function' && !layoutSupportsPhoto()) return;
+            const pack = photoPack();
+            if (window.QCPhotoHidden) {
+                window.QCPhotoHidden = false;
+                const status = document.getElementById('photo-file-status');
+                if (status && !window.QCPhotoDataUrl) status.textContent = pack.photoNone || 'לא נבחר קובץ';
+            } else {
+                const img = document.getElementById('out-photo');
+                const fallback = document.getElementById('out-photo-fallback');
+                const input = document.getElementById('in-photo');
+                if (img) {
+                    img.removeAttribute('src');
+                    img.hidden = true;
+                }
+                if (fallback) fallback.style.display = '';
+                if (input) input.value = '';
+                window.QCPhotoDataUrl = '';
+                window.QCPhotoHidden = true;
+                const status = document.getElementById('photo-file-status');
+                if (status) status.textContent = pack.photoRemoved || 'התמונה הוסרה מהתצוגה';
+            }
+            if (window.QCDummy) QCDummy.dirty = true;
+            applyPhotoPresence();
+            if (window.QCDraft) QCDraft.save();
+        }
+        window.togglePhotoPresence = togglePhotoPresence;
+
+        function saveCvForm() {
+            if (window.QCDummy) QCDummy.dirty = true;
+            if (window.QCDraft && typeof QCDraft.save === 'function') QCDraft.save();
+        }
+        window.saveCvForm = saveCvForm;
 
         function templateDisplayTitle(tpl, lang) {
             if (!tpl) return '';

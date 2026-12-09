@@ -5925,6 +5925,13 @@
             color: #94a3b8;
             line-height: 1.3;
         }
+        .details-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.4rem;
+            flex-shrink: 0;
+        }
+        .form-save-btn,
         .form-clear-btn {
             flex-shrink: 0;
             min-height: 2.25rem;
@@ -5938,12 +5945,34 @@
             cursor: pointer;
             transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
         }
+        .form-save-btn {
+            color: #99f6e4;
+            border-color: rgba(45, 212, 191, 0.45);
+            background: rgba(15, 118, 110, 0.22);
+        }
+        .form-save-btn:hover,
+        .form-save-btn:focus-visible {
+            color: #ccfbf1;
+            border-color: rgba(45, 212, 191, 0.7);
+            background: rgba(15, 118, 110, 0.4);
+            outline: none;
+        }
         .form-clear-btn:hover,
         .form-clear-btn:focus-visible {
             color: #fecaca;
             border-color: rgba(251, 113, 133, 0.45);
             background: rgba(127, 29, 29, 0.18);
             outline: none;
+        }
+        .form-save-status {
+            margin: -0.35rem 0 0;
+            color: #94a3b8;
+            font-size: 0.72rem;
+            font-weight: 600;
+            line-height: 1.45;
+        }
+        .form-save-status[data-saved="1"] {
+            color: #5eead4;
         }
         .photo-upload {
             position: relative;
@@ -5955,6 +5984,7 @@
         .photo-upload-row {
             display: flex;
             align-items: center;
+            flex-wrap: wrap;
             gap: 0.7rem;
             min-height: 2.75rem;
             padding: 0.35rem 0.7rem;
@@ -5987,6 +6017,38 @@
         }
         .photo-upload-btn:hover {
             background: #475569;
+        }
+        .photo-remove-btn {
+            flex: 0 0 auto;
+            min-height: 2rem;
+            padding: 0.3rem 0.8rem;
+            border-radius: 0.55rem;
+            border: 1px solid rgba(251, 113, 133, 0.45);
+            background: transparent;
+            color: #fecaca;
+            font-size: 0.75rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .photo-remove-btn.is-restore {
+            border-color: rgba(45, 212, 191, 0.45);
+            color: #99f6e4;
+        }
+        .photo-remove-btn:hover,
+        .photo-remove-btn:focus-visible {
+            background: rgba(127, 29, 29, 0.28);
+            outline: none;
+        }
+        .photo-remove-btn.is-restore:hover,
+        .photo-remove-btn.is-restore:focus-visible {
+            background: rgba(15, 118, 110, 0.35);
+        }
+        #cv-target.cv-no-photo .cv-photo-block,
+        #cv-target-page2.cv-no-photo .cv-photo-block,
+        #qc-print-host .cv-print-sheet.cv-no-photo .cv-photo-block,
+        #qc-print-host.qc-capturing .cv-no-photo .cv-photo-block,
+        html.qc-exporting #qc-print-host .cv-no-photo .cv-photo-block {
+            display: none !important;
         }
         .photo-upload-status {
             min-width: 0;

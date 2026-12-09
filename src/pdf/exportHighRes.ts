@@ -1142,6 +1142,24 @@ export async function sharePdfFileOnly(blob, filename) {
   return "download-fallback";
 }
 
+/** Chrome/Edge save dialog. Must be called in the same turn as the click. */
+async function saveWithFilePicker(blob, filename) {
+  if (typeof window.showSaveFilePicker !== "function") return null;
+  try {
+    const handle = await window.showSaveFilePicker({
+      suggestedName: filename,
+      types: [{ description: "PDF", accept: { "application/pdf": [".pdf"] } }],
+    });
+    const writable = await handle.createWritable();
+    await writable.write(blob);
+    await writable.close();
+    return "picker";
+  } catch (err) {
+    if (err && err.name === "AbortError") return "aborted";
+    return null;
+  }
+}
+
 /** Immediate save helper for a fresh tap after the PDF was prepared. */
 export async function savePdfFileOnly(blob, filename) {
   if (!blob || blob.size < 100) throw new Error("empty pdf");
@@ -1159,6 +1177,8 @@ export async function savePdfFileOnly(blob, filename) {
       }
     }
   }
+  const picked = await saveWithFilePicker(blob, safeName);
+  if (picked) return picked;
   return downloadPdfBlob(blob, safeName, null);
 }
 

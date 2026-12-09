@@ -664,8 +664,7 @@ function startCheckoutVerification() {
   showAutoVerifyStatus();
   const contact = syncCheckoutPhoneFromForm();
   if (phoneDigits(contact).length < 9) {
-    setCheckoutPhoneFieldVisible(true);
-    enableBitButton();
+    askForFormPhone();
     return;
   }
   void proceedToPayment();
@@ -679,9 +678,7 @@ async function proceedToPayment() {
   }
   const contact = syncCheckoutPhoneFromForm();
   if (phoneDigits(contact).length < 9) {
-    setCheckoutPhoneFieldVisible(true);
-    showAutoVerifyStatus();
-    enableBitButton();
+    askForFormPhone();
     return null;
   }
   if (checkoutInflight) return checkoutInflight;
@@ -795,17 +792,10 @@ async function attemptApprovedPdfDownload() {
       }
       return;
     }
-    // Approval arrives from a poll, so this save is outside a click and the
-    // browser often drops it. The green button saves the same ready file.
-    try {
-      await savePdfFileOnly(pendingPdf.blob, pendingPdf.filename);
-    } catch {
-      /* the green button still has the file */
-    }
     if (status) {
       status.textContent = qcT(
         "pdfClickIfMissing",
-        "הקובץ מוכן. אם הוא לא ירד, לחצו על הכפתור הירוק.",
+        "הקובץ מוכן. לחצו על הכפתור הירוק ובחרו איפה לשמור.",
       );
     }
   } catch {
@@ -1265,7 +1255,7 @@ async function runHighResExport() {
     if (status) {
       status.textContent = qcT(
         "pdfClickIfMissing",
-        "הקובץ מוכן. אם הוא לא ירד, לחצו על הכפתור הירוק.",
+        "הקובץ מוכן. לחצו על הכפתור הירוק ובחרו איפה לשמור.",
       );
     }
     return;
@@ -1282,15 +1272,10 @@ async function runHighResExport() {
       openPdfReadySheet();
       return;
     }
-    try {
-      await savePdfFileOnly(pendingPdf.blob, pendingPdf.filename);
-    } catch {
-      /* the next green click saves the file that is already built */
-    }
     if (status) {
       status.textContent = qcT(
         "pdfClickIfMissing",
-        "הקובץ מוכן. אם הוא לא ירד, לחצו שוב על הכפתור הירוק.",
+        "הקובץ מוכן. לחצו על הכפתור הירוק ובחרו איפה לשמור.",
       );
     }
   } catch {
@@ -1303,14 +1288,15 @@ function readCheckoutContact() {
   return String(el && "value" in el ? el.value : "").trim();
 }
 
+function isSamplePhone(raw) {
+  const digits = phoneDigits(raw);
+  return digits === "0501234567" || digits === "501234567";
+}
+
 function readCvFormPhone() {
   const candidates = [];
   const fromCv = document.getElementById("in-phone");
   if (fromCv && "value" in fromCv) candidates.push(fromCv.value);
-  const preview = document.getElementById("out-phone");
-  if (preview) candidates.push(preview.textContent);
-  const side = document.getElementById("out-phone-side");
-  if (side) candidates.push(side.textContent);
   try {
     const draft = JSON.parse(localStorage.getItem("qc_cv_draft_v1") || "null");
     if (draft && draft["in-phone"]) candidates.push(draft["in-phone"]);
@@ -1319,7 +1305,7 @@ function readCvFormPhone() {
   }
   for (const raw of candidates) {
     const value = cleanPhoneSource(raw);
-    if (phoneDigits(value).length >= 9) return value;
+    if (phoneDigits(value).length >= 9 && !isSamplePhone(value)) return value;
   }
   return "";
 }
@@ -1350,7 +1336,8 @@ function assertCheckoutReady(): boolean {
 }
 
 function openCheckoutModal() {
-  if (!assertCheckoutReady()) return;
+  // A paid session downloads even if the form was cleared in this tab.
+  if (!isUnlocked() && !assertCheckoutReady()) return;
   // Valid 24h paid session: show the post-pay success screen (download / WhatsApp), never Bit.
   if (isUnlocked()) {
     setPaidUi(true);
@@ -1363,7 +1350,7 @@ function openCheckoutModal() {
     if (pendingPdf?.blob) {
       pointGreenButtonAtReadyFile();
       if (status) {
-        status.textContent = qcT("pdfClickIfMissing", "הקובץ מוכן. לחצו על הכפתור הירוק להורדה.");
+        status.textContent = qcT("pdfClickIfMissing", "הקובץ מוכן. לחצו על הכפתור הירוק ובחרו איפה לשמור.");
       }
     } else if (!window.__qcPdfBusy) {
       if (status) status.textContent = qcT("preparingPdf", "מכין קובץ PDF...");
@@ -1371,13 +1358,17 @@ function openCheckoutModal() {
         .then(() => {
           pointGreenButtonAtReadyFile();
           if (status) {
-            status.textContent = qcT("pdfClickIfMissing", "הקובץ מוכן. לחצו על הכפתור הירוק להורדה.");
+            status.textContent = qcT("pdfClickIfMissing", "הקובץ מוכן. לחצו על הכפתור הירוק ובחרו איפה לשמור.");
           }
         })
         .catch(() => {
           if (status) status.textContent = qcT("clickGreenDownload", "לחצו על הכפתור הירוק להורדת ה-PDF.");
         });
     }
+    return;
+  }
+  if (phoneDigits(requireCheckoutPhone()).length < 9) {
+    askForFormPhone();
     return;
   }
   openModal();
@@ -1413,10 +1404,23 @@ function onDownloadPdfClick(e) {
   openCheckoutModal();
 }
 
+function askForFormPhone() {
+  setCheckoutPhoneFieldVisible(false);
+  closeModal();
+  const phone = document.getElementById("in-phone");
+  if (phone instanceof HTMLInputElement) {
+    phone.classList.add("qc-field-required-missing");
+    phone.focus();
+  }
+  showPayFallbackToast(
+    qcT("needFormPhone", "מלאו מספר טלפון בשדה הטלפון בטופס הפרטים. אין צורך להוסיף אותו בחלון התשלום."),
+  );
+}
+
 async function onPaidDownloadCvPdf(e) {
   e?.preventDefault?.();
   e?.stopPropagation?.();
-  if (!assertCheckoutReady()) return;
+  if (!isUnlocked() && !assertCheckoutReady()) return;
   if (!isUnlocked()) {
     openCheckoutModal();
     setFeedback(qcT("needPayBeforeDl", "יש לאמת תשלום או קוד לפני ההורדה."), false);

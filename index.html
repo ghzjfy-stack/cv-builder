@@ -1281,7 +1281,7 @@
                         <span id="pay-timer-bar" class="qc-hourglass-bar"></span>
                     </div>
                 </div>
-                <p id="pay-success-hint" class="text-xs text-slate-300">הקובץ מוכן אחרי האישור. לחצו על הכפתור הירוק כדי להוריד אותו.</p>
+                <p id="pay-success-hint" class="text-xs text-slate-300">הקובץ מוכן אחרי האישור. לחצו על הכפתור הירוק ובחרו איפה לשמור.</p>
                 <p id="download-complete-note" class="hidden text-xs text-amber-200 font-semibold">נכלל מכתב מקדים — אפשר להוריד אותו למטה.</p>
                 <button type="button" id="btn-download-cv-pdf" class="btn-download-cv-pdf w-full min-h-14 bg-emerald-500 hover:bg-emerald-400 text-white font-black py-4 px-4 rounded-2xl text-base sm:text-lg">
                     הורד קורות חיים ב-PDF
@@ -5297,22 +5297,22 @@
             if (bit instanceof HTMLElement) bit.style.pointerEvents = 'auto';
         }
 
+        function typedFormPhone() {
+            const raw = String((document.getElementById('in-phone') || {}).value || '');
+            const digits = phoneDigits(raw);
+            if (digits.length < 9 || digits === '0501234567' || digits === '501234567') return '';
+            return raw.trim();
+        }
+
         function prefillCheckoutContact() {
             const el = document.getElementById('checkout-contact');
             if (!(el instanceof HTMLInputElement)) return;
-            const phone = readCvFormPhone();
+            const phone = typedFormPhone();
             if (phone) el.value = phone;
-            const hasPhone = phoneDigits(el.value).length >= 9;
-            el.classList.toggle('sr-only', hasPhone);
-            el.classList.toggle('is-visible', !hasPhone);
-            if (hasPhone) {
-                el.setAttribute('tabindex', '-1');
-                el.setAttribute('aria-hidden', 'true');
-            } else {
-                el.removeAttribute('tabindex');
-                el.setAttribute('aria-hidden', 'false');
-                el.placeholder = 'מספר טלפון לזיהוי ההעברה';
-            }
+            el.classList.add('sr-only');
+            el.classList.remove('is-visible');
+            el.setAttribute('tabindex', '-1');
+            el.setAttribute('aria-hidden', 'true');
         }
 
         function isQcPaidSession() {
@@ -5349,10 +5349,16 @@
         }
 
         function openPaymentModal() {
-            if (!guardCheckout()) return;
-            // 24h paid session: same success screen as after first payment, without Bit.
             if (isQcPaidSession()) {
                 openPaidSessionDownloadModal();
+                return;
+            }
+            if (!guardCheckout()) return;
+            if (!typedFormPhone()) {
+                showStudioToast('מלאו מספר טלפון בשדה הטלפון בטופס הפרטים. אין צורך להוסיף אותו בחלון התשלום.');
+                applyStudioStep(2, { silent: true });
+                const phone = document.getElementById('in-phone');
+                if (phone && typeof phone.focus === 'function') phone.focus();
                 return;
             }
             const el = document.getElementById('payment-modal');

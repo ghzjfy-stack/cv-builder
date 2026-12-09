@@ -947,7 +947,7 @@
                         <button type="button" class="density-chip" data-density="regular" aria-pressed="true" onclick="setCvDensity('regular')">רגיל</button>
                         <button type="button" class="density-chip" data-density="spacious" aria-pressed="false" onclick="setCvDensity('spacious')">מרווח</button>
                     </div>
-                    <p class="text-[11px] text-slate-400 mt-2" id="density-hint">מצב צפוף דוחס את התוכן לעמוד אחד, מצב מרווח מעניק מראה מאוורר יותר.</p>
+                    <p class="text-[11px] text-slate-400 mt-2" id="density-hint">צפוף מצמצם רווחים כדי להכניס יותר מלל. מה שלא נכנס לעמוד הראשון ממשיך לעמוד הבא.</p>
                     <input id="font-scale" type="range" min="85" max="118" value="100" oninput="setFontScale(this.value)" class="sr-only" tabindex="-1" aria-hidden="true" aria-valuemin="85" aria-valuemax="118" aria-valuenow="100">
                     <input id="line-height" type="range" min="125" max="185" value="155" oninput="setLineHeight(this.value)" class="sr-only" tabindex="-1" aria-hidden="true" aria-valuemin="125" aria-valuemax="185" aria-valuenow="155">
                     <span id="font-scale-val" class="sr-only">100%</span>
@@ -1360,7 +1360,7 @@
     <script src="lib/seoLandings.js?v=i18n1"></script>
     <script src="lib/seoPresets.js"></script>
     <script src="lib/spellcheck.js"></script>
-    <script src="lib/pageFit.js?v=a4space3"></script>
+    <script src="lib/pageFit.js?v=a4pages1"></script>
     <script src="lib/handoff.js?v=import3"></script>
     <script src="lib/samplePreview.js?v=accent-scope1"></script>
     <script type="module" src="./src/main.ts"></script>
@@ -1617,7 +1617,7 @@
                 accentLegend: 'צבע הדגשה — כותרות ואייקונים',
                 fontSelectLabel: 'טיפוגרפיה עברית',
                 densityLegend: 'ריווח / צפיפות — התאמה לעמוד אחד',
-                densityHint: 'מצב צפוף דוחס את התוכן לעמוד אחד, מצב מרווח מעניק מראה מאוורר יותר.',
+                densityHint: 'צפוף מצמצם רווחים כדי להכניס יותר מלל. מה שלא נכנס לעמוד הראשון ממשיך לעמוד הבא.',
                 densityCompact: 'צפוף',
                 densityRegular: 'רגיל',
                 densitySpacious: 'מרווח',
@@ -1748,7 +1748,7 @@
                 accentLegend: 'Accent color — headings & icons',
                 fontSelectLabel: 'Typography & Font',
                 densityLegend: 'Spacing / density — fit to one page',
-                densityHint: 'Compact fits one page; spacious adds breathing room.',
+                densityHint: 'Compact tightens spacing so more text fits. The rest continues on the next page.',
                 densityCompact: 'Compact',
                 densityRegular: 'Regular',
                 densitySpacious: 'Spacious',

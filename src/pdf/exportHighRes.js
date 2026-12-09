@@ -461,21 +461,21 @@ function lockCaptureSheetHeight(host) {
     Math.ceil(sheet.offsetHeight || 0),
   );
 
-  // Executive Split is always a single A4 sheet. Classic must not clip with slack —
-  // tiny overflow used to chop recommendations at the page edge.
-  // Other sidebar layouts get a small slack so measurement noise does not spawn a blank stub page 2.
-  const slack = premium ? 220 : classic ? 0 : 12;
-  const fitsOne = premium || classic || contentH <= A4_CSS_H + slack;
+  // A few pixels of rail padding stay on page 1. Real extra jobs continue on page 2.
+  const slack = premium ? 36 : classic ? 8 : 16;
+  const fitsOne = contentH <= A4_CSS_H + slack;
   const needed = fitsOne ? A4_CSS_H : contentH;
 
   sheet.style.minHeight = `${needed}px`;
   sheet.style.height = `${needed}px`;
   sheet.style.maxHeight = fitsOne ? `${needed}px` : "none";
-  sheet.style.overflow = "hidden";
+  sheet.style.overflow = fitsOne ? "hidden" : "visible";
   host.style.minHeight = `${needed}px`;
   host.style.height = fitsOne ? `${needed}px` : "auto";
   host.style.maxHeight = fitsOne ? `${needed}px` : "none";
   host.style.overflow = fitsOne ? "hidden" : "visible";
+  host.dataset.qcPages = fitsOne ? "1" : "multi";
+  host.classList.toggle("qc-multi-page", !fitsOne);
 
   if (sidebarish) {
     sheet.querySelectorAll(".cv-sidebar, .cv-sidebar-inner, .cv-main, .cv-columns, .cv-photo-block, #cv-header").forEach((el) => {
@@ -1412,16 +1412,13 @@ async function captureToCanvas(el) {
     lockCaptureSheetHeight(el);
     let linkMeta = measureLinks(el);
     const sheet = el.querySelector?.(".cv-print-sheet");
-    const premium = sheet instanceof HTMLElement && sheet.classList.contains("layout-premium");
     const lockedH =
       sheet instanceof HTMLElement ? Math.ceil(parseFloat(sheet.style.height) || sheet.offsetHeight || 0) : 0;
     const width = Math.max(A4_CSS_PX, Math.ceil(el.offsetWidth || el.scrollWidth || A4_CSS_PX));
-    const height = premium
-      ? A4_CSS_H
-      : Math.max(
-          A4_CSS_H,
-          lockedH || Math.ceil(el.offsetHeight || el.scrollHeight || 1),
-        );
+    const height = Math.max(
+      A4_CSS_H,
+      lockedH || Math.ceil(el.offsetHeight || el.scrollHeight || 1),
+    );
     // ~150–160 DPI is enough for crisp A4 resumes; higher scale makes export feel stuck.
     // iPad Safari is especially memory-sensitive — keep scale lower there.
     const mobile = isMobileUa();
@@ -1474,26 +1471,24 @@ async function captureToCanvas(el) {
               const fullBleed = isFullBleedLayout(sheet) || isSidebarLayout(sheet);
               const premium = sheet.classList.contains("layout-premium");
               sheet.style.minHeight = A4_CSS_H + "px";
-              sheet.style.height = A4_CSS_H + "px";
-              sheet.style.maxHeight = premium || fullBleed ? A4_CSS_H + "px" : "none";
-              sheet.style.overflow = fullBleed || premium ? "hidden" : "visible";
+              sheet.style.height = "auto";
+              sheet.style.maxHeight = "none";
+              sheet.style.overflow = "visible";
               sheet.style.transform = "none";
               if (fullBleed || premium) sheet.style.padding = "0";
-              if (premium) {
-                host.style.height = A4_CSS_H + "px";
-                host.style.maxHeight = A4_CSS_H + "px";
-                host.style.overflow = "hidden";
-              }
             }
             prepareCaptureRoot(host, doc.defaultView);
             lockCaptureSheetHeight(host);
             if (sheet instanceof HTMLElement && sheet.classList.contains("layout-premium")) {
-              sheet.style.height = A4_CSS_H + "px";
-              sheet.style.maxHeight = A4_CSS_H + "px";
-              sheet.style.overflow = "hidden";
-              host.style.height = A4_CSS_H + "px";
-              host.style.maxHeight = A4_CSS_H + "px";
-              host.style.overflow = "hidden";
+              const multi = host.dataset.qcPages === "multi";
+              if (!multi) {
+                sheet.style.height = A4_CSS_H + "px";
+                sheet.style.maxHeight = A4_CSS_H + "px";
+                sheet.style.overflow = "hidden";
+                host.style.height = A4_CSS_H + "px";
+                host.style.maxHeight = A4_CSS_H + "px";
+                host.style.overflow = "hidden";
+              }
               ensurePremiumSidebarFooter(sheet);
             }
             const cloned = measureLinks(host);

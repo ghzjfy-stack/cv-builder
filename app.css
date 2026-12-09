@@ -434,10 +434,56 @@
             min-height: 100%;
             align-self: stretch;
         }
-        /* Page 1 stays a clipped A4 sheet; overflow continues on #cv-preview-page-2 when needed */
+        /* Long CVs keep every line: the sheet grows and the PDF continues on the next page. */
+        html.qc-cv-measure #cv-preview-wrapper,
+        html.qc-pages-open #cv-preview-wrapper {
+            aspect-ratio: auto !important;
+            height: auto !important;
+            max-height: none !important;
+            min-height: 0 !important;
+            overflow: visible !important;
+        }
+        html.qc-cv-measure #cv-target,
+        html.qc-pages-open #cv-target,
+        html.qc-cv-measure #cv-preview-wrapper #cv-target,
+        html.qc-pages-open #cv-preview-wrapper #cv-target {
+            height: auto !important;
+            max-height: none !important;
+            min-height: 0 !important;
+            overflow: visible !important;
+        }
+        html.qc-cv-measure #cv-target .cv-main,
+        html.qc-cv-measure #cv-target .cv-sidebar,
+        html.qc-cv-measure #cv-target .cv-sidebar-inner,
+        html.qc-cv-measure #cv-target .cv-columns,
+        html.qc-pages-open #cv-target .cv-main,
+        html.qc-pages-open #cv-target .cv-sidebar,
+        html.qc-pages-open #cv-target .cv-sidebar-inner,
+        html.qc-pages-open #cv-target .cv-columns {
+            height: auto !important;
+            max-height: none !important;
+            min-height: 0 !important;
+            overflow: visible !important;
+        }
+        #qc-print-host.qc-multi-page .cv-print-sheet,
+        #qc-print-host.qc-multi-page .cv-main,
+        #qc-print-host.qc-multi-page .cv-sidebar,
+        #qc-print-host.qc-multi-page .cv-sidebar-inner,
+        #qc-print-host.qc-multi-page .cv-columns {
+            max-height: none !important;
+            overflow: visible !important;
+        }
+        html.qc-pages-open #cv-target {
+            background-image: repeating-linear-gradient(
+                to bottom,
+                transparent 0,
+                transparent calc(var(--a4-page-height, 1122px) - 2px),
+                rgba(15, 23, 42, 0.16) calc(var(--a4-page-height, 1122px) - 2px),
+                rgba(15, 23, 42, 0.16) var(--a4-page-height, 1122px)
+            );
+        }
         #cv-preview-wrapper.cv-over-one-page {
-            overflow: hidden !important;
-            min-height: 297mm;
+            overflow: visible !important;
         }
         #cl-preview-wrapper {
             display: none;
@@ -1958,9 +2004,9 @@
         #qc-print-host .cv-job {
             display: block;
             position: relative;
-            margin: 0 0 1rem;
+            margin: 0 0 calc(0.85rem * var(--cv-density, 1) * var(--space-fit, 1));
             padding: 0;
-            line-height: 1.45;
+            line-height: var(--line-height, 1.45);
             overflow: visible;
             min-width: 0;
             max-width: 100%;

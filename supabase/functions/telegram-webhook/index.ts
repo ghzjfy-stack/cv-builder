@@ -1,7 +1,7 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 
 const WEBHOOK_SECRET = "qc_tg_wh_v1_b7e1c4a08d3f9a2c6e5b1d8f0a4c7e29";
-const VERCEL_FORWARD = "https://cv-builder-ghzjfy-stack.vercel.app/api/telegram-webhook";
+const VERCEL_FORWARD = "https://www.quickcv.co.il/api/telegram-webhook";
 const ACCESS_DAYS = 30;
 
 type TelegramUpdate = {
@@ -42,6 +42,12 @@ function parseAction(update: TelegramUpdate) {
   }
   if (/^deny:/i.test(data) || label === "no" || label === "reject" || label === "דחייה" || label === "סירוב") {
     return { approve: false as const, orderId };
+  }
+  if (/^ok:/i.test(data)) {
+    return { approve: orderId ? (true as const) : null, orderId };
+  }
+  if (/^no:/i.test(data)) {
+    return { approve: orderId ? (false as const) : null, orderId };
   }
   return { approve: null, orderId };
 }

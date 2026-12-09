@@ -6,7 +6,8 @@ loadEnv();
 const token = String(process.env.TELEGRAM_BOT_TOKEN || "").trim();
 const secret = TELEGRAM_WEBHOOK_SECRET_FALLBACK;
 const webhookUrl =
-  "https://ywzylohuyppykhzfscnz.supabase.co/functions/v1/telegram-webhook";
+  String(process.env.TELEGRAM_WEBHOOK_URL || "").trim() ||
+  "https://www.quickcv.co.il/api/telegram-webhook";
 
 if (!token) {
   console.error("missing_bot_token");

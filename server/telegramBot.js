@@ -10,12 +10,17 @@ import {
   rejectManualOrder,
 } from "./manualOrders.js";
 import { isSupabaseConfigured } from "./supabaseOrders.js";
+import { telegramWebhookSecret } from "./telegramWebhookSecret.js";
 import {
   escapeTelegramMarkdown,
   formatAmountIls,
   formatPackLabel,
   formatPaymentMethod,
 } from "../lib/telegram.js";
+
+/** Live site. The old Supabase function host no longer resolves, so button clicks never arrived. */
+const TELEGRAM_WEBHOOK_URL_DEFAULT = "https://www.quickcv.co.il/api/telegram-webhook";
+let webhookReady = null;
 
 const MAX_BYTES = 256 * 1024;
 
@@ -58,6 +63,36 @@ function isAdmin(update) {
     update?.edited_message?.chat?.id;
   const candidates = [from, chat].map((v) => (v == null ? "" : String(v)));
   return candidates.some((id) => id && ids.has(id));
+}
+
+/**
+ * Point the bot at this site before the admin presses Yes.
+ * Production holds the bot token; a laptop cannot call setWebhook.
+ * Cached after the first success so checkout is not delayed again.
+ */
+export function ensureTelegramWebhook() {
+  if (!webhookReady) {
+    webhookReady = pointTelegramWebhook().then((result) => {
+      if (!result?.ok) webhookReady = null;
+      return result;
+    });
+  }
+  return webhookReady;
+}
+
+async function pointTelegramWebhook() {
+  if (!botToken()) return { ok: false, error: "not_configured" };
+  const url = envValue("TELEGRAM_WEBHOOK_URL") || TELEGRAM_WEBHOOK_URL_DEFAULT;
+  const result = await telegramApi("setWebhook", {
+    url,
+    secret_token: telegramWebhookSecret(),
+    drop_pending_updates: false,
+    allowed_updates: ["message", "edited_message", "callback_query"],
+  });
+  if (!result.ok) {
+    console.error("[quickcv] setWebhook failed:", result.error || "unknown");
+  }
+  return result;
 }
 
 async function telegramApi(method, payload) {
@@ -497,7 +532,7 @@ function normalizeCallbackLabel(raw) {
 /**
  * Parse Inline Keyboard callback_data: pay:/deny: snapshots, ok:/no:, or Yes/No labels.
  */
-function parseCallbackQueryData(data, messageText) {
+export function parseCallbackQueryData(data, messageText) {
   const raw = String(data || "").trim();
   const label = normalizeCallbackLabel(raw);
   const fromMessage = orderIdFromMessageText(messageText);
@@ -512,10 +547,16 @@ function parseCallbackQueryData(data, messageText) {
     return { action: "reject", orderId, snapshotSource };
   }
   if (/^ok:/i.test(raw)) {
-    return { action: "confirm_email", orderId: raw.slice(3).trim(), snapshotSource };
+    const id = raw.slice(3).trim();
+    const cvId = normalizeOrderId(id) || fromMessage;
+    if (cvId) return { action: "approve", orderId: cvId, snapshotSource };
+    return { action: "confirm_email", orderId: id, snapshotSource };
   }
   if (/^no:/i.test(raw)) {
-    return { action: "delete", orderId: raw.slice(3).trim(), snapshotSource };
+    const id = raw.slice(3).trim();
+    const cvId = normalizeOrderId(id) || fromMessage;
+    if (cvId) return { action: "reject", orderId: cvId, snapshotSource };
+    return { action: "delete", orderId: id, snapshotSource };
   }
   if (/^revoke:/i.test(raw)) {
     return { action: "revoke", orderId: raw.slice(7).trim(), snapshotSource };
@@ -590,15 +631,8 @@ async function handleCallbackQuery(update, options = {}) {
     const toast = toastForCallbackAction(parsed.action);
     const ack = await answerCallbackQuery(cq.id, toast ? { text: toast } : {});
     if (ack?.ok !== false) answered = true;
-    if (ack?.ok === false && (parsed.action === "approve" || parsed.action === "reject")) {
-      console.error("[quickcv] telegram ACK failed, not persisting", ack.error || "");
-      if (chatId != null) {
-        await sendTelegramText(
-          chatId,
-          "Telegram did not accept this button. Press Yes/No again.",
-        );
-      }
-      return;
+    if (ack?.ok === false) {
+      console.error("[quickcv] telegram ACK failed, still saving", ack.error || "");
     }
 
     console.info("[quickcv] telegram callback", {

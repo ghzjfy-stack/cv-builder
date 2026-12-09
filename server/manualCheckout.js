@@ -17,6 +17,7 @@ import {
   isRejectedRow,
   isSupabaseConfigured,
 } from "./supabaseOrders.js";
+import { ensureTelegramWebhook } from "./telegramBot.js";
 
 const MAX_BYTES = 32 * 1024;
 
@@ -51,6 +52,11 @@ export async function handleOrderSessionRequest(req, res) {
     json(res, 405, { ok: false, error: "Method not allowed" });
     return;
   }
+
+  await Promise.race([
+    ensureTelegramWebhook(),
+    new Promise((resolve) => setTimeout(resolve, 5000)),
+  ]);
 
   const ip = clientIp(req);
   if (rateLimited(`order-session:${ip}`, 12, 10 * 60 * 1000)) {

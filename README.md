@@ -82,7 +82,7 @@ After deploy, point the bot webhook at your site:
 
 ```bash
 curl "https://api.telegram.org/bot<TELEGRAM_BOT_TOKEN>/setWebhook" \
-  -d "url=https://quickcv.app/api/telegram-webhook" \
+  -d "url=https://www.quickcv.co.il/api/telegram-webhook" \
   -d "secret_token=<TELEGRAM_WEBHOOK_SECRET>"
 ```
 

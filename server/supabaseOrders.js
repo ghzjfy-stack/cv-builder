@@ -34,7 +34,9 @@ function anonKey() {
 }
 
 export function isSupabaseConfigured() {
-  return Boolean(supabaseUrl() && (serviceRoleKey() || anonKey()));
+  const url = supabaseUrl();
+  if (!url || url.includes("ywzylohuyppykhzfscnz.supabase.co")) return false;
+  return Boolean(serviceRoleKey() || anonKey());
 }
 
 function writeConfig() {
@@ -285,6 +287,7 @@ async function confirmViaSignedRpc(order, approve) {
  * Insert or merge the order row (phone, name, dates, confirm).
  */
 export async function upsertSupabaseOrder(order, patch = {}) {
+  if (!isSupabaseConfigured()) return { ok: false, skipped: true, error: "not_configured" };
   const payload = payloadFromOrder(order, patch);
   if (!payload.order_id) return { ok: false, error: "missing_order_id" };
 
@@ -336,6 +339,7 @@ export async function upsertSupabaseOrder(order, patch = {}) {
  * Match order_id first, then phone if the snapshot has it.
  */
 export async function setSupabaseConfirm(order, confirmRaw) {
+  if (!isSupabaseConfigured()) return { ok: false, skipped: true, error: "not_configured" };
   const confirm = normalizeConfirm(confirmRaw);
   const orderId = String(order?.order_id || "").trim().toUpperCase();
   const phone = String(order?.phone || "").trim();

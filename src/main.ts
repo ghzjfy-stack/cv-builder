@@ -54,7 +54,7 @@ let activeManualOrderId = "";
 let checkoutInflight = null;
 let checkoutPhoneTimer = 0;
 
-const WAIT_STATUS = "ממתין לאישור תשלום... (ההורדה תתחיל אוטומטית)";
+const WAIT_STATUS = "ממתינים לאישור בטלגרם. אחרי הלחיצה על אישור יופיע כפתור ההורדה.";
 
 function qcT(key: string, fallback = ""): string {
   try {
@@ -779,6 +779,7 @@ async function attemptApprovedPdfDownload() {
       : qcT("autoDownloadTry", "מכין את הקובץ... לחצו על הכפתור הירוק כדי לשמור אותו.");
   }
   try {
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
     await preparePendingPdf();
     pointGreenButtonAtReadyFile();
     // iPad/iPhone: the save itself needs a fresh tap.

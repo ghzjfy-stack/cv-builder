@@ -1,5 +1,5 @@
 /** Browser-safe Supabase project URL. Row reads are limited by RLS to status fields. */
-export const SUPABASE_PUBLIC_URL = "https://ywzylohuyppykhzfscnz.supabase.co";
+export const SUPABASE_PUBLIC_URL = "";
 
 /**
  * Public anon key (not the service role). Used only to poll order_id + status.

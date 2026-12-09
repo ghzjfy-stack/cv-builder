@@ -1,5 +1,6 @@
 import { createHmac, randomInt } from "node:crypto";
 import { orderGet, orderSet, orderSetNx, orderStorageMode } from "./orderStore.js";
+import { paidOrderByPhone } from "./paidOrderLog.js";
 import {
   addDaysIso,
   getSupabaseOrder,
@@ -373,23 +374,24 @@ export async function createManualOrder(input) {
   }
   const amount = Number(input.amountIls);
   const createdAt = new Date().toISOString();
+  const alreadyPaid = phone ? await paidOrderByPhone(phone).catch(() => null) : null;
   const record = {
     order_id: orderId,
-    status: "PENDING",
-    confirm: "no",
+    status: alreadyPaid ? "PAID" : "PENDING",
+    confirm: alreadyPaid ? "yes" : "no",
     customer_name: String(input.customerName || "").trim().slice(0, 120),
     phone: phone.slice(0, 40),
     email: email.slice(0, 120),
     payment_method: String(input.paymentMethod || "bit").trim().toLowerCase() || "bit",
     amount_ils: Number.isFinite(amount) && amount > 0 ? amount : Number(process.env.PAYMENT_AMOUNT_ILS || 10),
     pack: "basic",
-    unlock_token: null,
+    unlock_token: alreadyPaid ? signUnlockToken() : null,
     telegram_message_id: null,
     storage: orderStorageMode(),
     created_at: createdAt,
     updated_at: createdAt,
-    paid_at: null,
-    exp_date: addDaysIso(createdAt, 30),
+    paid_at: alreadyPaid ? createdAt : null,
+    exp_date: alreadyPaid ? new Date(alreadyPaid.exp).toISOString() : addDaysIso(createdAt, 30),
   };
   const stored = await writeOrderVerified(orderId, record);
   try {
@@ -466,13 +468,13 @@ async function approveManualOrderInner(orderId, options = {}) {
     updated_at: paidAt,
     exp_date: current.exp_date || addDaysIso(current.created_at || paidAt, 30),
   };
+  const order = (await writeOrderVerified(current.order_id, next)) || next;
   let sb = { ok: false };
   try {
-    sb = await setSupabaseConfirm(next, "yes");
+    sb = await setSupabaseConfirm(order, "yes");
   } catch (err) {
     console.error("[quickcv] supabase confirm=yes failed:", err?.message || err);
   }
-  const order = (await writeOrderVerified(current.order_id, next)) || next;
   if (order.status !== "PAID") order.status = "PAID";
   if (!order.unlock_token) order.unlock_token = token;
   if (!sb.ok && !sb.skipped) {

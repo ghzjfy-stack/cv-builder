@@ -1429,7 +1429,7 @@
     <script src="lib/v4.js?v=17" defer></script>
     <script src="lib/v8.js?v=20" defer></script>
     <script src="lib/v20-photo.js?v=20" defer></script>
-    <script src="lib/v20.js?v=21" defer></script>
+    <script src="lib/v20.js?v=21b" defer></script>
     <script>
         // addJobBoot.js owns the real click path; only install a fallback if missing.
         if (typeof window.__qcClickAddJob !== 'function') {
@@ -5046,6 +5046,10 @@
                 if (input) input.value = '';
             }
             if (window.QCDraft && typeof QCDraft.clear === 'function') QCDraft.clear();
+            const jobAd = document.getElementById('in-job-ad');
+            if (jobAd) jobAd.value = '';
+            const matchOut = document.getElementById('job-match-result');
+            if (matchOut) matchOut.innerHTML = '';
             refreshSectionEditors();
             if (window.QCCoverLetter && typeof QCCoverLetter.render === 'function') QCCoverLetter.render();
             updateCV();

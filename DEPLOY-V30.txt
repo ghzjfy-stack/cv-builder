@@ -1,0 +1,1 @@
+QuickCV v30 hotfix: Vercel Hobby 12-function limit. Removed api/keep-alive.js (13th function); daily Cron now calls /api/order-status?order=CV-0000 directly (same real Supabase read, keeps free tier awake). 12 serverless functions total. All v29 trust fixes kept. No price/Bit/secrets change.

@@ -106,7 +106,7 @@
   ],
   "crons": [
     {
-      "path": "/api/keep-alive",
+      "path": "/api/order-status?order=CV-0000",
       "schedule": "0 6 * * *"
     }
   ]

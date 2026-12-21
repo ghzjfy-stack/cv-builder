@@ -1,1 +1,4 @@
-{"app":"QuickCV","version":"v42","proof":"If this file does not say v42, the deploy merged old files instead of replacing them."}
+{
+  "app": "QuickCV",
+  "version": "v43"
+}

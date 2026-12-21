@@ -90,13 +90,19 @@ function normalizeStoredOrderId(value) {
   return /^CV-\d{4}$/.test(id) ? id : "";
 }
 
-function persistManualOrderId(orderId, status = "PENDING") {
+function persistManualOrderId(orderId, status = "PENDING", started) {
   activeManualOrderId = normalizeStoredOrderId(orderId);
   try {
     if (activeManualOrderId) {
+      let prevStarted = false;
+      try {
+        const prev = JSON.parse(localStorage.getItem(MANUAL_ORDER_STATE_KEY) || "null");
+        if (prev && normalizeStoredOrderId(prev.orderId) === activeManualOrderId) prevStarted = prev.started === true;
+      } catch { /* ignore */ }
       const state = {
         orderId: activeManualOrderId,
         status: String(status || "PENDING").toUpperCase(),
+        started: started === undefined ? prevStarted : Boolean(started),
         updatedAt: Date.now(),
       };
       localStorage.setItem(MANUAL_ORDER_KEY, activeManualOrderId);
@@ -141,6 +147,17 @@ function readPersistedManualOrderId() {
     return "";
   } catch {
     return "";
+  }
+}
+
+/* True only after the user actually clicked Bit / PayBox-paid for this
+   order. A merely-created or leftover pending order is not "waiting". */
+function readPersistedManualOrderStarted() {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(MANUAL_ORDER_STATE_KEY) || "null");
+    return Boolean(parsed && normalizeStoredOrderId(parsed.orderId) && parsed.started === true);
+  } catch {
+    return false;
   }
 }
 
@@ -494,12 +511,12 @@ function showAutoVerifyStatus(statusText) {
   if (statusEl) statusEl.textContent = statusText || payStartText();
 }
 
-function setTransferWaiting(on, orderId, statusText) {
+function setTransferWaiting(on, orderId, statusText, waiting = false) {
   const live = document.getElementById("pay-live-status");
   const panel = document.getElementById("manual-order-panel");
   const idEl = document.getElementById("manual-order-id");
   const root = modal();
-  root?.classList.toggle("is-waiting", Boolean(on));
+  root?.classList.toggle("is-waiting", Boolean(on && waiting));
   live?.classList.remove("hidden");
   panel?.classList.add("hidden");
   if (idEl && orderId) idEl.textContent = orderId;
@@ -509,8 +526,8 @@ function setTransferWaiting(on, orderId, statusText) {
   enableBitButton();
 }
 
-function setManualOrderUi(orderId, statusText) {
-  if (orderId) setTransferWaiting(true, orderId, statusText);
+function setManualOrderUi(orderId, statusText, waiting = false) {
+  if (orderId) setTransferWaiting(true, orderId, statusText, waiting);
   else {
     const statusEl = document.getElementById("manual-order-status");
     if (statusEl && statusText != null) statusEl.textContent = statusText;
@@ -525,8 +542,8 @@ function readCustomerName() {
 async function startManualOrderPolling(orderId, options = {}) {
   const quiet = Boolean(options.quiet);
   stopManualOrderPoll();
-  persistManualOrderId(orderId, "PENDING");
-  setManualOrderUi(orderId, options.started ? waitStatusText() : payStartText());
+  persistManualOrderId(orderId, "PENDING", options.started ? true : undefined);
+  setManualOrderUi(orderId, options.started ? waitStatusText() : payStartText(), Boolean(options.started));
   if (!quiet || modal()?.classList.contains("flex")) {
     showWaitStep();
   }
@@ -571,7 +588,7 @@ async function startManualOrderPolling(orderId, options = {}) {
       const soft = /kv|redis|אחסון|database/i.test(String(result.error))
         ? (options.started ? waitStatusText() : payStartText())
         : result.error;
-      setManualOrderUi(orderId, soft);
+      setManualOrderUi(orderId, soft, Boolean(options.started));
       if (!/kv|redis|אחסון|database/i.test(String(result.error))) {
         setFeedback(result.error, false);
       }
@@ -586,7 +603,7 @@ function resumePendingManualOrderIfNeeded() {
   const existing = readPersistedManualOrderId();
   if (!existing) return;
   if (manualOrderPoll) return;
-  void startManualOrderPolling(existing, { quiet: true, started: true });
+  void startManualOrderPolling(existing, { quiet: true, started: readPersistedManualOrderStarted() });
 }
 
 function enableBitButton() {
@@ -675,7 +692,7 @@ function syncCheckoutPhoneFromForm() {
   return phone;
 }
 
-function startCheckoutVerification() {
+function startCheckoutVerification(started = false) {
   if (isUnlocked()) {
     setPaidUi(true);
     return;
@@ -688,7 +705,7 @@ function startCheckoutVerification() {
     enableBitButton();
     return;
   }
-  void proceedToPayment();
+  void proceedToPayment("bit", { started: Boolean(started) });
 }
 
 async function proceedToPayment(method = "bit", opts = {}) {
@@ -711,7 +728,7 @@ async function proceedToPayment(method = "bit", opts = {}) {
   const run = (async () => {
     const existingId = activeManualOrderId || readPersistedManualOrderId();
     setFeedback("", false);
-    setTransferWaiting(true, existingId || "…", opts.started ? waitStatusText() : payStartText());
+    setTransferWaiting(true, existingId || "…", opts.started ? waitStatusText() : payStartText(), Boolean(opts.started));
     showWaitStep();
     let created;
     try {
@@ -914,7 +931,7 @@ function openBitApp(e) {
   const url = bitAppOpenUrl(CHECKOUT.amountIls);
   bindDeepLinkAnchor("btn-open-bit", url);
   // Start order polling in parallel — do not await before opening Bit.
-  void startCheckoutVerification();
+  void startCheckoutVerification(true);
   const el = e?.currentTarget;
   // Native <a> navigation is required for Bit Universal Links / App Links.
   // preventDefault + location.href often opens Safari/Chrome instead of the Bit app.
@@ -1378,7 +1395,7 @@ function openCheckoutModal() {
 
   const existing = readPersistedManualOrderId();
   if (existing && !isUnlocked()) {
-    void startManualOrderPolling(existing, { started: true });
+    void startManualOrderPolling(existing, { started: readPersistedManualOrderStarted() });
     return;
   }
   persistManualOrderId("");

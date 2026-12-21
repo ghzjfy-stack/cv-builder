@@ -8092,12 +8092,16 @@ img,video{max-width:100%}
             gap: 0.35rem;
         }
         #payment-modal .pay-wait-spinner {
+            display: none;
             height: 0.82rem;
             width: 0.82rem;
             flex: 0 0 auto;
             border-radius: 999px;
             border: 2px solid rgba(148, 163, 184, 0.28);
             border-top-color: #5eead4;
+        }
+        #payment-modal.is-waiting .pay-wait-spinner {
+            display: block;
         }
         #payment-modal #manual-order-status {
             margin: 0;

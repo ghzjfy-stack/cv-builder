@@ -1,0 +1,34 @@
+name: Apply QuickCV v37
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'quickcv-fixed-v37.zip'
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Replace site with v37 (full replace, keep .env)
+        run: |
+          set -e
+          mkdir -p /tmp/new /tmp/keep
+          unzip -o -q quickcv-fixed-v37.zip -d /tmp/new
+          if [ -f .env ]; then cp .env /tmp/keep/.env; fi
+          find . -mindepth 1 -maxdepth 1 ! -name '.git' -exec rm -rf {} +
+          cp -a /tmp/new/. .
+          if [ -f /tmp/keep/.env ]; then cp /tmp/keep/.env .env; fi
+          rm -f api/keep-alive.js
+          rm -f quickcv-fixed-v37.zip .github/workflows/apply-quickcv-v37.yml
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Deploy QuickCV v37 (full replace)" || echo "nothing to commit"
+          git push

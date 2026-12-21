@@ -88,7 +88,7 @@ export default function TemplateCategoryPage({ params }: PageProps) {
             <span className="seo-mark" aria-hidden="true">QC</span>
             <span>
               <span className="seo-brand-name">QuickCV</span>
-              <span className="seo-brand-sub">תבניות לפי תחום</span>
+              <span className="seo-brand-sub">תבניות לפי התפקיד שלכם</span>
             </span>
           </Link>
           <Link className="seo-nav-cta" href={cta}>
@@ -106,13 +106,13 @@ export default function TemplateCategoryPage({ params }: PageProps) {
                 {cat.ctaHe}
               </Link>
               <Link className="seo-cta-ghost" href="/templates/">
-                כל התחומים
+                לכל התחומים
               </Link>
             </div>
           </div>
-          <aside className="seo-preview" aria-label="תצוגת תוכן מוכן מראש">
+          <aside className="seo-preview" aria-label="דוגמה כתובה שאפשר לערוך">
             <h2>{cat.jobTitle}</h2>
-            <p className="role">{cat.nameHe} · דוגמה לעריכה</p>
+            <p className="role">{cat.nameHe} · דוגמה — תחליפו לפרטים שלכם</p>
             <h3>תקציר</h3>
             <p>{cat.summary}</p>
             <h3>כישורים</h3>
@@ -127,7 +127,7 @@ export default function TemplateCategoryPage({ params }: PageProps) {
         </section>
 
         <section className="seo-section" aria-labelledby="guide-title">
-          <p className="seo-kicker">מדריך קצר</p>
+          <p className="seo-kicker">לפני שמתחילים לכתוב</p>
           <h2 id="guide-title">{cat.guideTitle}</h2>
           <div className="seo-guide">
             {cat.guide.map((step, i) => (
@@ -150,14 +150,14 @@ export default function TemplateCategoryPage({ params }: PageProps) {
         </section>
 
         <section className="seo-section" aria-labelledby="faq-title">
-          <p className="seo-kicker">שאלות נפוצות</p>
+          <p className="seo-kicker">שואלים אותנו הרבה</p>
           <h2 id="faq-title">שאלות על קורות חיים {cat.prepositionHe}</h2>
           <TemplateFaq items={cat.faqs} />
         </section>
 
         <section className="seo-section" aria-labelledby="more-title">
-          <h2 id="more-title">תבניות נוספות</h2>
-          <nav className="seo-related" aria-label="תחומים נוספים">
+          <h2 id="more-title">עוד תחומים שאולי מתאימים לכם</h2>
+          <nav className="seo-related" aria-label="עוד תחומים">
             {related.map((item) => (
               <Link key={item.slug} href={`/templates/${item.slug}/`}>
                 {item.nameHe}

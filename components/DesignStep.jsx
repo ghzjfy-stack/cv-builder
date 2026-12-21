@@ -61,7 +61,7 @@ export default function DesignStep({
       {/* Header */}
       <div className="flex items-center justify-between gap-2">
         <h3 className="font-bold text-slate-200 text-sm">
-          {isEnglish ? 'Theme & Design' : 'עיצוב וערכת נושא'}
+          {isEnglish ? 'Theme & Design' : 'עיצוב וצבעים'}
         </h3>
         <span className="text-[10px] text-slate-400">
           {isEnglish ? 'Changes reflect immediately in preview' : 'השינויים מופיעים מיד בתצוגה'}
@@ -156,7 +156,7 @@ export default function DesignStep({
       {/* Typography */}
       <div>
         <label className="block text-xs text-slate-300 mb-1" htmlFor="font-select" id="font-select-label">
-          {isEnglish ? 'Typography & Font' : 'טיפוגרפיה עברית'}
+          {isEnglish ? 'Typography & Font' : 'גופן'}
         </label>
         <select
           id="font-select"

@@ -6,11 +6,11 @@ import { SITE_NAME, absUrl } from "../lib/site";
 export const metadata: Metadata = {
   title: "תבניות קורות חיים לפי תחום | QuickCV",
   description:
-    "בחרו תבנית קורות חיים למכירות, הייטק, סטודנטים, שירות לקוחות ועוד — עם משפטים מוכנים ופתיחה ישירה לסטודיו.",
+    "תבניות קורות חיים בעברית למכירות, הייטק, סטודנטים, שירות לקוחות ועוד. בכל תחום מחכה לכם דוגמה כתובה ומשפטים שאפשר לקחת ולערוך בסטודיו.",
   alternates: { canonical: absUrl("/templates/") },
   openGraph: {
     title: "תבניות קורות חיים לפי תחום",
-    description: "מכירות, הייטק, סטודנטים ושירות לקוחות — תבניות בעברית מוכנות ל-ATS.",
+    description: "מכירות, הייטק, סטודנטים ושירות לקוחות — תבניות קורות חיים בעברית עם דוגמה כתובה לכל תחום.",
     url: absUrl("/templates/"),
     locale: "he_IL",
     siteName: SITE_NAME,
@@ -30,7 +30,7 @@ export default function TemplatesIndexPage() {
             <img className="seo-mark" src="/logo.svg" alt="" width={40} height={40} />
             <span>
               <span className="seo-brand-name">QuickCV</span>
-              <span className="seo-brand-sub">תבניות לפי תחום</span>
+              <span className="seo-brand-sub">תבניות לפי התפקיד שלכם</span>
             </span>
           </Link>
           <Link className="seo-nav-cta" href="/#studio">
@@ -39,10 +39,10 @@ export default function TemplatesIndexPage() {
         </header>
         <section className="seo-hero" style={{ gridTemplateColumns: "1fr" }}>
           <div>
-            <p className="seo-kicker">ספריית תבניות</p>
-            <h1 className="seo-h1">קורות חיים לפי תפקיד</h1>
+            <p className="seo-kicker">מאיפה מתחילים?</p>
+            <h1 className="seo-h1">קורות חיים לפי התפקיד שלכם</h1>
             <p className="seo-lead">
-              בחרו את התחום שלכם לקבלת תבנית מותאמת אישית עם ניסוחים מקצועיים מוכנים לשימוש.
+              בחרו את התחום שלכם ותקבלו דוגמה שכבר כתובה בשפה של התחום — עם משפטים שאפשר לקחת, לשנות למספרים שלכם ולהוריד כ־PDF.
             </p>
           </div>
         </section>
@@ -57,8 +57,8 @@ export default function TemplatesIndexPage() {
           </div>
         </section>
         <footer className="seo-footer">
-          <p>QuickCV · מחולל קורות חיים בעברית</p>
-          <Link href="/">חזרה לבית</Link>
+          <p>QuickCV · קורות חיים בעברית, בלי כאב ראש</p>
+          <Link href="/">חזרה לדף הבית</Link>
         </footer>
       </div>
     </div>

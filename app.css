@@ -4481,6 +4481,7 @@ img,video{max-width:100%}
         .layout-charcoal .cv-contact-header { display: none; }
         .layout-charcoal .cv-contact-sidebar {
             display: flex;
+            flex-direction: column;
             color: #fff;
             margin: 0;
             gap: 0.55rem;
@@ -5339,6 +5340,7 @@ img,video{max-width:100%}
         }
         .layout-navy .cv-contact-sidebar {
             display: flex;
+            flex-direction: column;
             color: #fff;
             margin: 0;
             gap: 0.55rem;

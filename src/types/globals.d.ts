@@ -40,6 +40,7 @@ declare global {
     CV_SAMPLES?: Record<string, Record<string, string>>;
     QCExample?: string;
     QCCvLang?: string;
+    QCTrack?: (name: string, params?: Record<string, unknown>) => void;
     QCIsPaid?: boolean;
     QCPaidUntil?: number;
     resetForm?: () => void;

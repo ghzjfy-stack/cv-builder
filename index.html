@@ -14,7 +14,7 @@
     <meta property="og:url" content="https://www.quickcv.co.il/"><meta property="og:image" content="https://www.quickcv.co.il/og.png">
     <meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://www.quickcv.co.il/og.png">
     <script>if(new URLSearchParams(location.search).has('preset')){var m=document.createElement('meta');m.name='robots';m.content='noindex,follow';document.head.appendChild(m);}</script>
-    <script src="./lib/analytics.js" defer></script>
+    <script src="./lib/analytics.js?v=v4" defer></script>
     <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","name":"QuickCV","url":"https://www.quickcv.co.il/","inLanguage":"he-IL"},{"@type":"SoftwareApplication","name":"QuickCV","applicationCategory":"BusinessApplication","operatingSystem":"Web","url":"https://www.quickcv.co.il/","description":"בונה קורות חיים בעברית: PDF חינם עם תווית, או 10 ₪ לגרסה נקייה ל-30 יום.","offers":{"@type":"Offer","price":"10","priceCurrency":"ILS"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"זה מנוי?","acceptedAnswer":{"@type":"Answer","text":"לא. 10 ₪ חד-פעמי ל-30 יום."}},{"@type":"Question","name":"אפשר חינם?","acceptedAnswer":{"@type":"Answer","text":"כן, PDF עם תווית קטנה של QuickCV."}},{"@type":"Question","name":"מה אם הקובץ לא ירד?","acceptedAnswer":{"@type":"Answer","text":"פנו אלינו ונטפל בהורדה חוזרת או בהחזר לפי מדיניות ההחזר."}},{"@type":"Question","name":"מתאים ל-ATS?","acceptedAnswer":{"@type":"Answer","text":"התבניות בנויות נקי וקריא למערכות סינון, בלי הבטחת קבלה לעבודה."}}]}]}</script>
 
     <script src="https://cdn.tailwindcss.com/3.4.17"></script>
@@ -33,6 +33,7 @@
     <link rel="stylesheet" href="./app.css?v=premium32">
     <link rel="stylesheet" href="./cobalt-layout.css?v=cobalt4">
     <link rel="stylesheet" href="./cro.css?v=preview-step3">
+    <link rel="stylesheet" href="./v4.css?v=4">
     <script>
         /* Early stub: works even when lib/*.js fail to load (404). */
         window.__qcClickAddJob = window.__qcClickAddJob || function (e) {
@@ -185,15 +186,16 @@
             <section class="home-hero" aria-labelledby="home-title">
                 <div>
                     <p class="home-brand-lockup" aria-hidden="true">QuickCV</p>
-                    <h1 id="home-title" class="home-title">קורות חיים בעברית, מוכנים להגשה תוך 10 דקות</h1>
-                    <p class="home-subhead" id="home-subhead">קורות חיים מותאמים למערכות סינון (ATS) • עיצוב נקי ומקצועי</p>
+                    <h1 id="home-title" class="home-title">קורות חיים בעברית שמוכנים ב-3 דקות</h1>
+                    <p class="home-subhead" id="home-subhead">בלי הרשמה. רואים תוצאה מלאה לפני שמשלמים.</p>
                     <p class="home-lead" id="home-lead">
-                        בונים ומורידים PDF חינם עם תווית קטנה. רוצים בלי תווית? 10 ₪ חד-פעמי פותח עריכה והורדות ל-30 יום — בלי הרשמה ובלי מנוי.
+                        ממלאים פרטים, רואים את הקובץ מוכן, ומורידים PDF חינם עם תווית קטנה. גרסה נקייה ב-10 ₪ ל-30 יום.
                     </p>
                     <div class="home-hero-actions">
-                        <button type="button" id="home-cta" class="home-cta" onclick="showStudio()">בנו קורות חיים חינם</button>
-                        <button type="button" class="home-cta-ghost js-nav-examples" onclick="openExamplesModal()">דוגמאות</button>
+                        <button type="button" id="home-cta" class="home-cta" onclick="showStudio()">התחל בחינם</button>
+                        <button type="button" class="home-cta-ghost" data-i18n-ui="homeSampleCta" onclick="QCV4Sample()">הורד דוגמה חינם לראות איכות</button>
                     </div>
+                    <p class="v4-trust"><span data-i18n-ui="trustPrice">10 ש"ח בלבד</span><span data-i18n-ui="trustInstant">הורדה מיידית</span><span data-i18n-ui="trustRefund">החזר אם הקובץ לא ירד</span></p>
                     <nav class="seo-cat-row" aria-label="תבניות לפי תחום">
                         <a class="seo-cat-chip" data-seo-cat="tech" href="/templates/hi-tech/">הייטק</a>
                         <a class="seo-cat-chip" data-seo-cat="sales" href="/templates/sales/">מכירות</a>
@@ -312,7 +314,7 @@
                             </div>
                             </div>
                         </article>
-                        <span class="home-paper-badge" id="home-paper-badge">פורמט ATS מאושר</span>
+                        <span class="home-paper-badge" id="home-paper-badge">תצוגה מלאה לפני תשלום</span>
                     </div>
                 </div>
             </section>
@@ -321,12 +323,17 @@
         <div class="home-band">
             <div class="home-inner home-band-row">
                 <p><strong id="home-band-1-title">עברית ואנגלית</strong><span id="home-band-1-body">פריסה מיושרת לימין או לשמאל לפי שפת הקורות חיים</span></p>
-                <p><strong id="home-band-2-title">תבניות מנצחות</strong><span id="home-band-2-body">עיצובים נקיים, מקצועיים ומותאמים לסינון ATS</span></p>
+                <p><strong id="home-band-2-title">תבניות נקיות</strong><span id="home-band-2-body">עיצובים נקיים, מקצועיים ומותאמים לסינון ATS</span></p>
                 <p><strong id="home-band-3-title">הורדה מאובטחת</strong><span id="home-band-3-body">תשלום מאובטח ב-Bit • הורדה מיידית</span></p>
             </div>
         </div>
 
         <div class="home-inner">
+            <section class="home-section"><h2 data-i18n-ui="v4ExamplesTitle">דוגמאות אמיתיות להתחלה מהירה</h2><p class="home-section-lead" data-i18n-ui="v4ExamplesLead">בוחרים תחום, הדוגמה נטענת למחולל, ומחליפים לפרטים שלכם.</p><div class="v4-examples">
+<button type="button" class="v4-example" data-v4-role="tech"><b data-i18n-ui="v4ExTechKicker">הייטק</b><h3 data-i18n-ui="v4ExTechTitle">מפתח/ת Full-Stack</h3><p data-i18n-ui="v4ExTechBody">פרויקטים, סטאק והישגים מדידים.</p><span data-i18n-ui="v4EditExample">ערכו את הדוגמה ←</span></button>
+<button type="button" class="v4-example" data-v4-role="sales"><b data-i18n-ui="v4ExSalesKicker">מכירות</b><h3 data-i18n-ui="v4ExSalesTitle">מנהל/ת מכירות</h3><p data-i18n-ui="v4ExSalesBody">יעדים, CRM ותוצאות במספרים.</p><span data-i18n-ui="v4EditExample">ערכו את הדוגמה ←</span></button>
+<button type="button" class="v4-example" data-v4-role="student"><b data-i18n-ui="v4ExStudentKicker">ללא ניסיון</b><h3 data-i18n-ui="v4ExStudentTitle">בוגר/ת וסטודנט/ית</h3><p data-i18n-ui="v4ExStudentBody">השכלה, פרויקטים וכישורים.</p><span data-i18n-ui="v4EditExample">ערכו את הדוגמה ←</span></button></div>
+<h2 style="margin-top:2rem" data-i18n-ui="v4BaTitle">לפני / אחרי</h2><div class="v4-ba" id="v4-ba" style="--ba:55%"><div class="v4-ba-layer v4-ba-before"><b data-i18n-ui="v4BaBefore">לפני</b><p data-i18n-ui="v4BaBefore1">מסמך צפוף, בלי מספרים ובלי סדר.</p><p data-i18n-ui="v4BaBefore2">עבדתי במכירות וטיפלתי בלקוחות…</p></div><div class="v4-ba-layer v4-ba-after"><b data-i18n-ui="v4BaAfter">אחרי</b><p><strong data-i18n-ui="v4BaAfter1">נועה כהן · מנהלת מכירות</strong></p><p data-i18n-ui="v4BaAfter2">הובלתי צוות של 12 והגדלתי יעדים ב-35%.</p></div><input id="v4-ba-range" type="range" min="5" max="95" value="55" data-i18n-ui="v4BaAria" data-i18n-attr="aria-label" aria-label="הזיזו להשוואת לפני ואחרי"></div></section>
             <section class="home-section" aria-labelledby="home-how">
                 <p class="home-kicker" id="home-how-kicker">איך זה עובד</p>
                 <h2 id="home-how">3 צעדים פשוטים לקורות חיים מושלמים</h2>
@@ -342,7 +349,7 @@
                     </article>
                     <article class="home-step">
                         <h3><span class="home-step-num">03 |</span> <span id="home-step-3-title-text">מורידים PDF</span></h3>
-                        <p id="home-step-3-copy">משלמים 10 ₪ בלבד ב-Bit ומורידים קובץ PDF מקצועי באופן מיידי.</p>
+                        <p id="home-step-3-copy">מורידים PDF חינם עם תווית קטנה, או משלמים 10 ₪ לגרסה נקייה ל-30 יום.</p>
                     </article>
                 </div>
             </section>
@@ -446,10 +453,10 @@
 
             <section class="home-section home-section-templates" aria-labelledby="home-craft">
                 <p class="home-kicker" id="home-craft-kicker">תבניות ועיצובים</p>
-                <h2 id="home-craft">עיצוב מקצועי ברמת מעצב – בלי להסתבך</h2>
+                <h2 id="home-craft">תבניות נקיות, בלי להסתבך</h2>
                 <p class="home-section-lead" data-template-count-copy="home">תבניות מודרניות המותאמות למערכות סינון (ATS). ממלאים את הפרטים, רואים את התצוגה המקדימה בזמן אמת והקובץ מוכן להגשה.</p>
                 <div class="home-ats-row">
-                    <span class="ats-badge" data-ats-badge>ATS-Friendly · נסרק בהצלחה במערכות סינון</span>
+                    <span class="ats-badge" data-ats-badge>מבנה קריא למערכות סינון (ATS)</span>
                 </div>
                 <div class="home-layouts" data-home-templates></div>
                 <div class="home-cards home-cards--tools" style="margin-top:1rem">
@@ -500,8 +507,9 @@
                         <h2 id="home-offer">קורות חיים מוכנים להגשה</h2>
                         <p id="home-offer-lead">תשלום מאובטח ב-Bit, אישור מיידי במערכת והורדת קובץ PDF ישר למחשב. בלי מנוי ובלי הפתעות.</p>
                         <p class="home-price-coffee" id="home-offer-coffee">פורמט מקצועי המותאם למערכות סינון (ATS) ב-<span data-price>10</span> ₪ בלבד.</p>
+                        <p data-i18n-ui="homeOfferCompare">מעצב כ-250 ש"ח · אתרים אחרים מנוי חודשי · כאן 10 ש"ח חד-פעמי.</p>
                         <p class="home-price-foot" id="home-offer-foot" role="status">תשלום חד-פעמי • הורדה מיידית בדפדפן</p>
-                        <button type="button" class="home-cta" id="home-offer-cta" onclick="showStudio()">יצירת קורות החיים</button>
+                        <button type="button" class="home-cta" id="home-offer-cta" onclick="showStudio()">התחל בחינם</button>
                     </div>
                     <p class="home-price-tag">
                         <span><span data-price>10</span><small> ₪</small></span>
@@ -509,12 +517,12 @@
                 </div>
             </section>
 
-            <section class="home-section" aria-labelledby="home-faq"><h2 id="home-faq">שאלות נפוצות</h2>
-<p><strong>זה מנוי?</strong> לא. 10 ₪ חד-פעמי ל-30 יום.</p><p><strong>אפשר חינם?</strong> כן, PDF עם תווית קטנה של QuickCV.</p>
-<p><strong>מה אם הקובץ לא ירד?</strong> פנו אלינו ונטפל בהורדה חוזרת או בהחזר לפי מדיניות ההחזר.</p>
-<p><strong>מתאים ל-ATS?</strong> התבניות בנויות נקי וקריא למערכות סינון, בלי הבטחת קבלה לעבודה.</p></section>
+            <section class="home-section" aria-labelledby="home-faq"><h2 id="home-faq" data-i18n-ui="homeFaq">שאלות נפוצות</h2>
+<p><strong data-i18n-ui="faqSubQ">זה מנוי?</strong> <span data-i18n-ui="faqSubA">לא. 10 ₪ חד-פעמי ל-30 יום.</span></p><p><strong data-i18n-ui="faqFreeQ">אפשר חינם?</strong> <span data-i18n-ui="faqFreeA">כן, PDF עם תווית קטנה של QuickCV.</span></p>
+<p><strong data-i18n-ui="faqFailQ">מה אם הקובץ לא ירד?</strong> <span data-i18n-ui="faqFailA">פנו אלינו ונטפל בהורדה חוזרת או בהחזר לפי מדיניות ההחזר.</span></p>
+<p><strong data-i18n-ui="faqAtsQ">מתאים ל-ATS?</strong> <span data-i18n-ui="faqAtsA">מבנה נקי וקריא, בלי הבטחת קבלה לעבודה.</span></p><p><strong data-i18n-ui="faqEditQ">אפשר לערוך אחרי?</strong> <span data-i18n-ui="faqEditA">כן, 30 יום.</span></p><p><strong data-i18n-ui="faqSignupQ">צריך הרשמה?</strong> <span data-i18n-ui="faqSignupA">לא.</span></p><p><strong data-i18n-ui="faqPaidQ">מה קורה אחרי תשלום?</strong> <span data-i18n-ui="faqPaidA">מופיע כפתור הורדה גדול, אפשר לערוך שוב או לשלוח בוואטסאפ/מייל.</span></p></section>
 <footer class="home-footer">
-                <p id="home-footer-tag">QuickCV · מחולל קורות חיים פרימיום</p>
+                <p id="home-footer-tag">QuickCV · בונה קורות חיים בעברית</p>
                 <p>
                     <a href="/templates/hi-tech/" data-i18n-footer-cat="tech">הייטק</a>
                     ·
@@ -522,7 +530,7 @@
                     ·
                     <a href="/templates/students/" data-i18n-footer-cat="students">סטודנטים</a>
                     ·
-                    <a href="/templates/" id="home-footer-all">כל התחומים</a> · <a href="/terms.html">תקנון</a> · <a href="/refund.html">החזר</a> · <a href="/privacy.html">פרטיות</a> · <a href="/contact.html">צור קשר</a>
+                    <a href="/templates/" id="home-footer-all">כל התחומים</a> · <a href="/terms.html" data-i18n-ui="footerTerms">תקנון</a> · <a href="/refund.html" data-i18n-ui="footerRefund">החזר</a> · <a href="/privacy.html" data-i18n-ui="footerPrivacy">פרטיות</a> · <a href="/contact.html" data-i18n-ui="footerContact">צור קשר</a>
                 </p>
             </footer>
         </div>
@@ -582,7 +590,7 @@
         <div class="studio-promo bg-gradient-to-l from-emerald-500 via-teal-400 to-amber-300 text-slate-950">
             <div class="studio-promo-inner">
                 <span class="studio-promo-badge" id="studio-promo-badge">מחיר אחד, בלי מנוי</span>
-                <p class="studio-promo-title" id="studio-promo-title">קורות חיים מקצועיים ב-<span data-price>10</span> ₪ בלבד</p>
+                <p class="studio-promo-title" id="studio-promo-title">חינם עם תווית קטנה · נקי בלי תווית ב-<span data-price>10</span> ₪ ל-30 יום</p>
                 <p class="studio-promo-bit" id="studio-promo-bit">תשלום מאובטח ב-Bit • הורדה מיידית בדפדפן</p>
                 <div id="studio-session-timer" class="qc-hourglass-chip hidden" hidden role="timer" aria-live="polite">
                     <span class="qc-hourglass-chip-ico" aria-hidden="true">
@@ -593,7 +601,7 @@
                         <strong id="studio-timer-value" dir="ltr">30 יום</strong>
                     </span>
                 </div>
-                <button type="button" onclick="openPaymentModal()" class="studio-pay" id="studio-pay-cta">לשלם <span data-price>10</span> ₪ ולהוריד</button>
+                <button type="button" onclick="openPaymentModal()" class="studio-pay" id="studio-pay-cta">נקי בלי תווית · <span data-price>10</span> ₪</button>
                 <p class="pay-guarantee" id="studio-pay-guarantee">תשלום חד-פעמי • ללא מנוי וללא התחייבות</p>
             </div>
         </div>
@@ -638,7 +646,7 @@
     <div class="studio-social no-print max-w-7xl mx-auto w-full px-4 pt-4">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 bg-slate-800/80 border border-slate-700 rounded-2xl px-4 py-3">
             <p id="studio-social-line" class="text-sm text-slate-100 font-medium">עברית מיושרת לימין • תצוגה חיה • PDF להגשה</p>
-            <p id="studio-social-ats" class="text-slate-400 text-xs">תבניות שנבדקו מול מערכות סינון (ATS)</p>
+            <p id="studio-social-ats" class="text-slate-400 text-xs">מבנה נקי וקריא למערכות סינון (ATS)</p>
         </div>
         <div id="handoff-banner" class="handoff-banner" hidden aria-hidden="true" role="region" aria-labelledby="handoff-banner-title">
             <div class="handoff-banner-copy">
@@ -652,18 +660,21 @@
         </div>
     </div>
 
+    <div class="v4-panel no-print" style="max-width:80rem;margin:1rem auto 0;width:calc(100% - 2rem)"><div class="v4-row" style="justify-content:space-between"><h3>פרטים &gt; ניסיון &gt; עיצוב &gt; הורדה</h3><span id="v4-progress-label">0% הושלם</span><span id="v4-saved">נשמר אוטומטית</span></div><div class="v4-progress" style="margin:.7rem 0"><i id="v4-progress-bar" style="width:0"></i></div><div class="v4-row"><strong>ציון ATS: <span id="v4-ats-score">–</span></strong><span id="v4-ats-tips"></span></div><div class="v4-checks" id="v4-checks"></div><p class="v4-warn" id="v4-weak" hidden>ניסוח חלש? נסו: הובלתי, הגדלתי, ניהלתי — והוסיפו מספר.</p><div class="v4-row" style="margin-top:.8rem"><span>מלא דוגמה לפי התפקיד שלי:</span><button type="button" class="v4-chip" data-v4-role="sales">מכירות</button><button type="button" class="v4-chip" data-v4-role="tech">הייטק</button><button type="button" class="v4-chip" data-v4-role="cs">שירות</button><button type="button" class="v4-chip" data-v4-role="student">ללא ניסיון</button></div></div>
     <div class="studio-workspace">
 
         <div id="studio-form-column" class="no-print space-y-6">
             <div id="templates-panel" class="bg-slate-800 p-5 rounded-2xl border border-slate-700 space-y-3 shadow-xl">
                 <div class="flex items-center justify-between gap-2 flex-wrap">
                     <h3 class="font-bold text-slate-200 text-sm" id="templates-heading">תבניות מוכנות</h3>
-                    <span class="ats-badge ats-badge-dark" data-ats-badge>ATS-Friendly · נסרק בהצלחה במערכות סינון</span>
+                    <span class="ats-badge ats-badge-dark" data-ats-badge>מבנה קריא למערכות סינון (ATS)</span>
                 </div>
                 <p class="text-[10px] text-slate-400" data-template-count-copy="studio">בחרו עיצוב לקורות החיים</p>
                 <div class="template-grid canva-grid" data-template-gallery role="group" aria-label="תבניות קורות חיים"></div>
             </div>
 
+            <div id="phrases-panel" class="v4-panel"><h3>משפטים מוכנים לפי תחום</h3><p class="v4-tip">בוחרים תחום ולוחצים על משפט כדי להוסיף לניסיון.</p><div class="phrase-field-wrap"><button type="button" id="phrase-field-trigger" class="v4-chip" aria-haspopup="listbox" aria-expanded="false"><span id="phrase-field-trigger-label">בחרו תחום</span></button><div id="phrase-field-menu" class="phrase-field-menu" role="listbox" hidden></div><select id="phrase-field" class="sr-only" aria-label="תחום"><option value="">בחרו תחום</option></select></div><div id="phrases-actions" hidden><div id="phrase-chips" class="v4-row"></div><div id="phrase-bullets"></div></div></div>
+            <div class="v4-panel"><label class="v4-row" for="include-cover-letter"><input type="checkbox" id="include-cover-letter" onchange="onCoverLetterToggle()"><span><strong id="cl-toggle-title">מכתב מקדים</strong> · כלול במחיר</span></label><p class="v4-tip" id="cl-toggle-hint">נוצר מהפרטים, אפשר לערוך.</p><div id="cover-letter-panel" hidden><label>חברה<input id="in-cl-company" class="studio-field w-full bg-slate-900/60 border border-slate-600 p-2.5 rounded-lg text-white" oninput="updateCV()"></label><label>נמען<input id="in-cl-recipient" class="studio-field w-full bg-slate-900/60 border border-slate-600 p-2.5 rounded-lg text-white" oninput="updateCV()"></label><label>משרה<input id="in-cl-role" class="studio-field w-full bg-slate-900/60 border border-slate-600 p-2.5 rounded-lg text-white" oninput="updateCV()"></label><label>גוף המכתב<textarea id="in-cl-body" rows="6" class="studio-field w-full bg-slate-900/60 border border-slate-600 p-2.5 rounded-lg text-white" oninput="onCoverLetterBodyInput()"></textarea></label><button type="button" id="btn-cl-generate" class="v4-chip" onclick="QCCoverLetter.fillGenerated()">צור מכתב מהקורות חיים</button></div></div>
             <div id="details-panel" class="bg-slate-800 p-6 rounded-2xl border border-slate-700 space-y-4 shadow-xl">
                 <div class="flex items-center justify-between gap-2 flex-wrap">
                     <h4 class="details-heading" id="details-heading">
@@ -720,6 +731,7 @@
                     <textarea id="in-summary" rows="2" oninput="updateCV()" placeholder="לדוגמה: מנהל פרויקטים עם ניסיון בהובלת צוותים והגדלת מחזור" class="w-full studio-field bg-slate-900/60 border border-slate-600 p-2.5 text-sm rounded-lg text-white outline-none"></textarea>
                 </div>
 
+                <p class="v4-tip">טיפ לתקציר: 2–3 שורות — ניסיון, חוזקה ותוצאה במספר.</p>
                 <div class="exp-section" id="experience-section">
                     <div class="exp-section-head">
                         <p class="exp-section-title" id="label-experience">ניסיון תעסוקתי</p>
@@ -972,10 +984,11 @@
                 <button type="button" id="btn-continue-design" onclick="goStep(2)" class="studio-continue-btn w-full bg-blue-600 hover:bg-blue-500 text-white font-extrabold py-4 rounded-2xl shadow-lg transition text-base min-h-14">
                     המשך למילוי פרטים ⬅️
                 </button>
-                <button type="button" id="btn-download-pdf" onclick="openPaymentModal()" class="cta-download w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold py-4 rounded-2xl shadow-lg transition text-base min-h-14">
-                    הורד PDF ב-<span data-price>10</span> ₪
-                </button>
-                <button type="button" id="btn-download-free" onclick="downloadFreePdf()" class="w-full border border-slate-600 text-slate-100 font-bold py-3 rounded-2xl min-h-12">הורדת PDF חינם (עם תווית)</button>
+                <div class="w-full rounded-2xl border border-slate-700 bg-slate-900/70 p-3 space-y-2" role="group" aria-label="בחירת הורדה">
+                    <p class="text-center text-sm font-extrabold text-white">איך מורידים?</p>
+                    <button type="button" id="btn-download-free" onclick="downloadFreePdf()" class="w-full border-2 border-emerald-400 text-emerald-200 font-extrabold py-3.5 rounded-2xl min-h-14">חינם · PDF עם תווית קטנה</button>
+                    <button type="button" id="btn-download-pdf" onclick="openPaymentModal()" class="cta-download w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold py-4 rounded-2xl shadow-lg transition text-base min-h-14">נקי בלי תווית · <span data-price>10</span> ₪ ל-30 יום</button>
+                </div>
                 <p class="pay-microcopy w-full text-center text-[11px] sm:text-xs font-semibold text-slate-400 leading-snug" id="form-pay-guarantee" role="status" dir="rtl">
                     תשלום חד-פעמי • ללא מנוי • הורדה מיידית
                 </p>
@@ -1001,6 +1014,7 @@
                     <span class="preview-close-label">חזרה לעריכה</span>
                 </button>
             </div>
+            <div class="v4-zoom no-print"><button type="button" onclick="QCV4Zoom(-0.1)">−</button><button type="button" id="v4-zoom-label">100%</button><button type="button" onclick="QCV4Zoom(0.1)">+</button></div>
             <p id="cv-page-fit-banner" class="no-print" hidden></p>
             <div id="preview-accent-strip" class="preview-accent-strip no-print" role="group" aria-label="צבע הדגשה">
                 <button type="button" class="theme-swatch preview-accent-dot" data-accent-dot="emerald" data-color="#059669" style="background:#059669" aria-label="אמרלד" aria-pressed="false" onclick="setAccent('#059669', this)"></button>
@@ -1180,11 +1194,12 @@
             <button type="button" id="btn-mobile-continue" onclick="goStep(2)" class="studio-nav-download studio-nav-continue">
                 <span id="mobile-continue-label" dir="rtl">המשך למילוי פרטים ⬅️</span>
             </button>
+            <button type="button" id="btn-download-free-mobile" onclick="downloadFreePdf()" class="studio-nav-download" style="background:#0f172a;color:#6ee7b7;border:1px solid #34d399"><span dir="rtl">חינם עם תווית</span></button>
             <button type="button" id="btn-download-pdf-mobile" onclick="openPaymentModal()" class="cta-download studio-nav-download">
                 <span class="studio-nav-icon" aria-hidden="true">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M5 21h14"/></svg>
                 </span>
-                <span id="mobile-download-label" dir="rtl">הורד PDF ב-<span data-price>10</span> ₪</span>
+                <span id="mobile-download-label" dir="rtl">נקי · <span data-price>10</span> ₪</span>
             </button>
         </div>
     </nav>
@@ -1252,6 +1267,7 @@
                 <input type="tel" id="checkout-contact" autocomplete="tel" inputmode="tel" value="" class="sr-only pay-phone-input" tabindex="-1" aria-hidden="true" dir="ltr" placeholder="050-1234567">
                 <p id="code-feedback" class="pay-feedback" role="status"></p>
 
+                <div class="v4-pay-summary"><strong>מה מקבלים ב-10 ש"ח?</strong><br>✓ PDF נקי<br>✓ עריכה והורדות 30 יום<br>✓ כל התבניות<br>✓ מכתב מקדים<br>מעצב כ-250 ש"ח · אחרים מנוי חודשי · כאן חד-פעמי.</div>
                 <div class="pay-bit-block">
                     <figure class="pay-qr-wrap">
                         <img id="bit-qr" src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&amp;data=https%3A%2F%2Fwww.bitpay.co.il%2Fapp%2Fme%2FE4F7DC01-399F-3467-8DB6-0EC0B9DF1ACDF11F%3Fsum%3D10.00%26amount%3D10.00&amp;ecc=M" alt="קוד QR לתשלום 10 ₪ ב-Bit" width="168" height="168" loading="lazy" decoding="async">
@@ -1312,6 +1328,7 @@
                     הורד קורות חיים ב-PDF
                 </a>
                 <div class="grid grid-cols-1 gap-2 text-right">
+                    <a class="w-full min-h-12 inline-flex items-center justify-center bg-white/10 text-white font-extrabold py-3 px-4 rounded-xl text-sm" href="mailto:?subject=קורות%20החיים%20שלי">שלח לעצמי במייל</a>
                     <button type="button" id="btn-send-pdf-whatsapp" class="w-full min-h-12 bg-[#25D366] hover:bg-[#1ebe5d] text-white font-extrabold py-3 px-4 rounded-xl text-sm">שלח PDF בוואטסאפ</button>
                     <label for="wa-pdf-phone" id="wa-pdf-phone-label" class="block text-[11px] font-bold text-slate-300 hidden">נייד לשליחה</label>
                     <input type="tel" id="wa-pdf-phone" inputmode="tel" autocomplete="tel" placeholder="054-0000000" class="hidden w-full bg-white/95 text-slate-900 border-2 border-white/20 p-3 text-center font-semibold text-sm rounded-xl outline-none" dir="ltr">
@@ -1348,6 +1365,7 @@
             <div class="mx-auto mb-3 h-8 w-8 rounded-full border-4 border-slate-200 border-t-blue-600 animate-spin"></div>
             <p class="text-sm font-semibold" id="pdf-spin-title">מכין PDF...</p>
             <p class="text-xs text-slate-500 mt-1" id="pdf-spin-lead">הקובץ יירד באיכות מלאה כמו בתצוגה החיה</p>
+            <button type="button" id="pdf-spin-close" class="hidden mt-3 w-full min-h-11 rounded-xl bg-slate-100 font-bold text-sm">סגור ונסו שוב</button>
         </div>
     </div>
 
@@ -1365,13 +1383,13 @@
     <script src="lib/security/sanitize.js"></script>
     <script src="lib/security/log.js"></script>
     <script src="lib/security/rateLimit.js"></script>
-    <script src="lib/siteI18n.js?v=site-i18n-steps1"></script>
+    <script src="lib/siteI18n.js?v=v4-copy3"></script>
     <script src="lib/draft.js?v=autosave3"></script>
     <script src="lib/cvStrength.js"></script>
     <script src="lib/experienceEditor.js?v=exp-ui8"></script>
     <script src="lib/addJobBoot.js?v=exp-ui6"></script>
     <script src="lib/entryEditor.js?v=exp-ui6"></script>
-    <script src="lib/phrases.js?v=tpl-he3"></script>
+    <script src="lib/phrases.js?v=v4-example1"></script>
     <script src="lib/templates.js?v=core5-cobalt"></script>
     <script src="lib/templateThumbs.js?v=cobalt1"></script>
     <script src="lib/premiumExecutive.js?v=premium15"></script>
@@ -1384,6 +1402,7 @@
     <script src="lib/handoff.js?v=import3"></script>
     <script src="lib/samplePreview.js?v=accent-scope1"></script>
     <script type="module" src="./src/main.ts"></script>
+    <script src="lib/v4.js?v=4" defer></script>
     <script>
         // addJobBoot.js owns the real click path; only install a fallback if missing.
         if (typeof window.__qcClickAddJob !== 'function') {
@@ -1608,7 +1627,7 @@
                 previewClose: 'חזרה לעריכה',
                 previewCompleted: 'הושלם',
                 studioSocial: 'עברית מיושרת לימין • תצוגה חיה • PDF להגשה',
-                studioAts: 'תבניות שנבדקו מול מערכות סינון (ATS)',
+                studioAts: 'מבנה נקי וקריא למערכות סינון (ATS)',
                 stepDesign: 'עיצוב',
                 stepDetails: 'פרטים',
                 stepDownload: 'הורדה',
@@ -1697,7 +1716,7 @@
                 homeNavCta: 'צור קורות חיים',
                 homeNavCtaShort: 'צור קו״ח',
                 craftKicker: 'תבניות ועיצובים',
-                step3: 'משלמים 10 ₪ בלבד ב-Bit ומורידים קובץ PDF מקצועי באופן מיידי.',
+                step3: 'מורידים PDF חינם עם תווית קטנה, או משלמים 10 ₪ לגרסה נקייה ל-30 יום.',
                 bitCta: 'שלמו 10 ₪ ב-Bit',
                 selectedTpl: '✓ נבחר',
                 examplesTitle: 'תבניות ודוגמאות מוכנות',
@@ -1739,7 +1758,7 @@
                 previewClose: 'Back to editing',
                 previewCompleted: 'completed',
                 studioSocial: 'Left-aligned English • Live Preview • Ready PDF',
-                studioAts: 'Templates verified against ATS screening systems',
+                studioAts: 'Clean, readable structure for ATS screening',
                 stepDesign: 'Design',
                 stepDetails: 'Details',
                 stepDownload: 'Download',
@@ -1828,7 +1847,7 @@
                 homeNavCta: 'Create CV',
                 homeNavCtaShort: 'Create CV',
                 craftKicker: 'Templates & designs',
-                step3: 'Pay only 10 ₪ in Bit and instantly download a professional PDF.',
+                step3: 'Download a free PDF with a small label, or pay 10 ₪ for a clean version for 30 days.',
                 bitCta: 'Pay 10 ₪ with Bit',
                 selectedTpl: '✓ Selected',
                 examplesTitle: 'Ready Templates & Examples',
@@ -2329,8 +2348,8 @@
             }
             document.querySelectorAll('[data-ats-badge]').forEach((el) => {
                 el.textContent = lang === 'en'
-                    ? 'ATS-Friendly · Passes applicant tracking scans'
-                    : 'ATS-Friendly · נסרק בהצלחה במערכות סינון';
+                    ? 'Readable structure for ATS screening'
+                    : 'מבנה קריא למערכות סינון (ATS)';
             });
             if (typeof applyCvI18nAi === 'function') applyCvI18nAi();
             if (typeof syncMobilePreviewToggle === 'function') syncMobilePreviewToggle();
@@ -5895,7 +5914,7 @@
             if (fromHome && window.matchMedia('(max-width: 1023px)').matches) openMobilePreview();
         }
 
-        let lastPhraseTargetId = 'in-summary';
+        let lastPhraseTargetId = 'in-experience';
 
         function phrasesI18n() {
             return CV_I18N[window.QCCvLang === 'en' ? 'en' : 'he'] || {};
@@ -6055,7 +6074,9 @@
 
         function setPhrasesActionsVisible(on) {
             const actions = document.getElementById('phrases-actions');
-            if (actions) actions.classList.toggle('hidden', !on);
+            if (!actions) return;
+            actions.hidden = !on;
+            actions.classList.toggle('hidden', !on);
         }
 
         function rememberPhraseTarget(el) {
@@ -6065,11 +6086,15 @@
 
         function activePhraseField() {
             const active = document.activeElement;
-            if (active && (active.id === 'in-summary' || active.id === 'in-experience')) {
-                lastPhraseTargetId = active.id;
+            if (active && active.id === 'in-summary') {
+                lastPhraseTargetId = 'in-summary';
                 return active;
             }
-            return formField(lastPhraseTargetId) || formField('in-summary') || formField('in-experience');
+            if (active && (active.id === 'in-experience' || (active.matches && active.matches('[data-job-desc], [data-job-field="description"]')))) {
+                lastPhraseTargetId = 'in-experience';
+                return formField('in-experience');
+            }
+            return formField(lastPhraseTargetId) || formField('in-experience') || formField('in-summary');
         }
 
         function renderPhraseChips() {
@@ -6164,6 +6189,15 @@
             });
             if (typeof hydrateLanguagePicker === 'function') hydrateLanguagePicker();
             if (typeof hydrateSkillPicker === 'function') hydrateSkillPicker();
+            if (window.QCExperience && typeof QCExperience.refresh === 'function') {
+                QCExperience.refresh({ replaceFromRaw: true, wipeEmpty: true });
+            }
+            if (window.QCEducation && typeof QCEducation.refresh === 'function') {
+                QCEducation.refresh({ replaceFromRaw: true, wipeEmpty: true });
+            }
+            if (window.QCMilitary && typeof QCMilitary.refresh === 'function') {
+                QCMilitary.refresh({ replaceFromRaw: true, wipeEmpty: true });
+            }
             renderPhraseChips();
             updateCV();
             QCDraft.save();
@@ -6185,15 +6219,33 @@
             if (!trimmed) return;
             if (el.id === 'in-summary') {
                 el.value = el.value.trim() ? el.value.replace(/\s+$/, '') + ' ' + trimmed : trimmed;
-            } else {
-                const prefix = el.value.trim() ? '\n• ' : '• ';
-                el.value = el.value + prefix + trimmed;
+                rememberPhraseTarget(el);
+                el.focus();
+                updateCV();
+                QCDraft.save();
+                return;
             }
+            const active = document.activeElement;
+            const desc = (active && active.matches && active.matches('[data-job-desc], [data-job-field="description"]'))
+                ? active
+                : document.querySelector('#experience-items [data-job-desc], #experience-items [data-job-field="description"]');
+            if (desc) {
+                const prefix = desc.value.trim() ? '\n• ' : '• ';
+                desc.value = desc.value + prefix + trimmed;
+                desc.dispatchEvent(new Event('input', { bubbles: true }));
+                lastPhraseTargetId = 'in-experience';
+                desc.focus();
+                updateCV();
+                QCDraft.save();
+                return;
+            }
+            const prefix = el.value.trim() ? '\n• ' : '• ';
+            el.value = el.value + prefix + trimmed;
             rememberPhraseTarget(el);
             el.focus();
             updateCV();
-            if (el.id === 'in-experience' && window.QCExperience && typeof QCExperience.refresh === 'function') {
-                QCExperience.refresh();
+            if (window.QCExperience && typeof QCExperience.refresh === 'function') {
+                QCExperience.refresh({ replaceFromRaw: true });
             }
             QCDraft.save();
         }
@@ -6400,7 +6452,7 @@
         }
 
         const DEFAULT_SEO = {
-            title: 'QuickCV - מחולל קורות חיים פרימיום',
+            title: 'QuickCV - בונה קורות חיים בעברית',
             description: 'מחולל קורות חיים בעברית: תבניות מוכנות, תצוגה חיה, והורדת PDF אחרי תשלום ב-Bit.',
             titleEn: 'QuickCV - Professional CV Builder',
             descriptionEn: 'Build a professional resume: ready templates, live preview, and instant PDF download after Bit payment.'
@@ -6560,7 +6612,8 @@
                 setPreviewBg('bg-preview-white', null, { silent: true });
                 markTemplateCards(layoutId);
             }
-            showStudio();
+            showStudio({ keepStep: true });
+            applyStudioStep(2, { silent: true });
         }
 
         function applyPresetFromQuery() {

@@ -37,7 +37,11 @@
     }
   },
   "rewrites": [
+    { "source": "/cv-no-experience", "destination": "/cv-no-experience.html" },
+    { "source": "/cv-sales", "destination": "/cv-sales.html" },
+    { "source": "/cv-tech", "destination": "/cv-tech.html" },
+    { "source": "/cv-example", "destination": "/cv-example.html" },
     { "source": "/cv-templates/:path*", "destination": "/index.html" },
-    { "source": "/((?!api/|vendor/|terms\\.html|refund\\.html|privacy\\.html|contact\\.html|favicon\\.svg|logo\\.svg|og\\.png|apple-touch-icon\\.png).*)", "destination": "/index.html" }
+    { "source": "/((?!api/|vendor/|terms\\.html|refund\\.html|privacy\\.html|contact\\.html|cv-no-experience\\.html|cv-sales\\.html|cv-tech\\.html|cv-example\\.html|favicon\\.svg|logo\\.svg|og\\.png|apple-touch-icon\\.png).*)", "destination": "/index.html" }
   ]
 }

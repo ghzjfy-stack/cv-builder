@@ -343,11 +343,11 @@ function syncPaidAccessChrome(paid = isUnlocked()) {
   const paidPromo = en
     ? "Access active — free edit & download for 30 days"
     : "גישה פעילה — עריכה והורדה חופשית ל-30 יום";
-  const unpaidDlPrefix = en ? "Download PDF · " : "הורד PDF ב-";
-  const unpaidPayBefore = en ? "Pay " : "לשלם ";
-  const unpaidPayAfter = en ? " ₪ & download" : " ₪ ולהוריד";
-  const unpaidPromoBefore = en ? "Professional resume for only " : "קורות חיים מקצועיים ב-";
-  const unpaidPromoAfter = en ? " ₪" : " ₪ בלבד";
+  const unpaidDlPrefix = en ? "Clean, no label · " : "נקי בלי תווית · ";
+  const unpaidPayBefore = en ? "Clean, no label · " : "נקי בלי תווית · ";
+  const unpaidPayAfter = en ? " ₪ / 30 days" : " ₪ ל-30 יום";
+  const unpaidPromoBefore = en ? "Free with a small label · Clean for " : "חינם עם תווית קטנה · נקי ב-";
+  const unpaidPromoAfter = en ? " ₪ / 30 days" : " ₪ ל-30 יום";
   const unpaidGuarantee = en
     ? "One-time payment • No subscription"
     : "תשלום חד-פעמי • ללא מנוי וללא התחייבות";
@@ -1068,6 +1068,39 @@ function openPdfReadySheet() {
     );
   }
 }
+
+async function downloadFreePdfFlow() {
+  const btn = document.getElementById("btn-download-free");
+  const btnM = document.getElementById("btn-download-free-mobile");
+  if (btn instanceof HTMLButtonElement && btn.disabled) return;
+  if (btn instanceof HTMLButtonElement) btn.disabled = true;
+  if (btnM instanceof HTMLButtonElement) btnM.disabled = true;
+  try {
+    const result = await exportHighResPdf({ download: false, free: true });
+    if (!result?.blob || result.blob.size < 100) throw new Error("empty pdf");
+    pendingPdf = { blob: result.blob, filename: result.filename };
+    try {
+      window.QCTrack?.("download_free_pdf");
+    } catch {
+      /* analytics is optional */
+    }
+    if (isMobileClient()) {
+      openPdfReadySheet();
+      return;
+    }
+    await savePdfFileOnly(pendingPdf.blob, pendingPdf.filename);
+  } catch (err) {
+    const message = err instanceof Error ? err.message : "";
+    if (message !== "pdf-cancelled") {
+      alert(window.QCCvLang === "en" ? "The PDF could not be created. Please try again." : "לא הצלחנו ליצור את ה-PDF. נסו שוב.");
+    }
+  } finally {
+    if (btn instanceof HTMLButtonElement) btn.disabled = false;
+    if (btnM instanceof HTMLButtonElement) btnM.disabled = false;
+  }
+}
+
+(window as Window & { downloadFreePdf?: () => void }).downloadFreePdf = downloadFreePdfFlow;
 
 async function preparePendingPdf() {
   const result = await exportHighResPdf({ download: false });

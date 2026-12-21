@@ -138,6 +138,17 @@ function setSpinner(on) {
   window.__qcPdfBusyAt = busy ? Date.now() : 0;
   document.documentElement.classList.toggle("qc-pdf-busy", busy);
 
+  const closeBtn = document.getElementById("pdf-spin-close");
+  if (closeBtn && !closeBtn.dataset.wired) {
+    closeBtn.dataset.wired = "1";
+    closeBtn.addEventListener("click", () => {
+      window.__qcPdfGen = (window.__qcPdfGen || 0) + 1;
+      cleanupCapture();
+      setSpinner(false);
+    });
+  }
+  if (closeBtn && !busy) closeBtn.classList.add("hidden");
+
   const el = document.getElementById("pdf-spinner");
   if (el) {
     el.classList.toggle("hidden", !busy);
@@ -1540,12 +1551,24 @@ async function buildHighResPdf(free = false) {
     throw new Error("jsPDF missing");
   }
 
+  const gen = (window.__qcPdfGen = (window.__qcPdfGen || 0) + 1);
   setSpinner(true);
+  const slowTimer = setTimeout(() => {
+    const b = document.getElementById("pdf-spin-close");
+    if (b) b.classList.remove("hidden");
+    const lead = document.getElementById("pdf-spin-lead");
+    if (lead) {
+      lead.textContent = window.QCCvLang === "en"
+        ? "Taking longer than usual — you can close and try again."
+        : "לוקח יותר מהרגיל — אפשר לסגור ולנסות שוב.";
+    }
+  }, 12000);
   const hardLimit = setTimeout(() => {
-    if (window.__qcPdfBusy) setSpinner(false);
-  }, 60000);
+    if (window.__qcPdfBusy && window.__qcPdfGen === gen) setSpinner(false);
+  }, isMobileUa() ? 35000 : 60000);
   const host = prepareCaptureClone();
   if (!host) {
+    clearTimeout(slowTimer);
     clearTimeout(hardLimit);
     setSpinner(false);
     throw new Error("missing cv-target");
@@ -1558,7 +1581,8 @@ async function buildHighResPdf(free = false) {
     fitClassicCaptureToOnePage(host);
     lockCaptureSheetHeight(host);
 
-    const captured = await withTimeout(captureToCanvas(host), 40000, "pdf-export-timeout");
+    const captured = await withTimeout(captureToCanvas(host), isMobileUa() ? 25000 : 40000, "pdf-export-timeout");
+    if (window.__qcPdfGen !== gen) throw new Error("pdf-cancelled");
     const canvas = captured.canvas;
     if (!canvas.width || !canvas.height) throw new Error("empty canvas");
 
@@ -1606,6 +1630,7 @@ async function buildHighResPdf(free = false) {
     setSpinner(false);
     throw err;
   } finally {
+    clearTimeout(slowTimer);
     clearTimeout(hardLimit);
     cleanupCapture();
     setSpinner(false);

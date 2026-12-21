@@ -1,0 +1,31 @@
+name: Apply QuickCV v43
+on:
+  push:
+    paths:
+      - quickcv-fixed-v43.zip
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Replace repo with v43
+        shell: bash
+        run: |
+          set -e
+          rm -rf /tmp/quickcv-v43 && mkdir -p /tmp/quickcv-v43
+          unzip -q quickcv-fixed-v43.zip -d /tmp/quickcv-v43
+          SRC=$(find /tmp/quickcv-v43 -maxdepth 3 -name index.html -printf '%h\n' | head -1)
+          if [ -z "$SRC" ]; then echo "index.html not found in zip"; find /tmp/quickcv-v43 -maxdepth 3 | head -100; exit 1; fi
+          echo "Source: $SRC"
+          find . -mindepth 1 -maxdepth 1 ! -name '.git' ! -name '.env*' -exec rm -rf {} +
+          cp -a "$SRC"/. .
+          rm -f quickcv-fixed-v43.zip .github/workflows/apply-quickcv-v43.yml api/keep-alive.js
+          printf '{\n  "app": "QuickCV",\n  "version": "v43"\n}\n' > version.json
+          cat version.json
+          git config user.name github-actions[bot]
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git add -A
+          git commit -m "Deploy QuickCV v43" || echo "No changes"
+          git push

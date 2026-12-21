@@ -39,3 +39,30 @@
 .v8-modal-close{position:absolute;top:.6rem;inset-inline-end:.6rem;width:44px;height:44px;border-radius:999px;border:1px solid #cbd5e1;background:#fff;font-size:1.1rem;cursor:pointer}
 html[dir=ltr] .v4-panel,html[dir=ltr] .v8-panel{text-align:left}
 @media(max-width:1023px){#v8-tools{order:2!important}}
+
+.qc-toast{position:fixed;inset-inline:1rem;bottom:1rem;z-index:9999;max-width:520px;margin:auto;background:#065f46;color:#fff;font-weight:800;font-size:1rem;line-height:1.5;padding:.9rem 1.1rem;border-radius:14px;box-shadow:0 12px 32px rgba(0,0,0,.35);opacity:0;transform:translateY(16px);pointer-events:none;transition:.25s;text-align:center}
+.qc-toast.show{opacity:1;transform:none}.qc-toast.err{background:#991b1b}
+.v8-status-show{background:#064e3b;border:1px solid #10b981;border-radius:10px;padding:.6rem .8rem;font-weight:700;color:#d1fae5!important}
+.v8-status-show.err{background:#7f1d1d;border-color:#f87171;color:#fee2e2!important}
+.v8-btn-done{background:#059669!important;color:#fff!important}
+.v8-version-new{outline:3px solid #34d399;background:#064e3b!important}
+.qc-filled-flash{outline:3px solid #34d399!important;transition:outline .3s}
+
+.qc-confetti{position:fixed;inset:0;pointer-events:none;z-index:9998;overflow:hidden}
+.qc-confetti i{position:absolute;top:-14px;width:8px;height:13px;border-radius:2px;opacity:.92;animation:qc-fall 2.1s ease-in forwards}
+@keyframes qc-fall{to{transform:translateY(105vh) rotate(640deg);opacity:.15}}
+@media (prefers-reduced-motion:reduce){.qc-confetti{display:none}}
+
+/* v13 tools panel polish */
+#v8-tools{background:linear-gradient(180deg,#111c30,#0f172a);box-shadow:0 14px 34px rgba(2,6,23,.35);padding:1.15rem}
+#v8-tools h3{letter-spacing:-.01em;margin-top:.35rem}
+#v8-tools .v8-sub{color:#aebdd2;font-size:.86rem}
+#v8-tools .v8-btn{transition:transform .15s,border-color .15s,background .15s;font-size:.92rem}
+#v8-tools .v8-btn:hover{transform:translateY(-1px);background:#24344d}
+#v8-tools .v8-btn-primary:hover{background:#059669}
+#v8-tools .v8-btn:active{transform:translateY(0) scale(.99)}
+#v8-tools .v8-input,#v8-tools .v8-textarea{border-radius:12px}
+#v8-tools .v8-input:focus,#v8-tools .v8-textarea:focus{outline:3px solid rgba(52,211,153,.45);border-color:#34d399}
+#v8-tools hr{opacity:.55}
+@media(max-width:639px){#v8-tools{padding:1rem;border-radius:16px}#v8-tools .v8-btn{min-height:48px}}
+@media (prefers-reduced-motion:reduce){#v8-tools .v8-btn{transition:none}#v8-tools .v8-btn:hover{transform:none}}

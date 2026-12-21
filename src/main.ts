@@ -1296,7 +1296,7 @@ async function copyReferralLink(e) {
 
 function downloadCoverLetter(e) {
   e?.preventDefault?.();
-  if (!isUnlocked() || selectedPack !== "complete") return;
+  if (!isUnlocked() || selectedPack !== "complete") { const st=document.getElementById("download-status"); if(st) st.textContent=qcT("coverLocked","המכתב המקדים נפתח להורדה אחרי התשלום."); return; }
   window.QCCoverLetter?.download?.();
   const status = document.getElementById("download-status");
   if (status) status.textContent = qcT("coverDownloaded", "המכתב המקדים ירד.");

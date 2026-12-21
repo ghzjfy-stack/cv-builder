@@ -105,3 +105,9 @@ body.on-studio .studio-header .lang-switch{display:inline-flex;gap:.3rem;align-i
   body.on-studio .studio-header nav{grid-area:steps}
   body.on-studio .studio-header .studio-toolbar>div:last-child{grid-area:actions;justify-self:end;display:flex;align-items:center;gap:.4rem}
 }
+
+/* v13: friendly professional preview stage (container only, PDF untouched) */
+#preview-column{background:radial-gradient(circle at 1px 1px,rgba(148,163,184,.22) 1px,transparent 0) 0 0/22px 22px,#0b1220;border-radius:20px}
+#preview-column #cv-target,#preview-column #cv-target-page2{box-shadow:0 24px 60px rgba(0,0,0,.45),0 4px 14px rgba(0,0,0,.35);border-radius:6px;overflow:hidden}
+#preview-column .cv-preview-stack{scrollbar-width:thin;scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){#preview-column .cv-preview-stack{scroll-behavior:auto}}

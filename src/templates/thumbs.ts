@@ -72,6 +72,7 @@ const BADGES: Record<string, BadgeSpec> = {
   forest: { kind: "consulting", he: "ייעוץ", en: "Consulting" },
   sand: { kind: "sidebar", he: "עיצוב פנים", en: "Interior" },
   split: { kind: "split", he: "משפטים", en: "Legal" },
+  signature: { kind: "executive", he: "סיגנצ׳ר", en: "Signature" },
   premium: { kind: "executive", he: "מנהלים", en: "Executive" },
   "teal-sidebar": { kind: "sidebar", he: "שירות", en: "Service" },
   "ink-exec": { kind: "executive", he: "הנהלה", en: "Executive" },

@@ -30,7 +30,60 @@ function serviceRoleKey() {
 }
 
 function anonKey() {
-  return envValue("SUPABASE_ANON_KEY") || envValue("NEXT_PUBLIC_SUPABASE_ANON_KEY") || PUBLIC_ANON_KEY;
+  const env = envValue("SUPABASE_ANON_KEY") || envValue("NEXT_PUBLIC_SUPABASE_ANON_KEY");
+  if (env) return env;
+  // The baked-in fallback in the handed-over source is a scrubbed placeholder;
+  // never send it to Supabase (it only produces a confusing 401).
+  return PUBLIC_ANON_KEY.startsWith("REDACTED") ? "" : PUBLIC_ANON_KEY;
+}
+
+export function supabaseKeyKind(key) {
+  const k = String(key || "");
+  if (!k) return "none";
+  if (k.startsWith("REDACTED")) return "redacted_placeholder";
+  if (k.startsWith("sb_secret_")) return "sb_secret";
+  if (k.startsWith("sb_publishable_")) return "sb_publishable";
+  if (k.startsWith("eyJ")) return "jwt";
+  return "other";
+}
+
+function projectRef(url) {
+  const m = String(url || "").match(/^https:\/\/([a-z0-9-]+)\.supabase\.co/i);
+  return m ? m[1] : "custom_host";
+}
+
+/**
+ * Ordered (url,key) candidates. Env wins, but if the env URL/key pair is
+ * rejected (wrong project, rotated key, new sb_secret key sent as Bearer…)
+ * we fall through to the baked-in project URL with the same keys instead of
+ * failing the whole approval chain.
+ */
+function configCandidates() {
+  const urls = [];
+  for (const u of [envValue("SUPABASE_URL"), envValue("NEXT_PUBLIC_SUPABASE_URL"), PUBLIC_URL]) {
+    const clean = String(u || "").replace(/\/$/, "");
+    if (clean && !urls.includes(clean)) urls.push(clean);
+  }
+  const keys = [];
+  const svc = serviceRoleKey();
+  if (svc && !svc.startsWith("REDACTED")) keys.push({ key: svc, role: "service" });
+  const anon = anonKey();
+  if (anon) keys.push({ key: anon, role: "anon" });
+  const out = [];
+  for (const { key, role } of keys) {
+    for (const url of urls) out.push({ url, key, role });
+  }
+  return out;
+}
+
+function supabaseHeaders(key, prefer) {
+  const headers = { apikey: key, "Content-Type": "application/json" };
+  // New-style sb_secret_/sb_publishable_ keys are apikey-only; sending them
+  // as a Bearer token makes PostgREST reject the request. Legacy JWT keys
+  // (service_role / anon) need the Authorization header for their role.
+  if (supabaseKeyKind(key) === "jwt") headers.Authorization = `Bearer ${key}`;
+  if (prefer !== null) headers.Prefer = prefer || "return=representation";
+  return headers;
 }
 
 export function isSupabaseConfigured() {
@@ -38,10 +91,9 @@ export function isSupabaseConfigured() {
 }
 
 function writeConfig() {
-  const url = supabaseUrl();
   const key = serviceRoleKey();
-  if (!url || !key) return null;
-  return { url, key, role: "service" };
+  if (!key || key.startsWith("REDACTED")) return null;
+  return { url: supabaseUrl(), key, role: "service" };
 }
 
 function readConfig() {
@@ -152,16 +204,11 @@ async function supabaseRequest(path, { method = "GET", body, prefer, cfg } = {})
   if (!auth) return { ok: false, skipped: true, error: "not_configured" };
 
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 8000);
+  const timer = setTimeout(() => controller.abort(), 4000);
   try {
     const res = await fetch(`${auth.url}/rest/v1/${path}`, {
       method,
-      headers: {
-        apikey: auth.key,
-        Authorization: `Bearer ${auth.key}`,
-        "Content-Type": "application/json",
-        Prefer: prefer || "return=representation",
-      },
+      headers: supabaseHeaders(auth.key, prefer),
       signal: controller.signal,
       body: body === undefined ? undefined : JSON.stringify(body),
     });
@@ -181,11 +228,27 @@ async function supabaseRequest(path, { method = "GET", body, prefer, cfg } = {})
           : typeof data === "object"
             ? data?.message || data?.hint || data?.error
             : String(data || "").slice(0, 200);
-      return { ok: false, error: hint || `supabase_http_${res.status}`, status: res.status };
+      return {
+        ok: false,
+        error: String(hint || `supabase_http_${res.status}`).slice(0, 160),
+        status: res.status,
+        code: typeof data === "object" ? String(data?.code || "").slice(0, 40) : "",
+        host: projectRef(auth.url),
+        key_kind: supabaseKeyKind(auth.key),
+        role: auth.role || null,
+      };
     }
-    return { ok: true, data };
+    return { ok: true, data, host: projectRef(auth.url), role: auth.role || null };
   } catch (err) {
-    return { ok: false, error: err instanceof Error ? err.message : "supabase_failed" };
+    return {
+      ok: false,
+      error: String(err instanceof Error ? err.message : "supabase_failed").slice(0, 160),
+      status: 0,
+      code: err?.name === "AbortError" ? "timeout" : "network",
+      host: projectRef(auth.url),
+      key_kind: supabaseKeyKind(auth.key),
+      role: auth.role || null,
+    };
   } finally {
     clearTimeout(timer);
   }
@@ -214,16 +277,32 @@ export async function getSupabaseOrder(orderId) {
 /** Like getSupabaseOrder but reports WHY a row is missing (diag only, no secrets). */
 export async function probeSupabaseOrder(orderId) {
   const id = String(orderId || "").trim().toUpperCase();
-  const cfg = readConfig();
-  if (!id || !cfg) return { row: null, read: "not_configured", role: cfg?.role || null };
-  const select = cfg.role === "anon" ? PUBLIC_SELECT : "*";
-  const result = await supabaseRequest(
-    `${TABLE}?order_id=eq.${encodeURIComponent(id)}&select=${select}&limit=1`,
-    { cfg },
-  );
-  if (!result.ok) return { row: null, read: "error", role: cfg.role, error: String(result.error || "").slice(0, 120) };
-  if (!Array.isArray(result.data) || !result.data[0]) return { row: null, read: "not_found", role: cfg.role };
-  return { row: mapRow(result.data[0]), read: "ok", role: cfg.role };
+  const candidates = configCandidates();
+  if (!id || !candidates.length) return { row: null, read: "not_configured", role: null };
+  let lastError = null;
+  for (const cfg of candidates) {
+    const select = cfg.role === "anon" ? PUBLIC_SELECT : "*";
+    const result = await supabaseRequest(
+      `${TABLE}?order_id=eq.${encodeURIComponent(id)}&select=${select}&limit=1`,
+      { cfg },
+    );
+    if (result.ok) {
+      const meta = { role: cfg.role, host: projectRef(cfg.url), key_kind: supabaseKeyKind(cfg.key) };
+      if (!Array.isArray(result.data) || !result.data[0]) return { row: null, read: "not_found", ...meta };
+      return { row: mapRow(result.data[0]), read: "ok", ...meta };
+    }
+    lastError = result;
+  }
+  return {
+    row: null,
+    read: "error",
+    role: lastError?.role || candidates[0].role,
+    http: lastError?.status ?? null,
+    code: lastError?.code || "",
+    error: String(lastError?.error || "").slice(0, 160),
+    host: lastError?.host || projectRef(candidates[0].url),
+    key_kind: lastError?.key_kind || supabaseKeyKind(candidates[0].key),
+  };
 }
 
 export async function getLatestSupabaseOrderByPhone(phone) {
@@ -240,20 +319,21 @@ export async function getLatestSupabaseOrderByPhone(phone) {
 
 async function confirmViaSignedRpc(order, approve) {
   const url = supabaseUrl();
-  const key = anonKey();
+  const key = anonKey() || serviceRoleKey();
   const orderId = String(order?.order_id || "").trim().toUpperCase();
-  if (!url || !key || !orderId) return { ok: false, skipped: true, error: "not_configured" };
+  if (!url || !key || key.startsWith("REDACTED") || !orderId) {
+    return { ok: false, skipped: true, error: "not_configured" };
+  }
+  if (confirmHmacSecret().startsWith("REDACTED") && !envValue("QC_ORDER_HMAC_SECRET")) {
+    return { ok: false, skipped: true, error: "hmac_placeholder" };
+  }
 
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 8000);
+  const timer = setTimeout(() => controller.abort(), 4000);
   try {
     const res = await fetch(`${url}/rest/v1/rpc/confirm_manual_order`, {
       method: "POST",
-      headers: {
-        apikey: key,
-        Authorization: `Bearer ${key}`,
-        "Content-Type": "application/json",
-      },
+      headers: supabaseHeaders(key, null),
       signal: controller.signal,
       body: JSON.stringify({
         p_order_id: orderId,
@@ -294,47 +374,53 @@ export async function upsertSupabaseOrder(order, patch = {}) {
   const payload = payloadFromOrder(order, patch);
   if (!payload.order_id) return { ok: false, error: "missing_order_id" };
 
-  const privileged = writeConfig();
-  if (!privileged) {
+  const serviceCandidates = configCandidates().filter((c) => c.role === "service");
+  if (!serviceCandidates.length) {
     if (payload.confirm === "yes" || payload.status === "rejected") {
       return confirmViaSignedRpc(order, payload.confirm === "yes");
     }
     return { ok: false, skipped: true, error: "not_configured" };
   }
 
-  const result = await supabaseRequest(`${TABLE}?on_conflict=order_id`, {
-    cfg: privileged,
-    method: "POST",
-    prefer: "resolution=merge-duplicates,return=representation",
-    body: payload,
-  });
-  if (result.ok) {
-    const row = Array.isArray(result.data) ? result.data[0] : result.data;
-    return { ok: true, row: mapRow(row) || payload };
+  let last = null;
+  for (const cfg of serviceCandidates) {
+    const result = await supabaseRequest(`${TABLE}?on_conflict=order_id`, {
+      cfg,
+      method: "POST",
+      prefer: "resolution=merge-duplicates,return=representation",
+      body: payload,
+    });
+    if (result.ok) {
+      const row = Array.isArray(result.data) ? result.data[0] : result.data;
+      return { ok: true, row: mapRow(row) || payload };
+    }
+    last = result;
+    // Only a conflict/unique problem is worth a PATCH retry on the same
+    // candidate; auth/host/table errors move to the next candidate fast so
+    // the Telegram button never hangs on a long retry chain.
+    if (result.status === 409 || result.code === "23505") {
+      const patched = await supabaseRequest(
+        `${TABLE}?order_id=eq.${encodeURIComponent(payload.order_id)}`,
+        { method: "PATCH", body: payload, prefer: "return=representation", cfg },
+      );
+      if (patched.ok) {
+        const row = Array.isArray(patched.data) ? patched.data[0] : patched.data;
+        return { ok: true, row: mapRow(row) || payload, patched: true };
+      }
+      last = patched;
+    }
   }
 
-  const patched = await supabaseRequest(
-    `${TABLE}?order_id=eq.${encodeURIComponent(payload.order_id)}`,
-    { method: "PATCH", body: payload, prefer: "return=representation", cfg: privileged },
-  );
-  if (patched.ok) {
-    const row = Array.isArray(patched.data) ? patched.data[0] : patched.data;
-    return { ok: true, row: mapRow(row) || payload, patched: true };
+  // Last resort: signed RPC (works with anon/publishable key when the HMAC
+  // secret env matches the DB). Skipped cleanly when it cannot work.
+  if (payload.confirm === "yes" || payload.status === "rejected") {
+    const rpc = await confirmViaSignedRpc(order, payload.confirm === "yes");
+    if (rpc.ok) return rpc;
+    if (!rpc.skipped) last = rpc;
   }
 
-  const inserted = await supabaseRequest(TABLE, {
-    method: "POST",
-    prefer: "return=representation",
-    body: payload,
-    cfg: privileged,
-  });
-  if (inserted.ok) {
-    const row = Array.isArray(inserted.data) ? inserted.data[0] : inserted.data;
-    return { ok: true, row: mapRow(row) || payload, inserted: true };
-  }
-
-  console.error("[quickcv] supabase upsert failed:", result.error || patched.error || inserted.error);
-  return inserted.ok ? inserted : patched.ok ? patched : result;
+  console.error("[quickcv] supabase upsert failed:", last?.status, last?.code, last?.error);
+  return last || { ok: false, error: "supabase_failed" };
 }
 
 /**

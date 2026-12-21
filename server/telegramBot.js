@@ -310,7 +310,7 @@ async function handleApprovePayment(chatId, orderId, messageId, messageText) {
     optionalLine("Name", order.customer_name) +
     optionalLine("Phone", order.phone || order.email) +
     `*Amount:* ${escapeTelegramMarkdown(formatAmountIls(order.amount_ils))} ILS\n` +
-    `*Supabase confirm:* ${persistOk ? "yes" : "failed"}\n` +
+    `*Supabase confirm:* ${persistOk ? "yes" : `failed (${escapeTelegramMarkdown(String(result.persistError || "error").slice(0, 80))})`}\n` +
     (result.already ? `_Already approved earlier._` : `_Client polling will unlock download now._`);
 
   const edited = await editTelegramMessage(chatId, messageId, text);

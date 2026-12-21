@@ -7,6 +7,7 @@ import {
   upsertSupabaseOrder,
 } from "./supabaseOrders.js";
 import { getSigningSecret, signUnlockToken } from "./unlockToken.js";
+import { telegramWebhookSecret } from "./telegramWebhookSecret.js";
 import { escapeTelegramMarkdown, formatAmountIls, formatPaymentMethod } from "../lib/telegram.js";
 
 /** At least 24h so PENDING → Telegram approve → client poll survives cold starts. */
@@ -557,9 +558,59 @@ export function formatManualOrderTelegramMessage(order) {
 /**
  * Notify admin with Inline Keyboard approve button.
  */
+const VERCEL_WEBHOOK_URL = "https://www.quickcv.co.il/api/telegram-webhook";
+let webhookHealAt = 0;
+
+/**
+ * Self-heal: point the bot webhook straight at Vercel (which answers the
+ * callback immediately and writes Supabase itself), instead of the Supabase
+ * Edge Function hop that never ACKs the button and can hang/timeout.
+ * Runs server-side with the existing bot token; no manual step needed.
+ * Throttled per instance; failures never block the order message.
+ */
+export async function ensureTelegramWebhook() {
+  const cfg = telegramConfig();
+  if (!cfg) return { ok: false, error: "not_configured" };
+  if (Date.now() - webhookHealAt < 10 * 60 * 1000) return { ok: true, skipped: true };
+  webhookHealAt = Date.now();
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 4000);
+  try {
+    const infoRes = await fetch(`https://api.telegram.org/bot${cfg.token}/getWebhookInfo`, {
+      signal: controller.signal,
+    });
+    const info = await infoRes.json().catch(() => null);
+    if (info?.result?.url === VERCEL_WEBHOOK_URL) return { ok: true, already: true };
+    const setRes = await fetch(`https://api.telegram.org/bot${cfg.token}/setWebhook`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      signal: controller.signal,
+      body: JSON.stringify({
+        url: VERCEL_WEBHOOK_URL,
+        secret_token: telegramWebhookSecret(),
+        drop_pending_updates: false,
+        allowed_updates: ["message", "edited_message", "callback_query"],
+      }),
+    });
+    const setBody = await setRes.json().catch(() => null);
+    if (!setRes.ok || !setBody?.ok) {
+      console.error("[quickcv] setWebhook heal failed:", setBody?.description || setRes.status);
+      return { ok: false, error: "set_webhook_failed" };
+    }
+    console.info("[quickcv] telegram webhook healed to Vercel direct");
+    return { ok: true, healed: true };
+  } catch (err) {
+    console.error("[quickcv] webhook heal failed:", err?.message || err);
+    return { ok: false, error: "heal_failed" };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 export async function sendManualOrderTelegram(order) {
   const cfg = telegramConfig();
   if (!cfg) return { sent: false, error: "not_configured" };
+  await ensureTelegramWebhook().catch(() => {});
 
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 8000);

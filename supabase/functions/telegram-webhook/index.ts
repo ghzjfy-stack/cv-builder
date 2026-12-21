@@ -68,21 +68,24 @@ async function upsertOrder(orderId: string, approve: boolean) {
     updated_at: new Date().toISOString(),
   };
 
-  const headers = {
+  const headers: Record<string, string> = {
     apikey: key,
-    Authorization: `Bearer ${key}`,
     "Content-Type": "application/json",
     Prefer: "resolution=merge-duplicates,return=minimal",
   };
+  if (key.startsWith("eyJ")) headers.Authorization = `Bearer ${key}`;
 
-  const upsert = await fetch(`${url}/rest/v1/orders?on_conflict=order_id`, {
+  const timed = (input: string, init: RequestInit) =>
+    fetch(input, { ...init, signal: AbortSignal.timeout(4000) });
+  const upsert = await timed(`${url}/rest/v1/orders?on_conflict=order_id`, {
     method: "POST",
     headers,
     body: JSON.stringify(payload),
-  });
+  }).catch(() => null);
+  if (!upsert) return { ok: false, error: "supabase_timeout" };
   if (upsert.ok) return { ok: true };
 
-  const patched = await fetch(`${url}/rest/v1/orders?order_id=eq.${encodeURIComponent(orderId)}`, {
+  const patched = await timed(`${url}/rest/v1/orders?order_id=eq.${encodeURIComponent(orderId)}`, {
     method: "PATCH",
     headers: { ...headers, Prefer: "return=minimal" },
     body: JSON.stringify({
@@ -91,17 +94,17 @@ async function upsertOrder(orderId: string, approve: boolean) {
       updated_at: payload.updated_at,
       exp_date: payload.exp_date,
     }),
-  });
-  if (patched.ok) return { ok: true };
+  }).catch(() => null);
+  if (patched?.ok) return { ok: true };
 
-  const inserted = await fetch(`${url}/rest/v1/orders`, {
+  const inserted = await timed(`${url}/rest/v1/orders`, {
     method: "POST",
     headers: { ...headers, Prefer: "return=minimal" },
     body: JSON.stringify(payload),
-  });
-  if (inserted.ok) return { ok: true };
-  const text = await inserted.text().catch(() => "");
-  return { ok: false, error: text.slice(0, 200) || `supabase_http_${inserted.status}` };
+  }).catch(() => null);
+  if (inserted?.ok) return { ok: true };
+  const text = inserted ? await inserted.text().catch(() => "") : "";
+  return { ok: false, error: text.slice(0, 200) || `supabase_http_${inserted?.status || 0}` };
 }
 
 async function forwardToVercel(req: Request, raw: string) {

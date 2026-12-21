@@ -208,7 +208,15 @@ export async function handleOrderStatusRequest(req, res) {
     try {
       const probe = await probeSupabaseOrder(orderId);
       supabaseRow = probe.row;
-      supabaseDiag = { read: probe.read, role: probe.role };
+      supabaseDiag = {
+        read: probe.read,
+        role: probe.role,
+        http: probe.http ?? null,
+        code: probe.code || "",
+        error: probe.error || "",
+        host: probe.host || "",
+        key_kind: probe.key_kind || "",
+      };
     } catch (err) {
       supabaseDiag = { read: "error", role: null };
       console.warn("[quickcv] supabase order-status read failed:", err?.message || err);
@@ -219,6 +227,11 @@ export async function handleOrderStatusRequest(req, res) {
     order_found: Boolean(order),
     supabase_read: supabaseDiag.read,
     supabase_role: supabaseDiag.role,
+    supabase_http: supabaseDiag.http ?? null,
+    supabase_code: supabaseDiag.code || "",
+    supabase_error: supabaseDiag.error || "",
+    supabase_host: supabaseDiag.host || "",
+    supabase_key_kind: supabaseDiag.key_kind || "",
   };
 
   if (isRejectedRow(supabaseRow) || order?.status === "CANCELLED") {

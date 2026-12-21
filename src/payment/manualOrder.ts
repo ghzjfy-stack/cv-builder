@@ -123,7 +123,9 @@ async function fetchSupabaseOrderStatus(orderId: string): Promise<ManualOrderSta
   const id = String(orderId || "").trim().toUpperCase();
   const url = String(SUPABASE_PUBLIC_URL || "").replace(/\/$/, "");
   const key = String(SUPABASE_ANON_KEY || "").trim();
-  if (!id || !url || !key) return null;
+  // Scrubbed placeholder in the handed-over source: skip direct polling,
+  // the /api/order-status poll (server-side service key) is authoritative.
+  if (!id || !url || !key || key.startsWith("REDACTED")) return null;
   try {
     const res = await fetch(
       `${url}/rest/v1/orders?order_id=eq.${encodeURIComponent(id)}&select=order_id,status,confirm,exp_date&limit=1`,

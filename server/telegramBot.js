@@ -10,6 +10,7 @@ import {
   rejectManualOrder,
 } from "./manualOrders.js";
 import { isSupabaseConfigured } from "./supabaseOrders.js";
+import { telegramWebhookSecret } from "./telegramWebhookSecret.js";
 import {
   escapeTelegramMarkdown,
   formatAmountIls,
@@ -476,7 +477,7 @@ async function handleCommand(chatId, text) {
 }
 
 function verifyTelegramSecret(req) {
-  const expected = envValue("TELEGRAM_WEBHOOK_SECRET");
+  const expected = telegramWebhookSecret();
   if (!expected) return true;
   const got = String(req.headers["x-telegram-bot-api-secret-token"] || "").trim();
   return got === expected;

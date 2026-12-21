@@ -20,7 +20,7 @@ import {
 import { exportHighResPdf, savePdfFileOnly, sharePdfFileOnly } from "./pdf/exportHighRes.js";
 import {
   createManualOrderSession,
-  fetchManualOrderStatus,
+  fetchCombinedOrderStatus,
   isManualOrderApproved,
   waitForManualOrderPaid,
 } from "./payment/manualOrder.js";
@@ -96,14 +96,19 @@ function persistManualOrderId(orderId, status = "PENDING", started) {
   try {
     if (activeManualOrderId) {
       let prevStarted = false;
+      let prevCreatedAt = 0;
       try {
         const prev = JSON.parse(localStorage.getItem(MANUAL_ORDER_STATE_KEY) || "null");
-        if (prev && normalizeStoredOrderId(prev.orderId) === activeManualOrderId) prevStarted = prev.started === true;
+        if (prev && normalizeStoredOrderId(prev.orderId) === activeManualOrderId) {
+          prevStarted = prev.started === true;
+          prevCreatedAt = Number(prev.createdAt) || Number(prev.updatedAt) || 0;
+        }
       } catch { /* ignore */ }
       const state = {
         orderId: activeManualOrderId,
         status: String(status || "PENDING").toUpperCase(),
         started: started === undefined ? prevStarted : Boolean(started),
+        createdAt: prevCreatedAt || Date.now(),
         updatedAt: Date.now(),
       };
       localStorage.setItem(MANUAL_ORDER_KEY, activeManualOrderId);
@@ -127,8 +132,8 @@ function readPersistedManualOrderId() {
       try {
         const parsed = JSON.parse(fromStateRaw);
         const id = normalizeStoredOrderId(parsed?.orderId);
-        const updatedAt = Number(parsed?.updatedAt) || 0;
-        if (id && updatedAt && Date.now() - updatedAt > MANUAL_ORDER_MAX_AGE_MS) {
+        const createdAt = Number(parsed?.createdAt) || Number(parsed?.updatedAt) || 0;
+        if (id && createdAt && Date.now() - createdAt > MANUAL_ORDER_MAX_AGE_MS) {
           persistManualOrderId("");
           return "";
         }
@@ -519,7 +524,12 @@ function setTransferWaiting(on, orderId, statusText, waiting = false) {
   const root = modal();
   root?.classList.toggle("is-waiting", Boolean(on && waiting));
   live?.classList.remove("hidden");
-  panel?.classList.add("hidden");
+  if (panel && orderId && orderId !== "…") {
+    panel.classList.remove("hidden");
+    panel.removeAttribute("aria-hidden");
+  } else {
+    panel?.classList.add("hidden");
+  }
   if (idEl && orderId) idEl.textContent = orderId;
   const codeEl = document.getElementById("paybox-order-code");
   if (codeEl && orderId && orderId !== "…") codeEl.textContent = orderId;
@@ -728,14 +738,20 @@ async function proceedToPayment(method = "bit", opts = {}) {
   if (checkoutInflight) return checkoutInflight;
 
   const run = (async () => {
-    const existingId = activeManualOrderId || readPersistedManualOrderId();
+    let existingId = activeManualOrderId || readPersistedManualOrderId();
     if (existingId) {
       // "שילמתי" after approval must unlock, not open a new order session.
-      const status = await fetchManualOrderStatus(existingId).catch(() => null);
+      // Combined check: API + direct Supabase read (approval may live only there).
+      const status = await fetchCombinedOrderStatus(existingId).catch(() => null);
       if (status && isManualOrderApproved(status, existingId)) {
         persistManualOrderId("");
         applyPaidUnlock(status.token, qcT("paySuccess", "התשלום אושר בהצלחה!"));
         return { ok: true, order_id: existingId, status: "PAID" };
+      }
+      if (status && (status.status === "CANCELLED" || status.status === "EXPIRED")) {
+        // Dead persisted order: drop it so a fresh order + Telegram request is created.
+        persistManualOrderId("");
+        existingId = "";
       }
     }
     setFeedback("", false);

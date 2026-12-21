@@ -404,8 +404,10 @@ export async function createManualOrder(input) {
     if (!sb.ok && !sb.skipped) {
       console.error("[quickcv] supabase insert failed:", sb.error);
     }
+    stored.supabase_write = sb.ok ? "ok" : sb.skipped ? "skipped_no_service_key" : "error";
   } catch (err) {
     console.error("[quickcv] supabase insert failed:", err?.message || err);
+    stored.supabase_write = "error";
   }
   return stored;
 }

@@ -166,7 +166,7 @@ async function fetchSupabaseOrderStatus(orderId: string): Promise<ManualOrderSta
   }
 }
 
-async function fetchCombinedOrderStatus(orderId: string): Promise<ManualOrderStatusResponse> {
+export async function fetchCombinedOrderStatus(orderId: string): Promise<ManualOrderStatusResponse> {
   const id = String(orderId || "").trim().toUpperCase();
   const [api, supabase] = await Promise.all([
     fetchManualOrderStatus(id).catch(() => ({ ok: false, paid: false, error: FAIL_STATUS }) as ManualOrderStatusResponse),

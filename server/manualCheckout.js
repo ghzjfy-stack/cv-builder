@@ -11,6 +11,7 @@ import {
 } from "./manualOrders.js";
 import {
   getSupabaseOrder,
+  probeSupabaseOrder,
   isAccessExpired,
   isApprovedPaymentStatus,
   isDownloadAllowed,
@@ -151,6 +152,7 @@ export async function handleOrderSessionRequest(req, res) {
       pack: order.pack,
       payment_method: order.payment_method,
       telegram_sent: Boolean(notify.sent),
+      supabase_write: order.supabase_write || null,
       paid: order.status === "PAID",
       ...(order.status === "PAID" && order.unlock_token ? { token: order.unlock_token } : {}),
       storage: orderStorageMode(),
@@ -201,13 +203,23 @@ export async function handleOrderStatusRequest(req, res) {
   }
 
   let supabaseRow = null;
+  let supabaseDiag = { read: "not_configured", role: null };
   if (isSupabaseConfigured()) {
     try {
-      supabaseRow = await getSupabaseOrder(orderId);
+      const probe = await probeSupabaseOrder(orderId);
+      supabaseRow = probe.row;
+      supabaseDiag = { read: probe.read, role: probe.role };
     } catch (err) {
+      supabaseDiag = { read: "error", role: null };
       console.warn("[quickcv] supabase order-status read failed:", err?.message || err);
     }
   }
+  const diag = {
+    storage: orderStorageMode(),
+    order_found: Boolean(order),
+    supabase_read: supabaseDiag.read,
+    supabase_role: supabaseDiag.role,
+  };
 
   if (isRejectedRow(supabaseRow) || order?.status === "CANCELLED") {
     json(res, 200, {
@@ -216,6 +228,7 @@ export async function handleOrderStatusRequest(req, res) {
       status: "CANCELLED",
       paid: false,
       confirm: "no",
+      diag,
     });
     return;
   }
@@ -227,6 +240,7 @@ export async function handleOrderStatusRequest(req, res) {
       status: "EXPIRED",
       paid: false,
       confirm: "yes",
+      diag,
     });
     return;
   }
@@ -247,7 +261,7 @@ export async function handleOrderStatusRequest(req, res) {
   const paid = Boolean((confirmedYes || kvPaid) && !supabaseBlocks);
 
   if (!order && !paid) {
-    json(res, 200, { ok: true, order_id: orderId, status: "PENDING", paid: false, confirm: "no" });
+    json(res, 200, { ok: true, order_id: orderId, status: "PENDING", paid: false, confirm: "no", exists: Boolean(supabaseRow), diag });
     return;
   }
 
@@ -260,6 +274,8 @@ export async function handleOrderStatusRequest(req, res) {
     amount_ils: order?.amount_ils,
     pack: order?.pack,
     ...(paid && order?.unlock_token ? { token: order.unlock_token } : {}),
+    exists: true,
+    diag,
   });
 }
 

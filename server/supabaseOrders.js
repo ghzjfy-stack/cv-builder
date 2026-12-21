@@ -8,7 +8,7 @@ import { ORDER_CONFIRM_HMAC_SECRET } from "./orderConfirmSecret.js";
 
 const TABLE = "orders";
 const ACCESS_DAYS = 30;
-const PUBLIC_URL = "https://YOUR_PROJECT.supabase.co";
+const PUBLIC_URL = "https://ywzylohuyppykhzfscnz.supabase.co";
 const PUBLIC_ANON_KEY =
   "REDACTED_SUPABASE_ANON_KEY";
 const PUBLIC_SELECT = "order_id,status,confirm,exp_date";
@@ -208,16 +208,22 @@ function payloadFromOrder(order, patch = {}) {
 }
 
 export async function getSupabaseOrder(orderId) {
+  return (await probeSupabaseOrder(orderId)).row;
+}
+
+/** Like getSupabaseOrder but reports WHY a row is missing (diag only, no secrets). */
+export async function probeSupabaseOrder(orderId) {
   const id = String(orderId || "").trim().toUpperCase();
   const cfg = readConfig();
-  if (!id || !cfg) return null;
+  if (!id || !cfg) return { row: null, read: "not_configured", role: cfg?.role || null };
   const select = cfg.role === "anon" ? PUBLIC_SELECT : "*";
   const result = await supabaseRequest(
     `${TABLE}?order_id=eq.${encodeURIComponent(id)}&select=${select}&limit=1`,
     { cfg },
   );
-  if (!result.ok || !Array.isArray(result.data) || !result.data[0]) return null;
-  return mapRow(result.data[0]);
+  if (!result.ok) return { row: null, read: "error", role: cfg.role, error: String(result.error || "").slice(0, 120) };
+  if (!Array.isArray(result.data) || !result.data[0]) return { row: null, read: "not_found", role: cfg.role };
+  return { row: mapRow(result.data[0]), read: "ok", role: cfg.role };
 }
 
 export async function getLatestSupabaseOrderByPhone(phone) {

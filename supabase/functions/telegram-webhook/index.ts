@@ -1,7 +1,7 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 
 const WEBHOOK_SECRET = "REDACTED_TELEGRAM_WEBHOOK_SECRET";
-const VERCEL_FORWARD = "https://cv-builder-ghzjfy-stack.vercel.app/api/telegram-webhook";
+const VERCEL_FORWARD = "https://www.quickcv.co.il/api/telegram-webhook";
 const ACCESS_DAYS = 30;
 
 type TelegramUpdate = {

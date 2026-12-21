@@ -28,3 +28,63 @@
 #cv-preview-stack{transition:transform .2s;transform-origin:top center}
 .v4-pay-summary{text-align:right;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:16px;padding:1rem;margin:.8rem 0;line-height:1.8}
 @media(max-width:640px){.home-view .home-hero{padding-top:1.5rem}.v4-example{min-height:0}}
+
+/* v5: language chips readable on white home */
+.home-view .lang-chip{background:#fff!important;color:#0f172a!important;border:1.5px solid #94a3b8!important;font-weight:800!important}
+.home-view .lang-chip[aria-pressed="true"]{background:#047857!important;border-color:#047857!important;color:#fff!important}
+.home-view .lang-chip:focus-visible{outline:3px solid #99f6e4;outline-offset:2px}
+/* v5 mobile scroll: details first, compact progress, real scroll area */
+@media(max-width:1023px){
+ #studio-view>.v4-panel{flex:0 0 auto;margin:.45rem auto 0!important;width:calc(100% - 1.7rem)!important;padding:.55rem .75rem;border-radius:14px}
+ #studio-view>.v4-panel h3{font-size:.85rem}
+ #studio-view>.v4-panel .v4-checks,#studio-view>.v4-panel .v4-row:last-child{display:none}
+ #studio-view>.v4-panel .v4-progress{margin:.4rem 0!important;height:7px}
+ .studio-workspace{flex:1 1 auto;min-height:0}
+ #studio-form-column{touch-action:pan-y;overscroll-behavior-y:contain;padding-bottom:calc(6.5rem + env(safe-area-inset-bottom,0px))}
+ #details-panel{order:1!important}#templates-panel{order:2!important}#design-panel{order:3!important}
+ #phrases-panel{order:4!important}
+ #studio-form-column>.v4-panel{order:5!important}
+ .studio-form-end-spacer{order:99!important}
+}
+
+/* v6: light-home contrast (app.css still carries dark-theme pale text) */
+.home-view .home-band strong{color:#0f172a!important}
+.home-view .home-band p{color:#475569!important}
+.home-view .home-kicker{color:#047857!important}
+.home-view .home-kicker::before{background:#047857!important}
+.home-view .home-link{color:#334155!important}
+.home-view .home-link:hover{color:#047857!important}
+.home-view .home-brand-sub{color:#475569!important}
+.home-view .home-brand-lockup{color:#047857!important}
+.home-view .home-step-num{color:#047857!important}
+.home-view .home-quote p,.home-view .home-layout p,.home-view .home-layout>span:last-child{color:#475569!important}
+.home-view .home-quote cite{color:#0f172a!important}
+.home-view .home-layout{background:#fff!important;border:1px solid #dbe3ea!important}
+.home-view .ba-caption{color:#334155!important;background:#e2e8f0!important;border-color:#cbd5e1!important}
+.home-view .ba-panel-before .ba-caption{color:#334155!important;background:#e2e8f0!important;border-color:#cbd5e1!important}
+.home-view .ba-panel-after .ba-caption{color:#065f46!important;background:#d1fae5!important;border-color:#6ee7b7!important}
+.home-view .home-price p{color:#334155!important}
+.home-view .home-price .home-price-coffee{color:#065f46!important}
+.home-view .home-price .home-price-foot{color:#475569!important}
+.home-view .home-price .home-price-tag{color:#047857!important}
+.home-view .home-footer a{color:#334155!important}
+
+/* v7 */
+#job-match-panel{order:6!important}
+#in-job-ad{margin-top:.6rem;resize:vertical}
+
+/* v7 audit fixes */
+.v4-ba-after{clip-path:inset(0 0 0 var(--ba,55%))!important}
+.v4-ba::after{content:"";position:absolute;top:0;bottom:0;left:var(--ba,55%);width:3px;background:#047857;z-index:3;pointer-events:none}
+.v4-ba{touch-action:pan-y;cursor:ew-resize}
+.home-ba-section{display:none!important}
+.home-view .home-nav-cta{background:#047857!important;color:#fff!important;min-height:44px}
+.home-view .lang-chip,.home-view .seo-cat-chip{min-height:44px}
+@media(max-width:1023px){
+ #studio-view>.v4-panel .v4-checks{display:flex!important;flex-wrap:wrap;gap:.35rem .8rem}
+ #studio-view>.v4-panel .v4-row:last-child{display:flex!important;flex-wrap:wrap}
+}
+
+.v4-mini{display:grid;gap:.35rem;text-align:right;background:#f8fafc;border:1px solid #e2e8f0;border-top:4px solid #047857;border-radius:12px;padding:.8rem;margin:.8rem 0;font-size:.86rem;line-height:1.5;color:#334155}
+.v4-mini strong{color:#0f172a}.v4-mini i{font-style:normal}.v4-mini i::before{content:"• ";color:#047857;font-weight:800}
+html[lang="en"] .v4-mini{text-align:left}.v4-example{text-align:right}html[lang="en"] .v4-example{text-align:left}

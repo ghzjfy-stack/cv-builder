@@ -1,0 +1,107 @@
+/* QuickCV v10: studio must never feel stuck.
+   Root cause (measured 1366x768): header 176 + social strip 84 + progress
+   panel 293 = 553px of fixed chrome, leaving a 170px form slice.
+   On 320x568 the form slice was 20px. Fix: slim header, drop the redundant
+   social strip, and let the progress panel live INSIDE the scrolling form
+   column (lib/v4.js moves it there) so the workspace gets the height. */
+
+/* --- workspace gets the height --- */
+body.on-studio #studio-view:not([hidden]){height:100dvh;max-height:100dvh}
+body.on-studio .studio-social{display:none!important}
+body.on-studio .studio-workspace{flex:1 1 auto;min-height:0}
+/* Fallback if JS relocation has not run yet: never let the panel eat the form */
+#studio-view>.v4-panel{flex:0 1 auto;min-height:0;max-height:38dvh;overflow-y:auto}
+/* Relocated progress panel: full width of the form column, scrolls away */
+#studio-form-column>#v4-progress-panel{order:0!important;width:100%!important;max-width:none!important;margin:0 0 .25rem!important}
+
+/* --- slim studio header (promo + toolbar in ~104px desktop) --- */
+body.on-studio .studio-header{flex:0 0 auto}
+body.on-studio .studio-header .studio-promo{padding:.3rem 0}
+body.on-studio .studio-promo-inner{flex-wrap:nowrap;gap:.35rem .7rem;padding:.15rem .9rem}
+body.on-studio .studio-promo-badge,
+body.on-studio .studio-promo-bit,
+body.on-studio .studio-header .studio-promo #studio-pay-guarantee{display:none!important}
+body.on-studio .studio-promo-title{font-size:.82rem;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.on-studio .studio-header .studio-pay{min-height:2.15rem;padding:.35rem .9rem;font-size:.8rem;flex:0 0 auto}
+body.on-studio .studio-header .studio-toolbar{min-height:0;padding-top:.35rem;padding-bottom:.35rem}
+body.on-studio .studio-mark{width:32px;height:32px}
+body.on-studio .studio-header .step-btn{min-height:2.15rem}
+
+/* --- visible, usable scrollbars on the two studio scrollports --- */
+#studio-form-column,
+#preview-column .cv-preview-stack{
+  scrollbar-width:thin;
+  scrollbar-color:rgba(148,163,184,.65) rgba(15,23,42,.35);
+  scrollbar-gutter:stable;
+  touch-action:pan-y;
+  overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;
+}
+#studio-form-column::-webkit-scrollbar,
+#preview-column .cv-preview-stack::-webkit-scrollbar{width:10px}
+#studio-form-column::-webkit-scrollbar-track,
+#preview-column .cv-preview-stack::-webkit-scrollbar-track{background:rgba(15,23,42,.35);border-radius:99px}
+#studio-form-column::-webkit-scrollbar-thumb,
+#preview-column .cv-preview-stack::-webkit-scrollbar-thumb{background:rgba(148,163,184,.65);border-radius:99px;border:2px solid #0b1220}
+#studio-form-column::-webkit-scrollbar-thumb:hover{background:rgba(203,213,225,.85)}
+
+/* --- mobile: compact chrome, form clear of the bottom dock --- */
+@media(max-width:1023px){
+  body.on-studio .studio-header .studio-promo{padding:.2rem 0}
+  body.on-studio .studio-promo-inner{padding:.1rem .6rem;gap:.3rem .5rem}
+  body.on-studio .studio-promo-title{font-size:.7rem;white-space:normal}
+  body.on-studio .studio-header .studio-pay{min-height:2rem;font-size:.7rem;padding:.3rem .65rem}
+  body.on-studio .studio-header .studio-toolbar{padding-top:.25rem;padding-bottom:.3rem;gap:.2rem .4rem}
+  body.on-studio .studio-mark{width:28px;height:28px}
+  /* dock is fixed; last fields must scroll fully above it */
+  html.qc-narrow #studio-form-column,
+  #studio-form-column{padding-bottom:calc(7rem + env(safe-area-inset-bottom,0px))!important}
+  #studio-view>.v4-panel{max-height:30dvh}
+}
+
+/* --- short screens (small laptop / landscape phone): chrome shrinks more --- */
+@media(max-height:760px){
+  body.on-studio .studio-header .studio-promo{display:none!important}
+  body.on-studio .studio-header .studio-toolbar{padding-top:.25rem;padding-bottom:.25rem}
+  #studio-view>.v4-panel{max-height:26dvh}
+}
+
+/* --- ATS / progress panel: compact, clear, sticky on desktop --- */
+#v4-progress-panel{padding:.7rem .9rem;border-radius:14px}
+#v4-progress-panel h3{font-size:.92rem;margin:0}
+#v4-progress-panel .v4-row{gap:.35rem .6rem}
+#v4-progress-label{font-weight:800;color:#6ee7b7;font-variant-numeric:tabular-nums}
+#v4-saved{font-size:.75rem;color:#94a3b8}
+#v4-progress-panel .v4-progress{height:8px;margin:.45rem 0!important}
+#v4-progress-panel .v4-progress i{transition:width .5s cubic-bezier(.22,1,.36,1)}
+#v4-ats-score{font-size:1.2rem;font-weight:800;font-variant-numeric:tabular-nums;color:#fbbf24;display:inline-block;min-width:3.2ch;text-align:center}
+#v4-progress-panel[data-tier="good"] #v4-ats-score{color:#86efac}
+#v4-progress-panel[data-tier="great"] #v4-ats-score{color:#34d399}
+#v4-progress-panel[data-tier="low"] #v4-ats-score{color:#fca5a5}
+#v4-ats-tips{font-size:.85rem;line-height:1.45;color:#cbd5e1}
+#v4-ats-tips b{color:#fff}
+#v4-progress-panel .v4-checks{display:flex;flex-wrap:wrap;gap:.25rem .9rem;margin-top:.45rem;font-size:.82rem;color:#94a3b8}
+#v4-progress-panel .v4-checks .ok{color:#6ee7b7;font-weight:700}
+#v4-progress-panel .v4-chip{min-height:38px;padding:.35rem .75rem;font-size:.82rem}
+#v4-progress-panel .v4-row:last-child{margin-top:.55rem!important;font-size:.85rem}
+#v4-progress-panel.v4-bump{animation:v4Bump .45s ease}
+@keyframes v4Bump{0%{box-shadow:0 0 0 0 rgba(52,211,153,.45)}100%{box-shadow:0 0 0 14px rgba(52,211,153,0)}}
+@media(min-width:1024px){
+  #studio-form-column>#v4-progress-panel{position:sticky;top:0;z-index:25;box-shadow:0 10px 24px rgba(2,6,23,.45)}
+}
+@media(prefers-reduced-motion:reduce){
+  #v4-progress-panel.v4-bump{animation:none}
+  #v4-progress-panel .v4-progress i{transition:none}
+}
+/* Studio chrome layout must not depend on the Tailwind CDN being alive */
+body.on-studio .studio-promo-inner{display:flex;align-items:center;justify-content:center}
+body.on-studio .studio-header .studio-toolbar{display:flex;align-items:center;justify-content:space-between;gap:.75rem;flex-wrap:wrap;max-width:80rem;margin:0 auto;padding-inline:1rem}
+body.on-studio .studio-brand{display:flex;align-items:center;gap:.6rem;background:none;border:0;color:inherit;cursor:pointer;text-align:right}
+body.on-studio .studio-header nav{display:flex;align-items:center;justify-content:center;gap:.35rem}
+body.on-studio .studio-header .lang-switch{display:inline-flex;gap:.3rem;align-items:center}
+@media(max-width:1023px){
+  body.on-studio .studio-header .studio-toolbar{display:grid;grid-template-columns:auto 1fr;grid-template-areas:"brand actions" "steps steps"}
+  body.on-studio .studio-brand{grid-area:brand}
+  body.on-studio .studio-header nav{grid-area:steps}
+  body.on-studio .studio-header .studio-toolbar>div:last-child{grid-area:actions;justify-self:end;display:flex;align-items:center;gap:.4rem}
+}

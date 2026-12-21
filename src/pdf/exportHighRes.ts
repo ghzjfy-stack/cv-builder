@@ -1524,14 +1524,19 @@ function stampFreeWatermark(host) {
   const sheet = host.querySelector(".cv-print-sheet") || host.firstElementChild;
   if (!(sheet instanceof HTMLElement)) return;
   const english = sheet.classList.contains("cv-lang-en");
+  if (getComputedStyle(sheet).position === "static") sheet.style.position = "relative";
+  const diag = document.createElement("div");
+  diag.setAttribute("aria-hidden", "true");
+  diag.textContent = "QuickCV";
+  diag.style.cssText = "position:absolute;top:46%;left:50%;transform:translate(-50%,-50%) rotate(-18deg);font-size:64px;font-weight:900;letter-spacing:2px;color:rgba(4,120,87,.10);z-index:4;pointer-events:none;white-space:nowrap;font-family:Rubik,Arial,sans-serif";
+  sheet.appendChild(diag);
   const mark = document.createElement("div");
   mark.setAttribute("aria-hidden", "true");
   mark.textContent = english
-    ? "Created with QuickCV · www.quickcv.co.il"
-    : "נוצר ב-QuickCV · www.quickcv.co.il";
+    ? "Created with QuickCV  ·  www.quickcv.co.il"
+    : "נוצר ב-QuickCV  ·  www.quickcv.co.il";
   mark.style.cssText =
-    "position:absolute;left:0;right:0;bottom:8px;z-index:6;text-align:center;font-size:10px;line-height:1.2;color:#64748b;pointer-events:none;";
-  if (getComputedStyle(sheet).position === "static") sheet.style.position = "relative";
+    "position:absolute;left:0;right:0;bottom:0;z-index:6;text-align:center;font-size:14px;font-weight:800;letter-spacing:.02em;color:#fff;background:#047857;padding:11px 16px 12px;pointer-events:none;font-family:Rubik,Arial,sans-serif;direction:" + (english ? "ltr" : "rtl");
   sheet.appendChild(mark);
 }
 

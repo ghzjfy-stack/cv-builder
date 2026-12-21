@@ -503,7 +503,7 @@ const PACKS: Record<Seed["pack"], { he: SamplePack; en: SamplePack }> = {
 const SEEDS: Seed[] = [
   {
     id: "premium",
-    titleHe: "פרימיום",
+    titleHe: "מנהלים",
     titleEn: "Executive Split",
     category: "management",
     styleTags: ["executive", "professional", "minimal"],
@@ -528,7 +528,7 @@ const SEEDS: Seed[] = [
     layout: "charcoal",
     layoutStyle: "two-column-left",
     accent: "#4c4c4c",
-    font: "Lato",
+    font: "Rubik",
     thumb: "lay-charcoal",
     field: "marketing",
     preferredLang: "en",
@@ -548,7 +548,7 @@ const SEEDS: Seed[] = [
     layoutStyle: "two-column-left",
     accent: "#31443b",
     skin: "emerald",
-    font: "Montserrat",
+    font: "Heebo",
     thumb: "lay-emerald",
     field: "ops",
     atsOptimized: false,

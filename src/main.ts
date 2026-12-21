@@ -346,7 +346,7 @@ function syncPaidAccessChrome(paid = isUnlocked()) {
   const unpaidDlPrefix = en ? "Clean, no label · " : "נקי בלי תווית · ";
   const unpaidPayBefore = en ? "Clean, no label · " : "נקי בלי תווית · ";
   const unpaidPayAfter = en ? " ₪ / 30 days" : " ₪ ל-30 יום";
-  const unpaidPromoBefore = en ? "Free with a small label · Clean for " : "חינם עם תווית קטנה · נקי ב-";
+  const unpaidPromoBefore = en ? "Free with a QuickCV label · Clean for " : "חינם עם תווית QuickCV · נקי ב-";
   const unpaidPromoAfter = en ? " ₪ / 30 days" : " ₪ ל-30 יום";
   const unpaidGuarantee = en
     ? "One-time payment • No subscription"
@@ -537,9 +537,22 @@ async function startManualOrderPolling(orderId, options = {}) {
     if (result.status === "CANCELLED") {
       persistManualOrderId("");
       setTransferWaiting(false);
+      showPayStep();
+      document.querySelector("#payment-modal .pay-wait-spinner")?.setAttribute("hidden", "");
       const statusEl = document.getElementById("manual-order-status");
-      if (statusEl) statusEl.textContent = qcT("orderRejected", "ההזמנה נדחתה.");
-      setFeedback(qcT("orderRejectedFb", "ההזמנה לא אושרה. אפשר לפתוח הזמנה חדשה."), false);
+      if (statusEl) statusEl.textContent = qcT("orderRejected", "לא מצאנו תשלום להזמנה הזו, לכן ההורדה הנקייה לא נפתחה.");
+      setFeedback(qcT("orderRejectedFb", "אם כבר שילמתם ב-Bit, בדקו שהסכום 10 ₪ נשלח למספר הנכון — ואז לחצו נסו שוב. לא חויבתם כאן באתר."), false);
+      const retry = document.getElementById("btn-pay-retry");
+      if (retry) {
+        retry.textContent = qcT("payRetry", "נסו שוב — פתיחת הזמנה חדשה");
+        retry.removeAttribute("hidden");
+        retry.onclick = () => {
+          retry.setAttribute("hidden", "");
+          document.querySelector("#payment-modal .pay-wait-spinner")?.removeAttribute("hidden");
+          void proceedToPayment();
+        };
+        retry.focus();
+      }
       return;
     }
     if (result.status === "EXPIRED") {
@@ -1072,9 +1085,11 @@ function openPdfReadySheet() {
 async function downloadFreePdfFlow() {
   const btn = document.getElementById("btn-download-free");
   const btnM = document.getElementById("btn-download-free-mobile");
+  const btn2 = document.getElementById("btn-download-free-2");
   if (btn instanceof HTMLButtonElement && btn.disabled) return;
   if (btn instanceof HTMLButtonElement) btn.disabled = true;
   if (btnM instanceof HTMLButtonElement) btnM.disabled = true;
+  if (btn2 instanceof HTMLButtonElement) btn2.disabled = true;
   try {
     const result = await exportHighResPdf({ download: false, free: true });
     if (!result?.blob || result.blob.size < 100) throw new Error("empty pdf");
@@ -1097,6 +1112,7 @@ async function downloadFreePdfFlow() {
   } finally {
     if (btn instanceof HTMLButtonElement) btn.disabled = false;
     if (btnM instanceof HTMLButtonElement) btnM.disabled = false;
+    if (btn2 instanceof HTMLButtonElement) btn2.disabled = false;
   }
 }
 

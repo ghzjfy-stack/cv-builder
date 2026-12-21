@@ -73,11 +73,11 @@ function cardHtml(tpl: CvTemplate): string {
 function updateCountCopy(_n: number): void {
   const L = lang();
   const he = {
-    home: "תבניות מודרניות המותאמות למערכות סינון (ATS). ממלאים את הפרטים, רואים את התצוגה המקדימה בזמן אמת והקובץ מוכן להגשה.",
+    home: "תבניות במבנה נקי וקריא. ממלאים את הפרטים ורואים את התצוגה המקדימה בזמן אמת. להגשה במערכת סינון (ATS) מומלץ להוריד Word — שם הטקסט ניתן לקריאה ממוחשבת.",
     studio: "בחרו עיצוב לקורות החיים",
   };
   const en = {
-    home: "Designed templates optimized for ATS screening. Pick a design, fill in your details, and the preview updates live.",
+    home: "Clean, readable templates. Fill in your details and watch the preview update live. For screening systems (ATS), download the Word version — its text is machine-readable.",
     studio: "Choose a design for your CV",
   };
   const pack = L === "en" ? en : he;
@@ -126,7 +126,7 @@ export function renderTemplateGalleries(): void {
         (tpl) =>
           `<button type="button" class="home-layout" data-example="${esc(tpl.id)}">
             ${homeThumbHtml(tpl, lang())}
-            <span>${esc(titleOf(tpl))}${tpl.atsOptimized ? ' <span class="ats-badge ats-badge-home">ATS</span>' : ""}</span>
+            <span>${esc(titleOf(tpl))}${tpl.atsOptimized ? ` <span class="ats-badge ats-badge-home">${lang() === "en" ? "Clean layout" : "מבנה נקי"}</span>` : ""}</span>
           </button>`
       )
       .join("");

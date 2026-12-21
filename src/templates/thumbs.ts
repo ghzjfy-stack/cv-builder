@@ -35,7 +35,7 @@ type BadgeSpec = { kind: BadgeKind; he: string; en: string };
 const BADGES: Record<string, BadgeSpec> = {
   simple: { kind: "popular", he: "פופולרי", en: "Popular" },
   ink: { kind: "minimal", he: "נקי ומינימליסטי", en: "Minimal" },
-  harvard: { kind: "ats", he: "מותאם ל-ATS", en: "ATS Friendly" },
+  harvard: { kind: "ats", he: "מבנה נקי", en: "Clean layout" },
   swiss: { kind: "modern", he: "מודרני", en: "Modern" },
   compact: { kind: "compact", he: "עמוד אחד", en: "One Page" },
   intern: { kind: "student", he: "סטודנט", en: "Student" },
@@ -43,7 +43,7 @@ const BADGES: Record<string, BadgeSpec> = {
   pearl: { kind: "modern", he: "מודרני", en: "Modern" },
   cobalt: { kind: "photo", he: "עם תמונה", en: "Photo" },
   "entry-clean": { kind: "entry", he: "כניסה", en: "Entry" },
-  "heebo-ats": { kind: "ats", he: "מותאם ל-ATS", en: "ATS Friendly" },
+  "heebo-ats": { kind: "ats", he: "מבנה נקי", en: "Clean layout" },
   "assistant-ats": { kind: "minimal", he: "נקי", en: "Soft" },
   "rubik-pro": { kind: "professional", he: "מקצועי", en: "Professional" },
   "finance-ats": { kind: "finance", he: "כספים", en: "Finance" },
@@ -411,7 +411,7 @@ export function badgeOf(tpl: CvTemplate): BadgeSpec {
   if (tpl.styleTags.includes("executive")) return { kind: "executive", he: "הנהלה", en: "Executive" };
   if (tpl.styleTags.includes("creative")) return { kind: "creative", he: "יצירתי", en: "Creative" };
   if (tpl.styleTags.includes("minimal")) return { kind: "minimal", he: "נקי ומינימליסטי", en: "Minimal" };
-  if (tpl.atsOptimized) return { kind: "ats", he: "מותאם ל-ATS", en: "ATS Friendly" };
+  if (tpl.atsOptimized) return { kind: "ats", he: "מבנה נקי", en: "Clean layout" };
   if (tpl.styleTags.includes("modern")) return { kind: "modern", he: "מודרני", en: "Modern" };
   if (tpl.styleTags.includes("colorful")) return { kind: "colorful", he: "צבעוני", en: "Colorful" };
   return { kind: "professional", he: "מקצועי", en: "Professional" };
@@ -423,8 +423,8 @@ export function badgeHtml(tpl: CvTemplate, lang: ThumbLang): string {
   const aria =
     badge.kind === "ats"
       ? lang === "en"
-        ? "ATS optimized template"
-        : "תבנית מותאמת ל-ATS"
+        ? "Clean-layout template"
+        : "תבנית במבנה נקי"
       : label;
   return `<span class="tpl-badge tpl-badge-${badge.kind}" aria-label="${aria}">${label}</span>`;
 }

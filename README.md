@@ -1,6 +1,6 @@
 # QuickCV
 
-Hebrew-first résumé builder: live studio, ATS-friendly templates, PDF export, and paid unlock (Bit). Live site: [www.quickcv.co.il](https://www.quickcv.co.il).
+Hebrew-first résumé builder: live studio, clean, readable templates (Word version recommended for ATS screening), PDF export, and paid unlock (Bit). Live site: [www.quickcv.co.il](https://www.quickcv.co.il).
 
 The editor is a Vite SPA (`index.html` + `src/`). Category landing pages are a Next.js static export merged into the same `dist/` output for SEO.
 

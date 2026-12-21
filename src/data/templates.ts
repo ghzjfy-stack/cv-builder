@@ -611,7 +611,7 @@ const SEEDS: Seed[] = [
   {
     id: "simple",
     titleHe: "אקספרס",
-    titleEn: "ATS-Friendly",
+    titleEn: "Express",
     category: "minimal",
     styleTags: ["minimal", "professional"],
     layout: "classic",
@@ -760,17 +760,17 @@ export function resolveTemplateId(id: string | null | undefined): string {
 
 export const CATEGORY_FILTERS = [
   { id: "all", labelHe: "הכל", labelEn: "All" },
-  { id: "ats", labelHe: "ATS", labelEn: "ATS-Friendly" },
+  { id: "ats", labelHe: "מבנה נקי", labelEn: "Clean layout" },
 ] as const;
 
 export const STYLE_FILTERS = [
   { id: "minimal", labelHe: "נקי ומינימליסטי", labelEn: "Minimal" },
   { id: "professional", labelHe: "מקצועי", labelEn: "Professional" },
-  { id: "ats", labelHe: "ATS", labelEn: "ATS" },
+  { id: "ats", labelHe: "מבנה נקי", labelEn: "Clean layout" },
 ] as const;
 
 export const ATS_TOOLTIP_HE =
-  "מערכות ATS הן תוכנות סינון של מגייסים. התבניות האלה בנויות במבנה ברור, כדי שהפרטים שלכם ייקראו כמו שצריך גם במערכת וגם בעין.";
+  "התבניות האלה בנויות במבנה נקי וקריא לאדם. ה-PDF הוא תמונה של העמוד, לכן להגשה במערכת סינון (ATS) מומלץ להוריד Word — שם הטקסט ניתן לקריאה ממוחשבת.";
 
 export function registerQcTemplates(globalObj: Window & typeof globalThis = window): void {
   const g = globalObj as Window & {

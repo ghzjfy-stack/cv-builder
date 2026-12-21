@@ -346,7 +346,8 @@ html.qc-exporting #qc-print-host .layout-cobalt .cv-photo img {
     flex-direction: column;
     background: #fff;
     padding: 1.45rem 1.55rem 1.55rem 1.4rem;
-    gap: 1.05rem;
+    gap: calc(1.05rem * var(--space-fit, 1));
+    min-height: 0;
     direction: rtl;
     text-align: right;
     color: var(--cobalt-ink);
@@ -354,12 +355,28 @@ html.qc-exporting #qc-print-host .layout-cobalt .cv-photo img {
     min-width: 0;
 }
 
-/* Main section order closer to the reference: summary → education → experience → military → refs */
+/* Main section order: summary → education → experience → military →
+   projects → certifications → volunteering → references.
+   The extra sections (created by lib/v8.js) MUST have explicit orders:
+   with the flex default order:0 they jumped above Summary, and the fit
+   measurement / capture could then drop them while References stayed
+   visible above a large empty area. */
 .layout-cobalt #sec-summary { order: 1; }
 .layout-cobalt #sec-education { order: 2; display: block !important; }
 .layout-cobalt #sec-experience { order: 3; }
 .layout-cobalt #sec-military { order: 4; }
-.layout-cobalt #sec-references { order: 5; }
+.layout-cobalt #sec-projects { order: 5; }
+.layout-cobalt #sec-certifications { order: 6; }
+.layout-cobalt #sec-volunteering { order: 7; }
+.layout-cobalt #sec-references { order: 8; }
+
+/* Never let flex shrink a main section below its content — a shrunk
+   section clips its text while the sheet still shows empty space below,
+   and scrollHeight then under-measures the true content height. */
+.layout-cobalt .cv-main > div {
+    flex: 0 0 auto;
+    min-height: 0;
+}
 .layout-cobalt #sec-education-side { display: none !important; }
 .layout-cobalt #sec-extras-side { display: none !important; }
 
@@ -367,6 +384,9 @@ html.qc-exporting #qc-print-host .layout-cobalt .cv-photo img {
 .layout-cobalt #out-experience,
 .layout-cobalt #out-education,
 .layout-cobalt #out-military,
+.layout-cobalt #out-projects,
+.layout-cobalt #out-certifications,
+.layout-cobalt #out-volunteering,
 .layout-cobalt #out-references {
     color: var(--cobalt-muted);
     font-size: calc(0.7rem * var(--cv-scale));

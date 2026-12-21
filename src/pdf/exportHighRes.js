@@ -378,6 +378,22 @@ function isFullBleedLayout(el) {
   );
 }
 
+/** True content bottom from text leaves. Grid/flex scrollHeight can
+ * under-measure when a main column's sections overflow their grid area
+ * (Cobalt: Projects/Certifications/Volunteering were cut after References
+ * above a large empty area), so fit/lock must use leaf bottoms too. */
+function leafContentHeight(sheet) {
+  const sRect = sheet.getBoundingClientRect();
+  let h = 0;
+  sheet.querySelectorAll("*").forEach((el) => {
+    if (!(el instanceof HTMLElement)) return;
+    if (el.children.length || !el.textContent.trim()) return;
+    const r = el.getBoundingClientRect();
+    if (r.height > 0) h = Math.max(h, Math.ceil(r.bottom - sRect.top));
+  });
+  return h;
+}
+
 /** Lock sheet to full A4 (or taller) so 1fr sidebar columns paint to the bottom. */
 function lockCaptureSheetHeight(host) {
   const sheet = host?.querySelector?.(".cv-print-sheet");
@@ -396,6 +412,7 @@ function lockCaptureSheetHeight(host) {
     1,
     Math.ceil(sheet.scrollHeight || 0),
     Math.ceil(sheet.offsetHeight || 0),
+    leafContentHeight(sheet),
   );
 
   // Executive Split is always a single A4 sheet. Classic must not clip with slack —
@@ -478,7 +495,7 @@ function fitCaptureToOnePage(host) {
       el.style.overflow = "visible";
     });
     void sheet.offsetHeight;
-    let h = Math.max(1, Math.ceil(sheet.scrollHeight || 0), Math.ceil(sheet.offsetHeight || 0));
+    let h = Math.max(1, Math.ceil(sheet.scrollHeight || 0), Math.ceil(sheet.offsetHeight || 0), leafContentHeight(sheet));
     const sRect = sheet.getBoundingClientRect();
     sheet.querySelectorAll(".cv-sidebar-inner, .cv-main, .cv-sidebar").forEach((el) => {
       if (!(el instanceof HTMLElement)) return;

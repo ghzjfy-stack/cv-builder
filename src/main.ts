@@ -782,7 +782,7 @@ async function proceedToPayment(method = "bit", opts = {}) {
         const storedIdentity = readPersistedManualOrderIdentity();
         const currentIdentity = manualOrderIdentity(contact, readCustomerName());
         if (!storedIdentity || (currentIdentity && storedIdentity !== currentIdentity)) {
-          // Identity changed (or pre-v28 state with no identity): never
+          // Identity changed (or pre-v29 state with no identity): never
           // reuse the old code for a different person/test.
           persistManualOrderId("");
           existingId = "";

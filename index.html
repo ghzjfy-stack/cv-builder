@@ -36,7 +36,7 @@
     <link rel="stylesheet" href="./marketing.css?v=8">
     <link rel="stylesheet" href="./v4.css?v=11">
     <link rel="stylesheet" href="./v8.css?v=13">
-    <link rel="stylesheet" href="./v10.css?v=13">
+    <link rel="stylesheet" href="./v10.css?v=14b">
     <script>
         /* Early stub: works even when lib/*.js fail to load (404). */
         window.__qcClickAddJob = window.__qcClickAddJob || function (e) {
@@ -907,8 +907,9 @@
                                 </div>
                                 <button type="button" id="lang-pick-add" class="lang-pick-add-btn" onclick="handleAddLanguage(event); return false;">הוסף</button>
                             </div>
-                            <div id="lang-pick-list" class="lang-pick-list"></div>
-                            <p class="field-tip" id="lang-pick-hint">בחרו שפה ורמת שליטה, ואז לחצו הוסף.</p>
+                            <div id="lang-quick" class="lang-quick" aria-label="הוספה מהירה"></div>
+                            <div id="lang-pick-list" class="lang-pick-list" aria-live="polite"></div>
+                            <p class="field-tip" id="lang-pick-hint">בחרו שפה ורמת שליטה, ואז לחצו הוסף. אפשר לשנות רמה או להסיר בכל שורה.</p>
                         </div>
                     </div>
                 </div>
@@ -1411,7 +1412,7 @@
     <script src="lib/addJobBoot.js?v=exp-ui6"></script>
     <script src="lib/entryEditor.js?v=exp-ui6"></script>
     <script src="lib/phrases.js?v=v4-example1"></script>
-    <script src="lib/templates.js?v=13"></script>
+    <script src="lib/templates.js?v=14"></script>
     <script src="lib/templateThumbs.js?v=cobalt1"></script>
     <script src="lib/premiumExecutive.js?v=premium15"></script>
     <script src="lib/export.js?v=v8"></script>
@@ -1424,7 +1425,7 @@
     <script src="lib/samplePreview.js?v=accent-scope1"></script>
     <script type="module" src="./src/main.ts"></script>
     <script src="lib/v4.js?v=13" defer></script>
-    <script src="lib/v8.js?v=13" defer></script>
+    <script src="lib/v8.js?v=14" defer></script>
     <script>
         // addJobBoot.js owns the real click path; only install a fallback if missing.
         if (typeof window.__qcClickAddJob !== 'function') {
@@ -3913,13 +3914,17 @@
         }
 
         function parseLanguageField(text) {
+            /* Only real languages: imported hobbies/interests (e.g. "Basketball")
+               must never render as languages with proficiency bars. */
+            const seen = {};
             return splitListItems(text).map((entry) => {
-                const parsed = parseLangEntry(entry);
+                const parsed = parseLangEntry(String(entry || '').replace(/^[•\-*·\s]+/, ''));
                 const opt = matchLangOption(parsed.name);
+                if (!opt || seen[opt.id]) return null;
+                seen[opt.id] = true;
                 const levelId = matchLangLevel(parsed.levelLabel || entry);
-                if (opt) return makeLangEntry(opt.id, levelId, '');
-                return makeLangEntry('', levelId, parsed.name);
-            }).filter((row) => row.language);
+                return makeLangEntry(opt.id, levelId, '');
+            }).filter(Boolean);
         }
 
         function serializeLanguageField(entries, lang) {
@@ -3995,7 +4000,10 @@
                 writeLanguageField();
                 return serializeLanguageField(cvLangEntries, cvUiLang());
             }
-            return previewVal('in-languages');
+            const raw = previewVal('in-languages');
+            if (!raw) return '';
+            /* Clean contaminated values (hobbies imported as languages). */
+            return serializeLanguageField(parseLanguageField(raw), cvUiLang());
         }
 
         function selectedLangIds() {
@@ -4219,18 +4227,60 @@
             return opt ? langOptionLabel(opt, lang) : String(row.customName || '');
         }
 
+        function quickAddLanguage(langId, levelId) {
+            const entry = makeLangEntry(langId, levelId, '');
+            const existing = cvLangEntries.findIndex((row) => row.langId === langId);
+            if (existing >= 0) cvLangEntries[existing] = entry;
+            else cvLangEntries.push(entry);
+            commitLanguagePicker();
+        }
+
+        function renderLangQuickChips(lang) {
+            const box = document.getElementById('lang-quick');
+            if (!box) return;
+            const quick = [
+                ['he', 'native'], ['en', 'fluent'], ['ar', 'intermediate'], ['ru', 'fluent'], ['fr', 'intermediate'], ['es', 'intermediate']
+            ];
+            box.replaceChildren();
+            const label = document.createElement('span');
+            label.className = 'lang-quick-label';
+            label.textContent = lang === 'en' ? 'Quick add:' : 'הוספה מהירה:';
+            box.appendChild(label);
+            quick.forEach(([id, levelId]) => {
+                const opt = findLangOption(id);
+                const lvl = findLangLevel(levelId);
+                if (!opt || !lvl) return;
+                const active = cvLangEntries.some((row) => row.langId === id);
+                const chip = document.createElement('button');
+                chip.type = 'button';
+                chip.className = 'lang-quick-chip' + (active ? ' is-active' : '');
+                chip.setAttribute('aria-pressed', active ? 'true' : 'false');
+                chip.textContent = (active ? '✓ ' : '+ ') + langOptionLabel(opt, lang) + ' · ' + langLevelLabel(lvl, lang);
+                chip.addEventListener('click', () => quickAddLanguage(id, levelId));
+                box.appendChild(chip);
+            });
+        }
+
         function renderLanguageList() {
             const list = document.getElementById('lang-pick-list');
             if (!list) return;
             const lang = cvUiLang();
             const pack = CV_I18N[lang] || CV_I18N.he;
             list.replaceChildren();
+            renderLangQuickChips(lang);
+            if (!cvLangEntries.length) {
+                const empty = document.createElement('p');
+                empty.className = 'lang-empty';
+                empty.textContent = lang === 'en' ? 'No languages yet — tap a quick chip or pick above.' : 'עוד לא נוספו שפות — לחצו על צ׳יפ מהיר או בחרו למעלה.';
+                list.appendChild(empty);
+            }
             cvLangEntries.forEach((row, index) => {
                 const wrap = document.createElement('div');
                 wrap.className = 'lang-pick-row';
                 const title = document.createElement('span');
                 title.className = 'lang-pick-title';
-                title.textContent = languageRowTitle(row, lang);
+                const dots = { basic: 1, intermediate: 2, fluent: 4, professional: 5, native: 5 }[row.levelId] || 0;
+                title.textContent = languageRowTitle(row, lang) + (dots ? '  ' + '●'.repeat(dots) + '○'.repeat(5 - dots) : '');
                 const levelBtn = document.createElement('button');
                 levelBtn.type = 'button';
                 levelBtn.className = 'qc-combo-btn lang-row-level-btn';
@@ -4301,6 +4351,8 @@
         function hydrateLanguagePicker() {
             const el = formField('in-languages');
             cvLangEntries = parseLanguageField(el ? el.value : '');
+            /* Rewrite cleaned value so exports/drafts drop non-languages. */
+            if (el && el.value) writeLanguageField();
             refreshLanguagePicker();
         }
 

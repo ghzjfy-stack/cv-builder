@@ -111,3 +111,13 @@ body.on-studio .studio-header .lang-switch{display:inline-flex;gap:.3rem;align-i
 #preview-column #cv-target,#preview-column #cv-target-page2{box-shadow:0 24px 60px rgba(0,0,0,.45),0 4px 14px rgba(0,0,0,.35);border-radius:6px;overflow:hidden}
 #preview-column .cv-preview-stack{scrollbar-width:thin;scroll-behavior:smooth}
 @media (prefers-reduced-motion:reduce){#preview-column .cv-preview-stack{scroll-behavior:auto}}
+
+/* v14: languages quick-add + empty state */
+.lang-quick{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center;margin:.55rem 0 .15rem}
+.lang-quick-label{font-size:.72rem;font-weight:800;color:#94a3b8}
+.lang-quick-chip{min-height:2.25rem;padding:.35rem .7rem;border-radius:999px;border:1px solid #475569;background:#0f172a;color:#e2e8f0;font-size:.78rem;font-weight:700;cursor:pointer}
+.lang-quick-chip:hover{border-color:#00E5FF;color:#fff}
+.lang-quick-chip.is-active{background:#064e3b;border-color:#10b981;color:#d1fae5}
+.lang-empty{margin:.35rem 0 0;padding:.65rem .8rem;border:1px dashed #475569;border-radius:.7rem;color:#94a3b8;font-size:.8rem;text-align:center}
+.lang-pick-title{letter-spacing:.01em}
+@media (max-width:420px){.lang-quick-chip{flex:1 1 42%}}

@@ -7,6 +7,8 @@ export type ManualOrderSessionResponse = {
   amount_ils?: number;
   pack?: string;
   telegram_sent?: boolean;
+  paid?: boolean;
+  token?: string;
   error?: string;
 };
 

@@ -20,6 +20,7 @@ import {
 import { exportHighResPdf, savePdfFileOnly, sharePdfFileOnly } from "./pdf/exportHighRes.js";
 import {
   createManualOrderSession,
+  fetchManualOrderStatus,
   isManualOrderApproved,
   waitForManualOrderPaid,
 } from "./payment/manualOrder.js";
@@ -547,10 +548,11 @@ async function startManualOrderPolling(orderId, options = {}) {
   if (!quiet || modal()?.classList.contains("flex")) {
     showWaitStep();
   }
-  manualOrderPoll = new AbortController();
+  const controller = new AbortController();
+  manualOrderPoll = controller;
   try {
     const result = await waitForManualOrderPaid(orderId, {
-      signal: manualOrderPoll.signal,
+      signal: controller.signal,
       intervalMs: 2000,
     });
     if (isManualOrderApproved(result, orderId) || result.paid === true) {
@@ -594,7 +596,7 @@ async function startManualOrderPolling(orderId, options = {}) {
       }
     }
   } finally {
-    manualOrderPoll = null;
+    if (manualOrderPoll === controller) manualOrderPoll = null;
   }
 }
 
@@ -727,6 +729,15 @@ async function proceedToPayment(method = "bit", opts = {}) {
 
   const run = (async () => {
     const existingId = activeManualOrderId || readPersistedManualOrderId();
+    if (existingId) {
+      // "שילמתי" after approval must unlock, not open a new order session.
+      const status = await fetchManualOrderStatus(existingId).catch(() => null);
+      if (status && isManualOrderApproved(status, existingId)) {
+        persistManualOrderId("");
+        applyPaidUnlock(status.token, qcT("paySuccess", "התשלום אושר בהצלחה!"));
+        return { ok: true, order_id: existingId, status: "PAID" };
+      }
+    }
     setFeedback("", false);
     setTransferWaiting(true, existingId || "…", opts.started ? waitStatusText() : payStartText(), Boolean(opts.started));
     showWaitStep();
@@ -762,6 +773,11 @@ async function proceedToPayment(method = "bit", opts = {}) {
       setTransferWaiting(true, "", payStartText());
       showPayStep();
       return null;
+    }
+    if (created.paid === true || isManualOrderApproved(created, created.order_id)) {
+      persistManualOrderId("");
+      applyPaidUnlock(created.token, qcT("paySuccess", "התשלום אושר בהצלחה!"));
+      return created;
     }
     void startManualOrderPolling(created.order_id, { started: Boolean(opts.started) });
     return created;

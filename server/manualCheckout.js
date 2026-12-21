@@ -80,8 +80,25 @@ export async function handleOrderSessionRequest(req, res) {
 
   try {
     let order = requestedId ? await getManualOrder(requestedId) : null;
+    let preExistingPending = false;
+    if (!order && requestedId && isSupabaseConfigured()) {
+      // KV/memory miss on another instance: Supabase is the shared record.
+      // Never recreate (and downgrade) an already-approved order.
+      const sbRow = await getSupabaseOrder(requestedId).catch(() => null);
+      if (sbRow && (isDownloadAllowed(sbRow) || isApprovedPaymentStatus(sbRow.status))) {
+        const approved = await approveManualOrder(requestedId);
+        if (approved.ok && approved.order) order = approved.order;
+      } else if (sbRow && !isRejectedRow(sbRow)) {
+        preExistingPending = true;
+      }
+    }
     const methodChanged = Boolean(order && order.status === "PENDING" && String(order.payment_method || "bit").toLowerCase() !== paymentMethod);
-    if (order && order.status === "PENDING") {
+    if (order && order.status === "PAID") {
+      // Already approved (e.g. customer clicked "שילמתי" again after the
+      // Telegram Yes): return THIS order so the client unlocks. Creating a
+      // fresh PENDING order here stranded the customer polling a new order
+      // nobody approved, and sent a duplicate Telegram request.
+    } else if (order && order.status === "PENDING") {
       order = await updateManualOrder(order.order_id, {
         customer_name: customerName || order.customer_name,
         phone: contacts.phone || order.phone,
@@ -91,7 +108,7 @@ export async function handleOrderSessionRequest(req, res) {
         amount_ils: amountIls,
         pack,
       });
-    } else if (order && (order.status === "PAID" || order.status === "CANCELLED")) {
+    } else if (order && order.status === "CANCELLED") {
       order = await createManualOrder({
         customerName,
         phone: contacts.phone || body.phone || "",
@@ -115,10 +132,10 @@ export async function handleOrderSessionRequest(req, res) {
     }
     if (!order || !order.order_id) throw new Error("order_missing");
 
-    const shouldNotify = !order.telegram_message_id || methodChanged;
+    const shouldNotify = order.status === "PENDING" && !preExistingPending && (!order.telegram_message_id || methodChanged);
     const notify = shouldNotify
       ? await sendManualOrderTelegram(order)
-      : { sent: true };
+      : { sent: false, skipped: true };
     if (shouldNotify && !notify.sent && notify.error && notify.error !== "not_configured") {
       console.error("[quickcv] manual order telegram failed:", notify.error);
     }
@@ -134,6 +151,8 @@ export async function handleOrderSessionRequest(req, res) {
       pack: order.pack,
       payment_method: order.payment_method,
       telegram_sent: Boolean(notify.sent),
+      paid: order.status === "PAID",
+      ...(order.status === "PAID" && order.unlock_token ? { token: order.unlock_token } : {}),
       storage: orderStorageMode(),
     });
   } catch (err) {

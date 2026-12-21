@@ -393,7 +393,14 @@ export async function createManualOrder(input) {
   };
   const stored = await writeOrderVerified(orderId, record);
   try {
-    const sb = await upsertSupabaseOrder(stored, { confirm: "no", status: "pending" });
+    const existingSb = await getSupabaseOrder(orderId).catch(() => null);
+    const alreadyApproved =
+      existingSb &&
+      (existingSb.confirm === "yes" ||
+        ["approved", "paid", "confirmed"].includes(String(existingSb.status || "").toLowerCase()));
+    const sb = alreadyApproved
+      ? { ok: true, skipped: true }
+      : await upsertSupabaseOrder(stored, { confirm: "no", status: "pending" });
     if (!sb.ok && !sb.skipped) {
       console.error("[quickcv] supabase insert failed:", sb.error);
     }

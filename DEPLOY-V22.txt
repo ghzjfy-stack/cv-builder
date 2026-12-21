@@ -1,0 +1,4 @@
+QuickCV v22 — deploy to GitHub main (ghzjfy-stack/cv-builder), replace all except .env/secrets.
+Fixes: (1) PDF download/save no longer stuck/slow — lower capture scale, shorter image/font waits, anchor+blob kept alive for save dialog, all free buttons locked against double-click. (2) Name space — order name keeps one space (מיקי גבע); filename ASCII no spaces (Miki Geva -> QuickCV_Miki_Geva.pdf, Hebrew-only -> QuickCV_Resume.pdf, no QuickCV__QuickCV). (3) Payment copy EN — "Refund if the file does not download" (was mixed Hebrew).
+Proof live: /version.json = v22, footer "· v22", EN trust chip fully English, free download with name מיקי גבע saves promptly as QuickCV_Resume_QuickCV.pdf.
+Do not change price (10 ILS), Bit logic, .env or secrets.

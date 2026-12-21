@@ -511,7 +511,7 @@ function setManualOrderUi(orderId, statusText) {
 
 function readCustomerName() {
   const el = document.getElementById("in-name");
-  return String(el && "value" in el ? el.value : "").trim();
+  return String(el && "value" in el ? el.value : "").replace(/\s+/g, " ").trim();
 }
 
 async function startManualOrderPolling(orderId, options = {}) {
@@ -1031,9 +1031,9 @@ function openPdfReadySheet() {
 }
 
 async function downloadFreePdfFlow() {
-  const btn = document.getElementById("btn-download-free"); const btnM = document.getElementById("btn-download-free-mobile");
-  if (btn?.disabled) return;
-  if (btn) btn.disabled = true; if (btnM) btnM.disabled = true;
+  const btn = document.getElementById("btn-download-free"); const btnM = document.getElementById("btn-download-free-mobile"); const btn2 = document.getElementById("btn-download-free-2");
+  if (btn?.disabled || btnM?.disabled || btn2?.disabled) return;
+  if (btn) btn.disabled = true; if (btnM) btnM.disabled = true; if (btn2) btn2.disabled = true;
   try {
     const result = await exportHighResPdf({ download: false, free: true });
     if (!result?.blob || result.blob.size < 100) throw new Error("empty pdf");
@@ -1046,7 +1046,7 @@ async function downloadFreePdfFlow() {
       alert(window.QCCvLang === "en" ? "The PDF could not be created. Please try again." : "לא הצלחנו ליצור את ה-PDF. נסו שוב.");
     }
   } finally {
-    if (btn) btn.disabled = false; if (btnM) btnM.disabled = false;
+    if (btn) btn.disabled = false; if (btnM) btnM.disabled = false; if (btn2) btn2.disabled = false;
   }
 }
 window.downloadFreePdf = downloadFreePdfFlow;
@@ -1258,7 +1258,7 @@ async function runHighResExport() {
 
 function readCheckoutContact() {
   const el = document.getElementById("checkout-contact");
-  return String(el && "value" in el ? el.value : "").trim();
+  return String(el && "value" in el ? el.value : "").replace(/\s+/g, " ").trim();
 }
 
 function readCvFormPhone() {

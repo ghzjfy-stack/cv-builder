@@ -22,16 +22,18 @@ function cvCaptureDir() {
 
 function fileBase() {
   const raw = document.getElementById("in-name")?.value || "Resume";
-  // ASCII-only filenames: Hebrew names break iOS/WhatsApp file share and fall back to page links.
-  const safe =
-    window.QCSanitize?.filename?.(raw) ||
-    String(raw)
-      .normalize("NFKD")
-      .replace(/[^\w\-]+/g, "_")
-      .replace(/_+/g, "_")
-      .replace(/^_|_$/g, "")
-      .slice(0, 40);
-  return "QuickCV_" + (safe || "Resume");
+  // ASCII-only, no spaces: Hebrew/space filenames break iOS/WhatsApp save+share
+  // (name was stripped later, leaving "QuickCV__QuickCV.pdf"). A Latin name is
+  // kept with "_" for the space ("Miki Geva" -> QuickCV_Miki_Geva); a Hebrew-only
+  // name falls back cleanly to QuickCV_Resume instead of blank underscores.
+  const safe = String(raw)
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^A-Za-z0-9]+/g, "_")
+    .replace(/_+/g, "_")
+    .replace(/^_|_$/g, "")
+    .slice(0, 40);
+  return "QuickCV_" + (/[A-Za-z]{2,}/.test(safe) ? safe : "Resume");
 }
 
 function shareSafeFilename(name) {
@@ -108,7 +110,7 @@ async function waitForCvFonts() {
     try {
       await Promise.race([
         Promise.all(loads),
-        new Promise((resolve) => setTimeout(resolve, 2500)),
+        new Promise((resolve) => setTimeout(resolve, 1200)),
       ]);
     } catch {
       /* fallback glyphs are fine */
@@ -987,7 +989,9 @@ async function downloadPdfBlob(blob, filename, pdf) {
     a.style.display = "none";
     document.body.appendChild(a);
     a.click();
-    a.remove();
+    // Keep the anchor + blob URL alive: removing/revoking immediately can
+    // cancel the save while the browser's save dialog is still opening.
+    setTimeout(() => a.remove(), 2000);
     return "anchor";
   } catch {
     throw new Error("pdf-download-failed");
@@ -1192,7 +1196,7 @@ function addCanvasPages(pdf, canvas, links, hostWidth, hostHeight, opts = {}) {
 
   const pushJpeg = (imgCanvas, sliceMm, linkY0, linkY1) => {
     pdf.addImage(
-      imgCanvas.toDataURL("image/jpeg", 0.9),
+      imgCanvas.toDataURL("image/jpeg", 0.88),
       "JPEG",
       marginMm,
       marginMm,
@@ -1288,7 +1292,7 @@ async function captureToCanvas(el) {
         );
     // ~150–160 DPI is enough for crisp A4 resumes; higher scale makes export feel stuck.
     const mobile = isMobileUa();
-    const scale = Math.min(mobile ? 1.25 : 2, MAX_CANVAS / width, MAX_CANVAS / height);
+    const scale = Math.min(mobile ? 1.15 : 1.5, MAX_CANVAS / width, MAX_CANVAS / height);
 
     const canvas = await withTimeout(
       html2canvas(el, {
@@ -1303,7 +1307,7 @@ async function captureToCanvas(el) {
         windowHeight: Math.max(height, A4_CSS_H),
         scrollX: 0,
         scrollY: 0,
-        imageTimeout: 6000,
+        imageTimeout: 2500,
         onclone: (doc) => {
           doc.documentElement.setAttribute("dir", "ltr");
           doc.documentElement.style.direction = "ltr";
@@ -1439,7 +1443,7 @@ export async function exportHighResPdf(opts = {}) {
     fitClassicCaptureToOnePage(host);
     lockCaptureSheetHeight(host);
 
-    const captured = await withTimeout(captureToCanvas(host), isMobileUa() ? 25000 : 40000, "pdf-export-timeout");
+    const captured = await withTimeout(captureToCanvas(host), isMobileUa() ? 20000 : 30000, "pdf-export-timeout");
     if (window.__qcPdfGen !== gen) throw new Error("pdf-cancelled");
     const canvas = captured.canvas;
     if (!canvas.width || !canvas.height) throw new Error("empty canvas");
@@ -1464,7 +1468,7 @@ export async function exportHighResPdf(opts = {}) {
       const letterHost = prepareCaptureClone("cl-target");
       if (letterHost) {
         if (free) addFreeLabel(letterHost);
-        const letterCap = await withTimeout(captureToCanvas(letterHost), 25000, "pdf-letter-timeout");
+        const letterCap = await withTimeout(captureToCanvas(letterHost), 20000, "pdf-letter-timeout");
         if (letterCap.canvas?.width) {
           addCanvasPages(pdf, letterCap.canvas, letterCap.links, letterCap.width, letterCap.height, {
             marginMm: 0,

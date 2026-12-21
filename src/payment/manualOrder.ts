@@ -54,7 +54,7 @@ export async function createManualOrderSession(input: {
     contact: String(input.contact || "").trim(),
     phone: String(input.contact || "").trim(),
     payment_method: input.paymentMethod,
-    customer_name: String(input.customerName || "").trim(),
+    customer_name: String(input.customerName || "").replace(/\s+/g, " ").trim(),
     amount_ils: input.amountIls,
     order_id: String(input.orderId || "").trim(),
   };

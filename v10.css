@@ -61,7 +61,7 @@ body.on-studio .studio-header .step-btn{min-height:2.15rem}
 
 /* --- short screens (small laptop / landscape phone): chrome shrinks more --- */
 @media(max-height:760px){
-  /* v35: price bar stays visible even on short phone screens, just slimmer */
+  /* v36: price bar stays visible even on short phone screens, just slimmer */
   body.on-studio .studio-header .studio-promo{padding:.1rem 0}
   body.on-studio .studio-promo-title{font-size:.68rem}
   body.on-studio .studio-header .studio-pay{min-height:1.8rem;font-size:.68rem;padding:.2rem .55rem}

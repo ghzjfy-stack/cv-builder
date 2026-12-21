@@ -873,6 +873,27 @@ function prepareCaptureClone(sourceId = "cv-target") {
       main.style.gridArea = "main";
       main.style.background = "#ffffff";
     }
+    // Signature gold: generic clone styling above wipes box-shadow/background,
+    // so repaint the gold accents explicitly or the PDF loses them.
+    if (clone.classList.contains("skin-signature")) {
+      clone.style.background = "#fdfbf7";
+      clone.style.borderTop = "6px solid #c9a227";
+      if (main instanceof HTMLElement) main.style.background = "#fdfbf7";
+      if (header instanceof HTMLElement) header.style.borderBottom = "3px solid #c9a227";
+      clone.querySelectorAll(".cv-main .cv-section-title").forEach((el) => {
+        if (el instanceof HTMLElement) {
+          el.style.color = "#0b4f4a";
+          el.style.borderBottom = "2px solid #c9a227";
+        }
+      });
+      const photo = clone.querySelector(".cv-photo");
+      if (photo instanceof HTMLElement) photo.style.borderColor = "#c9a227";
+      const initials = clone.querySelector("#out-photo-fallback");
+      if (initials instanceof HTMLElement) {
+        initials.style.background = "#c9a227";
+        initials.style.color = "#0b4f4a";
+      }
+    }
   } else if (clone.classList.contains("layout-charcoal")) {
     Object.assign(clone.style, {
       direction: "ltr",
@@ -1443,7 +1464,24 @@ export async function exportHighResPdf(opts = {}) {
     fitClassicCaptureToOnePage(host);
     lockCaptureSheetHeight(host);
 
-    const captured = await withTimeout(captureToCanvas(host), isMobileUa() ? 20000 : 30000, "pdf-export-timeout");
+    let captured;
+    try {
+      captured = await withTimeout(captureToCanvas(host), isMobileUa() ? 20000 : 30000, "pdf-export-timeout");
+      if (!captured.canvas?.width || !captured.canvas?.height) throw new Error("empty canvas");
+    } catch (firstErr) {
+      if (window.__qcPdfGen !== gen) throw firstErr;
+      // One clean retry with a fresh clone (first-load vendor/font race).
+      cleanupCapture();
+      const retryHost = prepareCaptureClone();
+      if (!retryHost) throw firstErr;
+      if (free) addFreeLabel(retryHost);
+      await waitForCvFonts();
+      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      fitClassicCaptureToOnePage(retryHost);
+      lockCaptureSheetHeight(retryHost);
+      captured = await withTimeout(captureToCanvas(retryHost), isMobileUa() ? 20000 : 30000, "pdf-export-timeout");
+      host.replaceChildren(...retryHost.childNodes);
+    }
     if (window.__qcPdfGen !== gen) throw new Error("pdf-cancelled");
     const canvas = captured.canvas;
     if (!canvas.width || !canvas.height) throw new Error("empty canvas");

@@ -22,10 +22,10 @@ export const metadata: Metadata = {
     default: `${SITE_NAME} — תבניות קורות חיים בעברית`,
     template: `%s`,
   },
-  description: "תבניות קורות חיים בעברית לפי תחום — מכירות, הייטק, סטודנטים, שירות לקוחות ועוד. בוחרים, עורכים ומורידים.",
+  description: "תבניות קורות חיים בעברית לפי תחום, עם דוגמה כתובה לכל תחום. PDF חינם עם תווית, או גרסה נקייה ב-10 ₪ ל-30 יום, בלי מנוי.",
   robots: { index: true, follow: true },
   icons: { icon: "/favicon.svg", apple: "/apple-touch-icon.png" },
-  openGraph: { type: "website", locale: "he_IL", siteName: SITE_NAME, title: "QuickCV — קורות חיים בעברית שמוכנים ב-3 דקות", description: "בונים ומורידים PDF חינם עם תווית. 10 ₪ לגרסה נקייה ל-30 יום, בלי מנוי.", url: SITE_URL, images: [{ url: "/og.png", width: 1200, height: 630 }] },
+  openGraph: { type: "website", locale: "he_IL", siteName: SITE_NAME, title: "QuickCV — קורות חיים בעברית שמוכנים ב-3 דקות", description: "בונים ומורידים PDF חינם עם תווית. 10 ₪ לגרסה נקייה ל-30 יום, בלי מנוי.", url: SITE_URL, images: [{ url: "/og.png", width: 1200, height: 630, alt: "QuickCV — קורות חיים בעברית שמוכנים ב-3 דקות" }] },
   twitter: { card: "summary_large_image", images: ["/og.png"] },
 };
 

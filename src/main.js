@@ -312,7 +312,7 @@ async function verifyAndUnlock(e) {
 
   const userCode = readAccessCode();
   if (userCode.length !== 6) {
-    setFeedback("נא להזין קוד בן 6 ספרות מההודעה שקיבלתם.", false);
+    setFeedback("הזינו את הקוד בן 6 הספרות מההודעה שקיבלתם.", false);
     return;
   }
 

@@ -19,23 +19,24 @@ export function generateMetadata({ params }: PageProps): Metadata {
   const cat = getCategory(params.category);
   if (!cat) return { title: "תבנית לא נמצאה" };
   const url = absUrl(`/templates/${cat.slug}/`);
+  const metaDescription = cat.description.replace(/PDF נקי\.?$/, "PDF.") + " הורדה חינם עם תווית QuickCV, או נקי ב-10 ₪.";
   return {
     title: cat.title,
-    description: cat.description,
+    description: metaDescription,
     alternates: { canonical: url },
     openGraph: {
       title: cat.ogTitle,
-      description: cat.description,
+      description: metaDescription,
       url,
       locale: "he_IL",
       type: "website",
       siteName: SITE_NAME,
-      images: [{ url: "/og.png", width: 1200, height: 630 }],
+      images: [{ url: "/og.png", width: 1200, height: 630, alt: "QuickCV — קורות חיים בעברית שמוכנים ב-3 דקות" }],
     },
     twitter: {
       card: "summary_large_image",
       title: cat.ogTitle,
-      description: cat.description,
+      description: metaDescription,
       images: ["/og.png"],
     },
   };
@@ -77,6 +78,7 @@ export default function TemplateCategoryPage({ params }: PageProps) {
   if (!cat) notFound();
 
   const url = absUrl(`/templates/${cat.slug}/`);
+  const metaDescription = cat.description.replace(/PDF נקי\.?$/, "PDF.") + " הורדה חינם עם תווית QuickCV, או נקי ב-10 ₪.";
   const cta = builderPresetUrl(cat);
   const related = listCategories().filter((item) => item.slug !== cat.slug).slice(0, 6);
   const skillChips = cat.skills.split(",").map((s) => s.trim()).filter(Boolean);

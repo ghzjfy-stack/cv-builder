@@ -2761,6 +2761,37 @@ img,video{max-width:100%}
             background: #0369a1;
             border-color: #0369a1;
         }
+        .skill-quick {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.35rem;
+            margin-top: 0.15rem;
+        }
+        .skill-quick-chip {
+            min-height: 2.25rem;
+            padding: 0.3rem 0.65rem;
+            border-radius: 999px;
+            border: 1px solid #475569;
+            background: #0f172a;
+            color: #e2e8f0;
+            font-size: 0.78rem;
+            font-weight: 700;
+            line-height: 1.2;
+            cursor: pointer;
+        }
+        .skill-quick-chip:hover {
+            border-color: #00E5FF;
+            color: #fff;
+        }
+        .skill-quick-chip.is-active {
+            background: #064e3b;
+            border-color: #10b981;
+            color: #d1fae5;
+        }
+        .skill-quick-more {
+            border-style: dashed;
+            color: #94a3b8;
+        }
         .skill-pick-list {
             display: flex;
             flex-wrap: wrap;
@@ -5685,8 +5716,6 @@ img,video{max-width:100%}
             display: none !important;
         }
         body.qc-studio-step-1 #btn-download-pdf-mobile,
-        body.qc-studio-step-1 #btn-download-pdf,
-        body.qc-studio-step-1 #form-pay-guarantee,
         body.qc-studio-step-2:not(.qc-studio-step-3) #btn-download-pdf-mobile,
         #btn-download-pdf-mobile.qc-step-hidden {
             display: none !important;
@@ -5756,7 +5785,7 @@ img,video{max-width:100%}
             flex-shrink: 0;
         }
         .custom-accent-input {
-            border-radius: 0.85rem;
+            border-radius: 999px;
             background: #0f172a;
             overflow: hidden;
         }
@@ -5765,7 +5794,11 @@ img,video{max-width:100%}
         }
         .custom-accent-input::-webkit-color-swatch {
             border: 0;
-            border-radius: 0.7rem;
+            border-radius: 999px;
+        }
+        .custom-accent-input::-moz-color-swatch {
+            border: 0;
+            border-radius: 999px;
         }
         .accent-chip-name {
             font-size: 0.62rem;
@@ -6241,9 +6274,6 @@ img,video{max-width:100%}
                 border-color: #64748b;
                 color: #f8fafc;
             }
-            #studio-form-column #btn-download-pdf {
-                display: none;
-            }
             #preview-column {
                 display: none !important;
             }
@@ -6417,9 +6447,6 @@ img,video{max-width:100%}
             padding-bottom: 1.25rem;
             scroll-padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
             padding-inline: max(0.2rem, env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
-        }
-        html.qc-narrow #studio-form-column #btn-download-pdf {
-            display: none;
         }
         @media (min-width: 1024px) {
             html:not(.qc-narrow) .studio-form-end-spacer {
@@ -6653,6 +6680,9 @@ img,video{max-width:100%}
             font-size: 0.8125rem;
             font-weight: 600;
             text-align: start;
+            white-space: normal;
+            overflow-wrap: break-word;
+            box-sizing: border-box;
             cursor: pointer;
         }
         .phrase-field-option:hover,

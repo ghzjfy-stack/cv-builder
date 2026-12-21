@@ -397,9 +397,9 @@ function syncPaidAccessChrome(paid = isUnlocked()) {
     ? "Access active — free edit & download for 30 days"
     : "גישה פעילה — עריכה והורדה חופשית ל-30 יום";
   const unpaidDlPrefix = en ? "Clean, no label · " : "נקי בלי תווית · ";
-  const unpaidPayBefore = en ? "Clean, no label · " : "נקי בלי תווית · ";
-  const unpaidPayAfter = en ? " ₪ / 30 days" : " ₪ ל-30 יום";
-  const unpaidPromoBefore = en ? "Free with a QuickCV label · Clean for " : "חינם עם תווית QuickCV · נקי ב-";
+  const unpaidPayBefore = en ? "Get clean PDF" : "להורדה נקייה";
+  const unpaidPayAfter = ""; // v41: price lives in the banner title only
+  const unpaidPromoBefore = en ? "Free with label • Clean " : "חינם עם תווית • נקי ב-";
   const unpaidPromoAfter = en ? " ₪ / 30 days" : " ₪ ל-30 יום";
   const unpaidGuarantee = en
     ? "One-time payment • No subscription"
@@ -443,7 +443,9 @@ function syncPaidAccessChrome(paid = isUnlocked()) {
       el.innerHTML = freeDl;
       el.setAttribute("aria-label", freeDl);
     } else {
-      el.innerHTML = `${unpaidPayBefore}<span data-price>${amount}</span>${unpaidPayAfter}`;
+      el.innerHTML = unpaidPayAfter
+        ? `${unpaidPayBefore}<span data-price>${amount}</span>${unpaidPayAfter}`
+        : unpaidPayBefore;
     }
   });
 

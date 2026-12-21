@@ -18,6 +18,7 @@
 .v8-extra{margin-top:1rem}
 .v8-extra label{font-weight:700;color:#e2e8f0;font-size:.9rem}
 .v8-tip{font-size:.78rem;color:#94a3b8;margin:.2rem 0 .4rem;line-height:1.5}
+.v8-photo-controls[hidden]{display:none!important}
 .v8-photo-controls{margin-top:.6rem;background:#1e293b;border:1px solid #334155;border-radius:12px;padding:.7rem;color:#e2e8f0}
 .v8-photo-controls label{font-size:.78rem;color:#cbd5e1;display:grid;gap:.2rem;margin-top:.45rem}
 .v8-photo-controls input[type=range]{width:100%;accent-color:#34d399;min-height:32px}

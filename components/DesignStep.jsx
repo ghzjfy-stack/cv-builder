@@ -13,12 +13,12 @@ import React from 'react';
  */
 
 export const ACCENT_COLORS = [
-  { id: 'emerald', label: 'אמרלד', labelEn: 'Emerald', color: '#059669' },
-  { id: 'navy', label: 'נייבי', labelEn: 'Navy', color: '#12192b' },
-  { id: 'charcoal', label: 'פחם', labelEn: 'Charcoal', color: '#4c4c4c' },
-  { id: 'teal', label: 'טורקיז', labelEn: 'Teal', color: '#0f766e' },
-  { id: 'burgundy', label: 'בורדו', labelEn: 'Burgundy', color: '#7f1d3a' },
-  { id: 'slate', label: 'צפחה', labelEn: 'Slate', color: '#3e4c58' },
+  { id: 'emerald', label: 'ירוק', labelEn: 'Green', color: '#059669' },
+  { id: 'navy', label: 'כחול כהה', labelEn: 'Dark blue', color: '#12192b' },
+  { id: 'charcoal', label: 'אפור כהה', labelEn: 'Dark grey', color: '#4c4c4c' },
+  { id: 'teal', label: 'טורקיז', labelEn: 'Turquoise', color: '#0f766e' },
+  { id: 'burgundy', label: 'אדום כהה', labelEn: 'Dark red', color: '#7f1d3a' },
+  { id: 'slate', label: 'אפור', labelEn: 'Grey', color: '#3e4c58' },
 ];
 
 export const FONTS = [
@@ -86,7 +86,7 @@ export default function DesignStep({
             aria-pressed={!isEnglish}
             onClick={() => onLanguageChange && onLanguageChange('he')}
           >
-            {isEnglish ? 'Hebrew (RTL)' : 'עברית – יישור לימין'}
+            {isEnglish ? 'Hebrew' : 'עברית'}
           </button>
           <button
             type="button"
@@ -100,7 +100,7 @@ export default function DesignStep({
             aria-pressed={isEnglish}
             onClick={() => onLanguageChange && onLanguageChange('en')}
           >
-            {isEnglish ? 'English (LTR)' : 'אנגלית – יישור לשמאל'}
+            {isEnglish ? 'English' : 'אנגלית'}
           </button>
         </div>
         <p className="text-[11px] text-slate-400 mt-2" id="design-lang-hint">
@@ -147,7 +147,7 @@ export default function DesignStep({
               aria-label={isEnglish ? 'Custom color' : 'בחירת צבע מותאם'}
             />
             <span className="text-[10px] text-slate-400" id="custom-accent-caption">
-              {isEnglish ? 'Custom' : 'מותאם'}
+              {isEnglish ? 'Custom' : 'צבע משלי'}
             </span>
           </div>
         </div>
@@ -175,7 +175,7 @@ export default function DesignStep({
       {/* Spacing / Density */}
       <div>
         <p className="block text-xs text-slate-300 mb-2" id="density-legend">
-          {isEnglish ? 'Spacing / density — fit to one page' : 'ריווח / צפיפות — התאמה לעמוד אחד'}
+          {isEnglish ? 'Spacing' : 'ריווח'}
         </p>
         <div className="flex gap-2" role="radiogroup" aria-labelledby="density-legend">
           {DENSITY_OPTIONS.map((opt) => {

@@ -37,6 +37,7 @@
     <link rel="stylesheet" href="./v4.css?v=11">
     <link rel="stylesheet" href="./v8.css?v=13">
     <link rel="stylesheet" href="./v10.css?v=14b">
+    <link rel="stylesheet" href="./v18.css?v=18">
     <script>
         /* Early stub: works even when lib/*.js fail to load (404). */
         window.__qcClickAddJob = window.__qcClickAddJob || function (e) {
@@ -1213,7 +1214,7 @@
                 <span id="mobile-preview-label" dir="rtl">תצוגה מקדימה</span>
             </button>
             <button type="button" id="btn-mobile-continue" onclick="goStep(2)" class="studio-nav-download studio-nav-continue">
-                <span id="mobile-continue-label" dir="rtl">המשך למילוי פרטים ⬅️</span>
+                <span id="mobile-continue-label" dir="rtl">המשך לפרטים</span>
             </button>
             <button type="button" id="btn-download-free-mobile" onclick="downloadFreePdf()" class="studio-nav-download" style="background:#0f172a;color:#6ee7b7;border:1px solid #34d399"><span dir="rtl">חינם עם תווית</span></button>
             <button type="button" id="btn-download-pdf-mobile" onclick="openPaymentModal()" class="cta-download studio-nav-download">
@@ -1661,7 +1662,8 @@
                 stepDetails: 'פרטים',
                 stepDownload: 'הורדה',
                 continueDesign: 'המשך למילוי פרטים ⬅️',
-                continueDesignShort: 'המשך לפרטים ⬅️',
+                continueDesignShort: 'המשך לפרטים',
+                continueDownloadShort: 'המשך להורדה',
                 continueDownload: 'המשך להורדה ⬅️',
                 switchTemplate: 'החליפו תבנית',
                 quickDesign: 'עיצוב וצבעים 🎨',
@@ -1792,7 +1794,8 @@
                 stepDetails: 'Details',
                 stepDownload: 'Download',
                 continueDesign: 'Continue to details →',
-                continueDesignShort: 'Continue →',
+                continueDesignShort: 'Continue',
+                continueDownloadShort: 'To download',
                 continueDownload: 'Continue to download →',
                 switchTemplate: 'Change template',
                 quickDesign: 'Design & colors 🎨',
@@ -5360,9 +5363,9 @@
                 const he = window.QCCvLang !== 'en';
                 continueLabel.setAttribute('dir', he ? 'rtl' : 'ltr');
                 if (onDesign) {
-                    continueLabel.textContent = pack.continueDesignShort || pack.continueDesign || (he ? 'המשך למילוי פרטים ⬅️' : 'Continue to details →');
+                    continueLabel.textContent = pack.continueDesignShort || pack.continueDesign || (he ? 'המשך לפרטים' : 'Continue');
                 } else if (onDetails) {
-                    continueLabel.textContent = pack.continueDownload || (he ? 'המשך להורדה ⬅️' : 'Continue to download →');
+                    continueLabel.textContent = pack.continueDownloadShort || pack.continueDownload || (he ? 'המשך להורדה' : 'To download');
                 }
             }
             if (downloadBtn) {

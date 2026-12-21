@@ -1,0 +1,1 @@
+QuickCV v34: hide duplicate in-form continue/free buttons when bottom dock visible (mobile/narrow); desktop keeps in-form buttons, dock hidden there.

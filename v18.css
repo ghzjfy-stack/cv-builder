@@ -122,3 +122,17 @@
     overflow-wrap: break-word;
   }
 }
+
+/* QuickCV v34: bottom dock already carries continue + free-download on
+   narrow screens; hide the in-form duplicates at the end of the details
+   panel whenever the dock is visible. Desktop (no dock) keeps them. */
+@media (max-width: 1023px) {
+  body.on-studio #btn-continue-details,
+  body.on-studio #btn-download-free-2 {
+    display: none !important;
+  }
+}
+html.qc-narrow body.on-studio #btn-continue-details,
+html.qc-narrow body.on-studio #btn-download-free-2 {
+  display: none !important;
+}

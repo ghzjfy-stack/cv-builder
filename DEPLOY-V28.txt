@@ -1,0 +1,10 @@
+QuickCV v28 — deploy to GitHub main (ghzjfy-stack/cv-builder), replace all except .env/secrets.
+Why v27 Yes tap answered "אין הרשאה" immediately: two denial paths exist. (1) Webhook secret: source fallback is scrubbed placeholder REDACTED_TELEGRAM_WEBHOOK_SECRET; webhook registered in old Edge setup may carry a real secret this server does not know (or heal registered the placeholder), so verifyTelegramSecret rejected before admin check. (2) Admin id compare was exact-string.
+v28 fixes, no manual env change needed:
+- Only a real TELEGRAM_WEBHOOK_SECRET env counts; placeholder/absent = no secret expected and none registered. Admin-id authorization still guards every callback/command; no admin env = deny all.
+- Webhook heal now always re-registers (60s throttle) syncing url+secret to what server expects, since getWebhookInfo hides registered secret.
+- Admin ids canonicalized (quotes/spaces/+/leading zeros stripped), from.id OR chat.id, comma-separated TELEGRAM_ADMIN_IDS supported.
+- Denial alert+message include reason and caller numeric id: "אין הרשאה (admin|secret) id=..." so any remaining mismatch is visible; if Yonatan sees his id, add it to TELEGRAM_ADMIN_IDS in Vercel.
+- Persisted pending order: expires after 2h (was 24h), identity (phone+name) stored; identity change or pre-v28 no-identity state forces a NEW order code (approved check runs first, so a paid order still unlocks). Legacy plain localStorage key no longer resurrects stale orders.
+Proof live: /version.json=v28, footer v28. Retest: open payment (new CV code, not CV-3115), click PayBox (triggers heal+notify), approve exactly that code in Telegram; expect instant ACK, "Supabase confirm: yes", clean download unlocks. If denial appears, screenshot shows reason+id.
+Do not change price (10 ILS), Bit logic, .env or secrets.

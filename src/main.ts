@@ -46,7 +46,7 @@ const preview = () => document.getElementById("cv-preview-wrapper");
 const PACK_KEY = "quickcv.checkoutPack";
 const MANUAL_ORDER_KEY = "quickcv.manualOrderId";
 const MANUAL_ORDER_STATE_KEY = "quickcv.manualOrderState";
-const MANUAL_ORDER_MAX_AGE_MS = 24 * 60 * 60 * 1000;
+const MANUAL_ORDER_MAX_AGE_MS = 2 * 60 * 60 * 1000; // pending order expires after 2h
 
 let lastFocus = null;
 let selectedPack: PackId = "basic";
@@ -91,17 +91,34 @@ function normalizeStoredOrderId(value) {
   return /^CV-\d{4}$/.test(id) ? id : "";
 }
 
-function persistManualOrderId(orderId, status = "PENDING", started) {
+function manualOrderIdentity(contact, name) {
+  const digits = String(contact || "").replace(/\D/g, "");
+  const cleanName = String(name || "").replace(/\s+/g, " ").trim().toLowerCase();
+  return digits || cleanName ? `${digits}|${cleanName}` : "";
+}
+
+function readPersistedManualOrderIdentity() {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(MANUAL_ORDER_STATE_KEY) || "null");
+    return String(parsed?.identity || "");
+  } catch {
+    return "";
+  }
+}
+
+function persistManualOrderId(orderId, status = "PENDING", started, identity) {
   activeManualOrderId = normalizeStoredOrderId(orderId);
   try {
     if (activeManualOrderId) {
       let prevStarted = false;
       let prevCreatedAt = 0;
+      let prevIdentity = "";
       try {
         const prev = JSON.parse(localStorage.getItem(MANUAL_ORDER_STATE_KEY) || "null");
         if (prev && normalizeStoredOrderId(prev.orderId) === activeManualOrderId) {
           prevStarted = prev.started === true;
           prevCreatedAt = Number(prev.createdAt) || Number(prev.updatedAt) || 0;
+          prevIdentity = String(prev.identity || "");
         }
       } catch { /* ignore */ }
       const state = {
@@ -110,6 +127,7 @@ function persistManualOrderId(orderId, status = "PENDING", started) {
         started: started === undefined ? prevStarted : Boolean(started),
         createdAt: prevCreatedAt || Date.now(),
         updatedAt: Date.now(),
+        identity: identity === undefined ? prevIdentity : String(identity || ""),
       };
       localStorage.setItem(MANUAL_ORDER_KEY, activeManualOrderId);
       localStorage.setItem(MANUAL_ORDER_STATE_KEY, JSON.stringify(state));
@@ -143,7 +161,13 @@ function readPersistedManualOrderId() {
       }
     }
     const fromLocal = normalizeStoredOrderId(localStorage.getItem(MANUAL_ORDER_KEY));
-    if (fromLocal) return fromLocal;
+    if (fromLocal) {
+      // Legacy key without state (no createdAt/identity) never expired and
+      // kept resurrecting stale orders across tests/days. Drop it; a fresh
+      // order + Telegram request will be created instead.
+      persistManualOrderId("");
+      return "";
+    }
     // One-time migration from sessionStorage.
     const fromSession = normalizeStoredOrderId(sessionStorage.getItem(MANUAL_ORDER_KEY));
     if (fromSession) {
@@ -551,9 +575,10 @@ function readCustomerName() {
 }
 
 async function startManualOrderPolling(orderId, options = {}) {
+  const identity = options.identity;
   const quiet = Boolean(options.quiet);
   stopManualOrderPoll();
-  persistManualOrderId(orderId, "PENDING", options.started ? true : undefined);
+  persistManualOrderId(orderId, "PENDING", options.started ? true : undefined, identity);
   setManualOrderUi(orderId, options.started ? waitStatusText() : payStartText(), Boolean(options.started));
   if (!quiet || modal()?.classList.contains("flex")) {
     showWaitStep();
@@ -753,6 +778,16 @@ async function proceedToPayment(method = "bit", opts = {}) {
         persistManualOrderId("");
         existingId = "";
       }
+      if (existingId) {
+        const storedIdentity = readPersistedManualOrderIdentity();
+        const currentIdentity = manualOrderIdentity(contact, readCustomerName());
+        if (!storedIdentity || (currentIdentity && storedIdentity !== currentIdentity)) {
+          // Identity changed (or pre-v28 state with no identity): never
+          // reuse the old code for a different person/test.
+          persistManualOrderId("");
+          existingId = "";
+        }
+      }
     }
     setFeedback("", false);
     setTransferWaiting(true, existingId || "…", opts.started ? waitStatusText() : payStartText(), Boolean(opts.started));
@@ -772,7 +807,7 @@ async function proceedToPayment(method = "bit", opts = {}) {
     }
     if (!created.ok || !created.order_id) {
       if (existingId) {
-        void startManualOrderPolling(existingId, { started: Boolean(opts.started) });
+        void startManualOrderPolling(existingId, { started: Boolean(opts.started), identity: manualOrderIdentity(contact, readCustomerName()) });
         return { ok: true, order_id: existingId };
       }
       const raw = created.error || qcT("orderOpenFail", "לא הצלחנו לפתוח הזמנה.");
@@ -795,7 +830,7 @@ async function proceedToPayment(method = "bit", opts = {}) {
       applyPaidUnlock(created.token, qcT("paySuccess", "התשלום אושר בהצלחה!"));
       return created;
     }
-    void startManualOrderPolling(created.order_id, { started: Boolean(opts.started) });
+    void startManualOrderPolling(created.order_id, { started: Boolean(opts.started), identity: manualOrderIdentity(contact, readCustomerName()) });
     return created;
   })();
 

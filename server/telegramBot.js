@@ -36,19 +36,24 @@ function adminChatId() {
   return envValue("TELEGRAM_CHAT_ID");
 }
 
+export function canonicalTelegramId(value) {
+  let s = String(value ?? "").trim().replace(/^["']+|["']+$/g, "").trim();
+  s = s.replace(/^\+/, "").replace(/[\s-]/g, "");
+  if (/^-?\d+$/.test(s)) s = s.replace(/^(-?)0+(?=\d)/, "$1");
+  return s;
+}
+
 function adminIds() {
   const raw = [envValue("TELEGRAM_ADMIN_IDS"), adminChatId()].filter(Boolean).join(",");
   return new Set(
     raw
-      .split(/[,\s]+/)
-      .map((s) => s.trim())
+      .split(/[,;\s]+/)
+      .map(canonicalTelegramId)
       .filter(Boolean),
   );
 }
 
-function isAdmin(update) {
-  const ids = adminIds();
-  if (!ids.size) return false;
+export function callerIds(update) {
   const from =
     update?.message?.from?.id ??
     update?.callback_query?.from?.id ??
@@ -57,8 +62,20 @@ function isAdmin(update) {
     update?.message?.chat?.id ??
     update?.callback_query?.message?.chat?.id ??
     update?.edited_message?.chat?.id;
-  const candidates = [from, chat].map((v) => (v == null ? "" : String(v)));
-  return candidates.some((id) => id && ids.has(id));
+  return { from: canonicalTelegramId(from), chat: canonicalTelegramId(chat) };
+}
+
+export function isAdmin(update) {
+  const ids = adminIds();
+  if (!ids.size) return false; // never silently allow everyone
+  const { from, chat } = callerIds(update);
+  return [from, chat].some((id) => id && ids.has(id));
+}
+
+function denialText(update, reason) {
+  const { from, chat } = callerIds(update);
+  const who = from || chat || "?";
+  return `אין הרשאה (${reason}) id=${who}`;
 }
 
 async function telegramApi(method, payload) {
@@ -476,7 +493,7 @@ async function handleCommand(chatId, text) {
   return sendTelegramText(chatId, "פקודה לא מוכרת. נסו `/help`.");
 }
 
-function verifyTelegramSecret(req) {
+export function verifyTelegramSecret(req) {
   const expected = telegramWebhookSecret();
   if (!expected) return true;
   const got = String(req.headers["x-telegram-bot-api-secret-token"] || "").trim();
@@ -580,9 +597,12 @@ async function handleCallbackQuery(update, options = {}) {
 
   try {
     if (!isAdmin(update)) {
-      await answerOnce({ text: toastForCallbackAction("unauthorized"), show_alert: true });
+      await answerOnce({ text: denialText(update, "admin"), show_alert: true });
       if (chatId != null) {
-        await sendTelegramText(chatId, "אין הרשאה. הבוט עונה רק לצ׳אט המנהל של QuickCV.");
+        await sendTelegramText(
+          chatId,
+          `${denialText(update, "admin")}. הבוט עונה רק למנהל של QuickCV. אם זה אתה, הוסף את ה-id הזה ל-TELEGRAM_ADMIN_IDS ב-Vercel.`,
+        );
       }
       return;
     }
@@ -697,7 +717,7 @@ export async function handleTelegramWebhookRequest(req, res) {
     try {
       if (update?.callback_query?.id) {
         await answerCallbackQuery(update.callback_query.id, {
-          text: "אין הרשאה",
+          text: denialText(update, "secret"),
           show_alert: true,
         });
       }
@@ -715,7 +735,7 @@ export async function handleTelegramWebhookRequest(req, res) {
     } else if (!isAdmin(update)) {
       const chatId = update?.message?.chat?.id ?? update?.edited_message?.chat?.id;
       if (chatId != null) {
-        await sendTelegramText(chatId, "אין הרשאה. הבוט עונה רק לצ׳אט המנהל של QuickCV.");
+        await sendTelegramText(chatId, `${denialText(update, "admin")}. הבוט עונה רק למנהל של QuickCV.`);
       }
     } else {
       const message = update.message || update.edited_message;

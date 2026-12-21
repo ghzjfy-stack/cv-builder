@@ -169,7 +169,7 @@ export default function TemplateCategoryPage({ params }: PageProps) {
         </section>
 
         <footer className="seo-footer">
-          <p>QuickCV · קורות חיים בעברית, בלי כאב ראש · v27</p>
+          <p>QuickCV · קורות חיים בעברית, בלי כאב ראש · v28</p>
           <p>
             <Link href="/">חזרה לדף הבית</Link>
           </p>

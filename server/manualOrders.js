@@ -571,26 +571,26 @@ let webhookHealAt = 0;
 export async function ensureTelegramWebhook() {
   const cfg = telegramConfig();
   if (!cfg) return { ok: false, error: "not_configured" };
-  if (Date.now() - webhookHealAt < 10 * 60 * 1000) return { ok: true, skipped: true };
+  if (Date.now() - webhookHealAt < 60 * 1000) return { ok: true, skipped: true };
   webhookHealAt = Date.now();
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 4000);
   try {
-    const infoRes = await fetch(`https://api.telegram.org/bot${cfg.token}/getWebhookInfo`, {
-      signal: controller.signal,
-    });
-    const info = await infoRes.json().catch(() => null);
-    if (info?.result?.url === VERCEL_WEBHOOK_URL) return { ok: true, already: true };
+    // Always re-register (throttled): getWebhookInfo hides the registered
+    // secret_token, and a stale secret from the old Edge setup makes every
+    // Yes tap fail verification with "אין הרשאה". Sync url + secret to
+    // what this server actually expects. No real env secret = register
+    // without secret_token (admin-id check still guards callbacks).
+    const secret = telegramWebhookSecret();
+    const payload = {
+      url: VERCEL_WEBHOOK_URL,
+      drop_pending_updates: false,
+      allowed_updates: ["message", "edited_message", "callback_query"],
+    };
+    if (secret) payload.secret_token = secret;
     const setRes = await fetch(`https://api.telegram.org/bot${cfg.token}/setWebhook`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      signal: controller.signal,
-      body: JSON.stringify({
-        url: VERCEL_WEBHOOK_URL,
-        secret_token: telegramWebhookSecret(),
-        drop_pending_updates: false,
-        allowed_updates: ["message", "edited_message", "callback_query"],
-      }),
+      signal: AbortSignal.timeout(6000),
+      body: JSON.stringify(payload),
     });
     const setBody = await setRes.json().catch(() => null);
     if (!setRes.ok || !setBody?.ok) {
@@ -602,8 +602,6 @@ export async function ensureTelegramWebhook() {
   } catch (err) {
     console.error("[quickcv] webhook heal failed:", err?.message || err);
     return { ok: false, error: "heal_failed" };
-  } finally {
-    clearTimeout(timer);
   }
 }
 

@@ -17,7 +17,7 @@ import {
   whatsappReferralUrl,
   type PackId,
 } from "./config/checkout.js";
-import { exportHighResPdf, savePdfFileOnly, sharePdfFileOnly, isAppleTouchDevice, isMobileUa } from "./pdf/exportHighRes.js";
+import { exportHighResPdf, savePdfFileOnly, sharePdfFileOnly } from "./pdf/exportHighRes.js";
 import {
   createManualOrderSession,
   isManualOrderApproved,
@@ -54,7 +54,7 @@ let activeManualOrderId = "";
 let checkoutInflight = null;
 let checkoutPhoneTimer = 0;
 
-const WAIT_STATUS = "ממתינים לאישור בטלגרם. אחרי הלחיצה על אישור יופיע כפתור ההורדה.";
+const WAIT_STATUS = "ממתין לאישור תשלום... (ההורדה תתחיל אוטומטית)";
 
 function qcT(key: string, fallback = ""): string {
   try {
@@ -546,11 +546,7 @@ async function startManualOrderPolling(orderId, options = {}) {
       if (retry) {
         retry.textContent = qcT("payRetry", "נסו שוב — פתיחת הזמנה חדשה");
         retry.removeAttribute("hidden");
-        retry.onclick = () => {
-          retry.setAttribute("hidden", "");
-          document.querySelector("#payment-modal .pay-wait-spinner")?.removeAttribute("hidden");
-          void proceedToPayment();
-        };
+        retry.onclick = () => { retry.setAttribute("hidden", ""); document.querySelector("#payment-modal .pay-wait-spinner")?.removeAttribute("hidden"); void proceedToPayment(); };
         retry.focus();
       }
       return;
@@ -682,7 +678,8 @@ function startCheckoutVerification() {
   showAutoVerifyStatus();
   const contact = syncCheckoutPhoneFromForm();
   if (phoneDigits(contact).length < 9) {
-    askForFormPhone();
+    setCheckoutPhoneFieldVisible(true);
+    enableBitButton();
     return;
   }
   void proceedToPayment();
@@ -696,7 +693,9 @@ async function proceedToPayment() {
   }
   const contact = syncCheckoutPhoneFromForm();
   if (phoneDigits(contact).length < 9) {
-    askForFormPhone();
+    setCheckoutPhoneFieldVisible(true);
+    showAutoVerifyStatus();
+    enableBitButton();
     return null;
   }
   if (checkoutInflight) return checkoutInflight;
@@ -718,11 +717,6 @@ async function proceedToPayment() {
       });
     } catch {
       created = { ok: false, error: qcT("orderOpenFail", "לא הצלחנו לפתוח הזמנה. נסו שוב.") };
-    }
-    if (created.paid === true || String(created.status || "").toUpperCase() === "PAID") {
-      persistManualOrderId("");
-      applyPaidUnlock(created.token, qcT("paySuccess", "התשלום אושר בהצלחה!"));
-      return created;
     }
     if (!created.ok || !created.order_id) {
       if (existingId) {
@@ -772,62 +766,20 @@ function applyPaidUnlock(token, message) {
   void attemptApprovedPdfDownload();
 }
 
-function pointGreenButtonAtReadyFile() {
-  const btn = document.getElementById("btn-download-cv-pdf");
-  if (!(btn instanceof HTMLElement) || window.__qcPdfBusy) return;
-  btn.textContent = qcT("pdfClickToSave", "לחצו כאן להורדת הקובץ");
-  btn.removeAttribute("disabled");
-  btn.setAttribute("aria-busy", "false");
-  if (btn instanceof HTMLAnchorElement && pendingPdf?.blob && !isMobileClient()) {
-    if (pendingPdf.objectUrl) URL.revokeObjectURL(pendingPdf.objectUrl);
-    pendingPdf.objectUrl = URL.createObjectURL(pendingPdf.blob);
-    btn.href = pendingPdf.objectUrl;
-    btn.setAttribute("download", "QuickCV.pdf");
-  }
-}
-
-/** Save a PDF that is already built. Call this in the click turn, before any await. */
-async function savePendingPdfNow() {
-  const file = pendingPdf;
-  if (!file?.blob) return false;
-  const status = document.getElementById("download-status");
-  const mode = await savePdfFileOnly(file.blob, file.filename);
-  if (mode === "aborted") {
-    if (status) status.textContent = "";
-    return true;
-  }
-  if (status) status.textContent = qcT("downloadStarted", "ההורדה התחילה.");
-  return true;
-}
-
 async function attemptApprovedPdfDownload() {
   const status = document.getElementById("download-status");
-  const mobile = isMobileClient();
+  const mobile = /iPhone|iPad|iPod|Android|Mobile/i.test(navigator.userAgent || "");
   if (status) {
     status.textContent = mobile
       ? qcT("autoDownloadTryMobile", "מכין PDF… אם לא נפתח שיתוף/הורדה, לחצו על הכפתור הירוק.")
-      : qcT("autoDownloadTry", "מכין את הקובץ... לחצו על הכפתור הירוק כדי לשמור אותו.");
+      : qcT("autoDownloadTry", "מנסה להוריד אוטומטית... אם זה לא מתחיל, לחצו על הכפתור הירוק.");
   }
   try {
-    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-    await preparePendingPdf();
-    pointGreenButtonAtReadyFile();
-    // iPad/iPhone: the save itself needs a fresh tap.
-    if (mobile) {
-      openPdfReadySheet();
-      if (status) {
-        status.textContent = qcT(
-          "downloadReadyMobile",
-          "ה-PDF מוכן. לחצו «שמור PDF לקבצים».",
-        );
-      }
-      return;
-    }
+    await runHighResExport();
     if (status) {
-      status.textContent = qcT(
-        "pdfClickIfMissing",
-        "הקובץ מוכן. לחצו על הכפתור הירוק וההורדה תתחיל.",
-      );
+      status.textContent = mobile
+        ? qcT("downloadReadyMobile", "ה-PDF מוכן. אם לא נשמר — לחצו שוב על הכפתור הירוק.")
+        : qcT("downloadStarted", "ההורדה התחילה.");
     }
   } catch {
     if (status) status.textContent = qcT("clickGreenDownload", "לחצו על הכפתור הירוק להורדת ה-PDF.");
@@ -835,7 +787,8 @@ async function attemptApprovedPdfDownload() {
 }
 
 function prefersSameTabCheckout() {
-  return isMobileClient();
+  const ua = typeof navigator !== "undefined" ? navigator.userAgent : "";
+  return /iPhone|iPad|iPod|Android|Mobile/i.test(ua);
 }
 
 const PAY_FALLBACK_TOAST = () => qcT("payFallbackToast", "המספר הועתק! שנה לאפליקציית התשלום");
@@ -954,7 +907,8 @@ function readPersonalPhone() {
 function openExternalUrl(url) {
   const href = String(url || "").trim();
   if (!href) return false;
-  const mobile = isMobileClient();
+  const ua = typeof navigator !== "undefined" ? navigator.userAgent : "";
+  const mobile = /iPhone|iPad|iPod|Android|Mobile/i.test(ua);
   // After async work, popups are often blocked — on mobile navigate this tab to WhatsApp.
   if (mobile) {
     location.assign(href);
@@ -1033,13 +987,7 @@ async function createCvDownloadShareUrl() {
 let pendingPdf = null; // { blob, filename }
 
 function isMobileClient() {
-  try {
-    if (typeof isMobileUa === "function") return isMobileUa();
-  } catch {
-    /* ignore */
-  }
-  if (typeof isAppleTouchDevice === "function" && isAppleTouchDevice()) return true;
-  return /Android|Mobile/i.test(navigator.userAgent || "");
+  return /iPhone|iPad|iPod|Android|Mobile/i.test(navigator.userAgent || "");
 }
 
 function setPdfReadySheet(open) {
@@ -1066,7 +1014,7 @@ function openPdfReadySheet() {
   if (lead) {
     lead.textContent = qcT(
       "pdfReadyLead",
-      "באייפון ובאייפד צריך לחיצה נוספת כדי לשמור קובץ או לשלוח בוואטסאפ (בלי קישור לאתר).",
+      "באייפון צריך לחיצה נוספת כדי לשמור קובץ או לשלוח בוואטסאפ (בלי קישור לאתר).",
     );
   }
   if (saveBtn) saveBtn.textContent = qcT("pdfReadySave", "שמור PDF לקבצים");
@@ -1083,40 +1031,25 @@ function openPdfReadySheet() {
 }
 
 async function downloadFreePdfFlow() {
-  const btn = document.getElementById("btn-download-free");
-  const btnM = document.getElementById("btn-download-free-mobile");
-  const btn2 = document.getElementById("btn-download-free-2");
-  if (btn instanceof HTMLButtonElement && btn.disabled) return;
-  if (btn instanceof HTMLButtonElement) btn.disabled = true;
-  if (btnM instanceof HTMLButtonElement) btnM.disabled = true;
-  if (btn2 instanceof HTMLButtonElement) btn2.disabled = true;
+  const btn = document.getElementById("btn-download-free"); const btnM = document.getElementById("btn-download-free-mobile");
+  if (btn?.disabled) return;
+  if (btn) btn.disabled = true; if (btnM) btnM.disabled = true;
   try {
     const result = await exportHighResPdf({ download: false, free: true });
     if (!result?.blob || result.blob.size < 100) throw new Error("empty pdf");
     pendingPdf = { blob: result.blob, filename: result.filename };
-    try {
-      window.QCTrack?.("download_free_pdf");
-    } catch {
-      /* analytics is optional */
-    }
-    if (isMobileClient()) {
-      openPdfReadySheet();
-      return;
-    }
+    try { window.QCTrack?.("download_free_pdf"); } catch {}
+    if (isMobileClient()) { openPdfReadySheet(); return; }
     await savePdfFileOnly(pendingPdf.blob, pendingPdf.filename);
   } catch (err) {
-    const message = err instanceof Error ? err.message : "";
-    if (message !== "pdf-cancelled") {
+    if (err?.message !== "pdf-cancelled") {
       alert(window.QCCvLang === "en" ? "The PDF could not be created. Please try again." : "לא הצלחנו ליצור את ה-PDF. נסו שוב.");
     }
   } finally {
-    if (btn instanceof HTMLButtonElement) btn.disabled = false;
-    if (btnM instanceof HTMLButtonElement) btnM.disabled = false;
-    if (btn2 instanceof HTMLButtonElement) btn2.disabled = false;
+    if (btn) btn.disabled = false; if (btnM) btnM.disabled = false;
   }
 }
-
-(window as Window & { downloadFreePdf?: () => void }).downloadFreePdf = downloadFreePdfFlow;
+window.downloadFreePdf = downloadFreePdfFlow;
 
 async function preparePendingPdf() {
   const result = await exportHighResPdf({ download: false });
@@ -1143,16 +1076,10 @@ async function onPdfReadySave(e) {
       return;
     }
     if (status) {
-      status.textContent =
-        mode === "ios-viewer" || mode === "download-fallback"
-          ? qcT(
-              "downloadOpenedIos",
-              "ה-PDF נפתח. לחצו על שיתוף (□↑) ואז «שמירה בקבצים».",
-            )
-          : qcT(
-              "downloadReadyMobile",
-              "בחרו «שמירה בקבצים» בחלון שנפתח.",
-            );
+      status.textContent = qcT(
+        "downloadReadyMobile",
+        "בחרו «שמירה בקבצים» בחלון שנפתח.",
+      );
     }
     closePdfReadySheet();
   } catch (err) {
@@ -1307,26 +1234,10 @@ function onOrderBumpChange() {
 }
 
 async function runHighResExport() {
-  const status = document.getElementById("download-status");
-  if (pendingPdf?.blob && !isMobileClient()) {
-    try {
-      await savePendingPdfNow();
-    } catch {
-      if (status) status.textContent = qcT("downloadFailed", "ההורדה נכשלה. נסו שוב.");
-    }
-    return;
-  }
   const busyAt = Number(window.__qcPdfBusyAt || 0);
   const lockMs = isMobileClient() ? 45000 : 90000;
-  if (window.__qcPdfBusy && busyAt && Date.now() - busyAt < lockMs) {
-    if (status) {
-      status.textContent = qcT(
-        "pdfClickIfMissing",
-        "הקובץ מוכן. לחצו על הכפתור הירוק וההורדה תתחיל.",
-      );
-    }
-    return;
-  }
+  if (window.__qcPdfBusy && busyAt && Date.now() - busyAt < lockMs) return;
+  const status = document.getElementById("download-status");
   if (status) {
     status.textContent = isMobileClient()
       ? qcT("preparingPdfMobile", "מכין PDF באיכות מלאה לתצוגה שלכם…")
@@ -1334,17 +1245,12 @@ async function runHighResExport() {
   }
   try {
     await preparePendingPdf();
-    pointGreenButtonAtReadyFile();
     if (isMobileClient()) {
       openPdfReadySheet();
       return;
     }
-    if (status) {
-      status.textContent = qcT(
-        "pdfClickIfMissing",
-        "הקובץ מוכן. לחצו על הכפתור הירוק וההורדה תתחיל.",
-      );
-    }
+    await savePdfFileOnly(pendingPdf.blob, pendingPdf.filename);
+    if (status) status.textContent = qcT("downloadStarted", "ההורדה התחילה.");
   } catch {
     if (status) status.textContent = qcT("downloadFailed", "ההורדה נכשלה. נסו שוב.");
   }
@@ -1355,15 +1261,14 @@ function readCheckoutContact() {
   return String(el && "value" in el ? el.value : "").trim();
 }
 
-function isSamplePhone(raw) {
-  const digits = phoneDigits(raw);
-  return digits === "0501234567" || digits === "501234567";
-}
-
 function readCvFormPhone() {
   const candidates = [];
   const fromCv = document.getElementById("in-phone");
   if (fromCv && "value" in fromCv) candidates.push(fromCv.value);
+  const preview = document.getElementById("out-phone");
+  if (preview) candidates.push(preview.textContent);
+  const side = document.getElementById("out-phone-side");
+  if (side) candidates.push(side.textContent);
   try {
     const draft = JSON.parse(localStorage.getItem("qc_cv_draft_v1") || "null");
     if (draft && draft["in-phone"]) candidates.push(draft["in-phone"]);
@@ -1372,7 +1277,7 @@ function readCvFormPhone() {
   }
   for (const raw of candidates) {
     const value = cleanPhoneSource(raw);
-    if (phoneDigits(value).length >= 9 && !isSamplePhone(value)) return value;
+    if (phoneDigits(value).length >= 9) return value;
   }
   return "";
 }
@@ -1403,8 +1308,7 @@ function assertCheckoutReady(): boolean {
 }
 
 function openCheckoutModal() {
-  // A paid session downloads even if the form was cleared in this tab.
-  if (!isUnlocked() && !assertCheckoutReady()) return;
+  if (!assertCheckoutReady()) return;
   // Valid 30-day paid session: show the post-pay success screen (download / WhatsApp), never Bit.
   if (isUnlocked()) {
     setPaidUi(true);
@@ -1413,29 +1317,6 @@ function openCheckoutModal() {
     applyPackUi();
     showDownloadStep();
     startPaidSessionTimer();
-    const status = document.getElementById("download-status");
-    if (pendingPdf?.blob) {
-      pointGreenButtonAtReadyFile();
-      if (status) {
-        status.textContent = qcT("pdfClickIfMissing", "הקובץ מוכן. לחצו על הכפתור הירוק וההורדה תתחיל.");
-      }
-    } else if (!window.__qcPdfBusy) {
-      if (status) status.textContent = qcT("preparingPdf", "מכין קובץ PDF...");
-      void preparePendingPdf()
-        .then(() => {
-          pointGreenButtonAtReadyFile();
-          if (status) {
-            status.textContent = qcT("pdfClickIfMissing", "הקובץ מוכן. לחצו על הכפתור הירוק וההורדה תתחיל.");
-          }
-        })
-        .catch(() => {
-          if (status) status.textContent = qcT("clickGreenDownload", "לחצו על הכפתור הירוק להורדת ה-PDF.");
-        });
-    }
-    return;
-  }
-  if (phoneDigits(requireCheckoutPhone()).length < 9) {
-    askForFormPhone();
     return;
   }
   openModal();
@@ -1533,116 +1414,11 @@ function onDownloadPdfClick(e) {
   openCheckoutModal();
 }
 
-function askForFormPhone() {
-  setCheckoutPhoneFieldVisible(false);
-  closeModal();
-  const phone = document.getElementById("in-phone");
-  if (phone instanceof HTMLInputElement) {
-    phone.classList.add("qc-field-required-missing");
-    phone.focus();
-  }
-  showPayFallbackToast(
-    qcT("needFormPhone", "מלאו מספר טלפון בשדה הטלפון בטופס הפרטים. אין צורך להוסיף אותו בחלון התשלום."),
-  );
-}
-
-async function onPaidDownloadCvPdf(e) {
-  const link = e?.currentTarget;
-  if (
-    !isMobileClient() &&
-    link instanceof HTMLAnchorElement &&
-    pendingPdf?.blob &&
-    String(link.href || "").startsWith("blob:")
-  ) {
-    const status = document.getElementById("download-status");
-    if (status) status.textContent = qcT("downloadStarted", "ההורדה התחילה.");
-    return;
-  }
-  e?.preventDefault?.();
-  e?.stopPropagation?.();
-  if (!isUnlocked() && !assertCheckoutReady()) return;
-  if (!isUnlocked()) {
-    openCheckoutModal();
-    setFeedback(qcT("needPayBeforeDl", "יש לאמת תשלום או קוד לפני ההורדה."), false);
-    return;
-  }
-  const status = document.getElementById("download-status");
-  try {
-    // Desktop: the file is already built after approval. Save it in this click,
-    // before another capture, or the browser drops the download.
-    if (pendingPdf?.blob && !isMobileClient()) {
-      await savePendingPdfNow();
-      return;
-    }
-    // iPad/iPhone: share/save must run in the same user-gesture turn.
-    if (isMobileClient()) {
-      if (!pendingPdf?.blob) {
-        if (status) {
-          status.textContent = qcT("preparingPdfMobile", "מכין PDF באיכות מלאה לתצוגה שלכם…");
-        }
-        await preparePendingPdf();
-        openPdfReadySheet();
-        if (status) {
-          status.textContent = qcT(
-            "pdfReadyHint",
-            "ה-PDF מוכן — לחצו שמירה או שליחה בוואטסאפ.",
-          );
-        }
-        return;
-      }
-      const mode = await savePdfFileOnly(pendingPdf.blob, pendingPdf.filename);
-      if (mode === "aborted") {
-        if (status) status.textContent = "";
-        return;
-      }
-      if (status) {
-        status.textContent =
-          mode === "ios-viewer" || mode === "download-fallback"
-            ? qcT(
-                "downloadOpenedIos",
-                "ה-PDF נפתח. לחצו על שיתוף (□↑) ואז «שמירה בקבצים».",
-              )
-            : qcT(
-                "downloadReadyMobile",
-                "בחרו «שמירה בקבצים» בחלון שנפתח.",
-              );
-      }
-      return;
-    }
-    downloadFormat("pdf");
-  } catch (err) {
-    if (err && err.name === "AbortError") {
-      if (status) status.textContent = "";
-      return;
-    }
-    if (isMobileClient() && pendingPdf?.blob) {
-      openPdfReadySheet();
-      if (status) {
-        status.textContent = qcT(
-          "clickGreenDownload",
-          "לחצו על הכפתור הירוק להורדת ה-PDF.",
-        );
-      }
-      return;
-    }
-    if (status) status.textContent = qcT("downloadFailed", "ההורדה נכשלה. נסו שוב.");
-  }
-}
-
 function downloadFormat(kind) {
   if (!assertCheckoutReady()) return;
-  if (kind === "pdf" && window.__qcPdfBusy && !pendingPdf?.blob) {
+  if (kind === "pdf" && window.__qcPdfBusy) {
     const busyAt = Number(window.__qcPdfBusyAt || 0);
-    if (busyAt && Date.now() - busyAt < 90000) {
-      const status = document.getElementById("download-status");
-      if (status) {
-        status.textContent = qcT(
-          "pdfClickIfMissing",
-          "הקובץ מוכן. אם הוא לא ירד, לחצו על הכפתור הירוק.",
-        );
-      }
-      return;
-    }
+    if (busyAt && Date.now() - busyAt < 90000) return;
   }
   if (!isUnlocked()) {
     openCheckoutModal();
@@ -1908,7 +1684,9 @@ function bind() {
   document.getElementById("cover-letter-download")?.addEventListener("click", downloadCoverLetter);
   document.getElementById("btn-copy-referral")?.addEventListener("click", copyReferralLink);
   document.getElementById("btn-download-cv-pdf")?.addEventListener("click", (e) => {
-    void onPaidDownloadCvPdf(e);
+    e.preventDefault();
+    e.stopPropagation();
+    downloadFormat("pdf");
   });
 
   document.querySelectorAll("[data-download]").forEach((btn) => {

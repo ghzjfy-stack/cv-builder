@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="he" dir="rtl" class="qc-unpaid spacing-normal" data-cv-density="regular">
+<html lang="he" dir="rtl" class="qc-unpaid spacing-normal" data-cv-density="regular" data-qc-version="v21">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -13,8 +13,52 @@
     <meta property="og:title" content="QuickCV — קורות חיים בעברית שמוכנים ב-3 דקות"><meta property="og:description" content="מורידים PDF חינם עם תווית QuickCV. גרסה נקייה ב-10 ₪ ל-30 יום, בלי מנוי.">
     <meta property="og:url" content="https://www.quickcv.co.il/"><meta property="og:image" content="https://www.quickcv.co.il/og.png">
     <meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://www.quickcv.co.il/og.png">
+    <meta name="qc-version" content="v21">
+    <script>
+    /* QuickCV v21: EN/HE switch lives in index.html itself, registered before
+       every lib file. Even if deploy merges old lib files, EN works; even if
+       setCvLang is missing, chrome/dir/chips switch and typed fields survive.
+       No confirm, no reset, ever. */
+    window.QC_VERSION='v21';
+    (function(){
+      if(window.__qcV19LangBound)return; window.__qcV19LangBound=true;
+      var SEL='#details-panel input,#details-panel textarea,#in-name,#in-title,#in-phone,#in-email,#in-location,#in-linkedin,#in-summary,#in-experience,#in-education,#in-military,#in-skills,#in-languages,#in-references';
+      function snap(){var m={};try{document.querySelectorAll(SEL).forEach(function(el){if(el.id&&el.value&&String(el.value).trim())m[el.id]=el.value;});}catch(e){}return m;}
+      function restore(m){Object.keys(m).forEach(function(id){var el=document.getElementById(id);if(el&&!String(el.value||'').trim()){el.value=m[id];try{el.dispatchEvent(new Event('input',{bubbles:true}));}catch(e){}}});}
+      function force(next){
+        window.QCCvLang=next;
+        document.documentElement.lang=next;
+        document.documentElement.dir=next==='en'?'ltr':'rtl';
+        if(document.body)document.body.setAttribute('dir',document.documentElement.dir);
+        document.querySelectorAll('.lang-chip[data-lang]').forEach(function(el){el.setAttribute('aria-pressed',el.getAttribute('data-lang')===next?'true':'false');});
+        try{if(window.QCSiteI18n&&QCSiteI18n.apply)QCSiteI18n.apply(next);}catch(e){}
+      }
+      function switchLang(lang){
+        var next=lang==='en'?'en':'he', before=snap();
+        try{if(typeof window.setCvLang==='function')window.setCvLang(next);}catch(e){}
+        if(window.QCCvLang!==next||document.documentElement.lang!==next)force(next);
+        try{localStorage.setItem('qc-lang',next);}catch(e){}
+        [0,150,450].forEach(function(d){setTimeout(function(){restore(before);},d);});
+      }
+      window.__qcV19SwitchLang=switchLang;
+      document.addEventListener('click',function(e){
+        var chip=e.target&&e.target.closest?e.target.closest('.lang-chip[data-lang]'):null;
+        if(!chip)return;
+        e.preventDefault();e.stopPropagation();if(e.stopImmediatePropagation)e.stopImmediatePropagation();
+        switchLang(chip.getAttribute('data-lang'));
+      },true);
+      var tries=0;
+      var iv=setInterval(function(){
+        tries++;
+        var saved=null;try{saved=localStorage.getItem('qc-lang');}catch(e){}
+        if((saved==='en'||saved==='he')&&window.QCCvLang!==saved&&typeof window.setCvLang==='function'){switchLang(saved);clearInterval(iv);}
+        else if(tries>20)clearInterval(iv);
+      },150);
+    })();
+    </script>
     <script>if(new URLSearchParams(location.search).has('preset')){var m=document.createElement('meta');m.name='robots';m.content='noindex,follow';document.head.appendChild(m);}</script>
-    <script src="./lib/analytics.js?v=v8" defer></script>
+    <!-- TODO(owner): add GA4 ID when created; Search Console verified outside page. -->
+<script src="./lib/analytics.js?v=21" defer></script>
     <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","name":"QuickCV","url":"https://www.quickcv.co.il/","inLanguage":"he-IL"},{"@type":"SoftwareApplication","name":"QuickCV","applicationCategory":"BusinessApplication","operatingSystem":"Web","url":"https://www.quickcv.co.il/","description":"בונה קורות חיים בעברית: PDF חינם עם תווית, או 10 ₪ לגרסה נקייה ל-30 יום.","offers":{"@type":"Offer","price":"10","priceCurrency":"ILS"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"זה מנוי?","acceptedAnswer":{"@type":"Answer","text":"לא, אין מנוי. משלמים 10 ₪ פעם אחת, וזה פתוח ל-30 יום."}},{"@type":"Question","name":"אפשר חינם?","acceptedAnswer":{"@type":"Answer","text":"כן. מורידים PDF חינם, עם תווית QuickCV על העמוד."}},{"@type":"Question","name":"מה אם הקובץ לא ירד?","acceptedAnswer":{"@type":"Answer","text":"כתבו לנו. נשלח את הקובץ שוב, ואם זה לא מסתדר — תקבלו החזר."}},{"@type":"Question","name":"מתאים ל-ATS?","acceptedAnswer":{"@type":"Answer","text":"התבניות בנויות נקי וקריא למערכות סינון, בלי הבטחת קבלה לעבודה."}}]}]}</script>
 
     <script src="https://cdn.tailwindcss.com/3.4.17"></script>
@@ -28,17 +72,17 @@
     <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Alef:wght@400;700&family=Assistant:wght@400;600;700&family=Frank+Ruhl+Libre:wght@400;700&family=Heebo:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=Lato:wght@400;700&family=Playfair+Display:wght@500;600;700&family=Rubik:wght@400;500;600;700&family=Secular+One&family=Varela+Round&display=swap">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alef:wght@400;700&family=Assistant:wght@400;600;700&family=Frank+Ruhl+Libre:wght@400;700&family=Heebo:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=Lato:wght@400;700&family=Playfair+Display:wght@500;600;700&family=Rubik:wght@400;500;600;700&family=Secular+One&family=Varela+Round&display=swap" media="print" onload="this.media='all'">
     <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alef:wght@400;700&family=Assistant:wght@400;600;700&family=Frank+Ruhl+Libre:wght@400;700&family=Heebo:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=Lato:wght@400;700&family=Playfair+Display:wght@500;600;700&family=Rubik:wght@400;500;600;700&family=Secular+One&family=Varela+Round&display=swap"></noscript>
-    <link rel="stylesheet" href="./azure-layout.css?v=skills-chips1">
-    <link rel="stylesheet" href="./template-skins.css?v=accent1">
-    <link rel="stylesheet" href="./app.css?v=16">
-    <link rel="stylesheet" href="./cobalt-layout.css?v=cobalt4">
-    <link rel="stylesheet" href="./cro.css?v=preview-step3">
-    <link rel="stylesheet" href="./marketing.css?v=8">
-    <link rel="stylesheet" href="./v4.css?v=11">
-    <link rel="stylesheet" href="./v8.css?v=13">
-    <link rel="stylesheet" href="./v10.css?v=14b">
-    <link rel="stylesheet" href="./v18.css?v=18">
-    <link rel="stylesheet" href="./v20.css?v=20">
+    <link rel="stylesheet" href="./azure-layout.css?v=21">
+    <link rel="stylesheet" href="./template-skins.css?v=21">
+    <link rel="stylesheet" href="./app.css?v=21">
+    <link rel="stylesheet" href="./cobalt-layout.css?v=21">
+    <link rel="stylesheet" href="./cro.css?v=21">
+<link rel="stylesheet" href="./marketing.css?v=21">
+    <link rel="stylesheet" href="./v4.css?v=21">
+    <link rel="stylesheet" href="./v8.css?v=21">
+    <link rel="stylesheet" href="./v10.css?v=21">
+    <link rel="stylesheet" href="./v18.css?v=21">
+    <link rel="stylesheet" href="./v20.css?v=21">
     <script>
         /* Early stub: works even when lib/*.js fail to load (404). */
         window.__qcClickAddJob = window.__qcClickAddJob || function (e) {
@@ -198,10 +242,9 @@
                     </p>
                     <div class="home-hero-actions">
                         <button type="button" id="home-cta" class="home-cta" onclick="showStudio()">התחילו בחינם</button>
-                        <button type="button" class="home-cta-ghost" data-i18n-ui="homeSampleCta" onclick="QCV4Sample()">הורידו דוגמה חינם</button>
+                        <button type="button" class="home-cta-ghost" onclick="QCV4Sample()">הורידו דוגמה חינם</button>
                     </div>
-                    <p class="v4-trust"><span data-i18n-ui="trustPrice">10 ש"ח בלבד</span><span data-i18n-ui="trustInstant">הורדה מיידית</span><span data-i18n-ui="trustRefund">החזר אם הקובץ לא ירד</span></p>
-                    <nav class="seo-cat-row" aria-label="תבניות לפי תחום">
+                    <p class="v4-trust"><span>10 ש"ח בלבד</span><span>הורדה מיידית</span><span>החזר אם הקובץ לא ירד</span></p><nav class="seo-cat-row" aria-label="תבניות לפי תחום">
                         <a class="seo-cat-chip" data-seo-cat="tech" href="/templates/hi-tech/">הייטק</a>
                         <a class="seo-cat-chip" data-seo-cat="sales" href="/templates/sales/">מכירות</a>
                         <a class="seo-cat-chip" data-seo-cat="students" href="/templates/students/">סטודנטים</a>
@@ -336,11 +379,10 @@
         </div>
 
         <div class="home-inner">
-            <section class="home-section"><h2 data-i18n-ui="v4ExamplesTitle">דוגמאות מוכנות להתחלה</h2><p class="home-section-lead" data-i18n-ui="v4ExamplesLead">בחרו תחום, תראו דוגמה מוכנה, ואז החליפו לפרטים שלכם.</p><div class="v4-examples">
-<button type="button" class="v4-example" data-v4-role="tech"><b data-i18n-ui="v4ExTechKicker">הייטק</b><h3 data-i18n-ui="v4ExTechTitle">מפתח/ת Full-Stack</h3><p data-i18n-ui="v4ExTechBody">פרויקטים ותוצאות במספרים.</p><span class="v4-mini"><strong>נועה כהן · Full-Stack</strong><i>בניתי מערכת ב-React ו-Node ל-40 אלף משתמשים</i><i>קיצרתי זמן טעינה ב-45%</i><i>React · Node · TypeScript · SQL</i></span><span data-i18n-ui="v4EditExample">ערכו את הדוגמה ←</span></button>
-<button type="button" class="v4-example" data-v4-role="sales"><b data-i18n-ui="v4ExSalesKicker">מכירות</b><h3 data-i18n-ui="v4ExSalesTitle">מנהל/ת מכירות</h3><p data-i18n-ui="v4ExSalesBody">יעדים, CRM ותוצאות במספרים.</p><span class="v4-mini"><strong>נועה כהן · מנהלת מכירות</strong><i>הובלתי צוות של 12 והגדלתי יעדים ב-35%</i><i>שיפרתי שימור לקוחות מ-81% ל-92%</i><i>CRM · משא ומתן · Excel · תחזיות</i></span><span data-i18n-ui="v4EditExample">ערכו את הדוגמה ←</span></button>
-<button type="button" class="v4-example" data-v4-role="student"><b data-i18n-ui="v4ExStudentKicker">ללא ניסיון</b><h3 data-i18n-ui="v4ExStudentTitle">בוגר/ת וסטודנט/ית</h3><p data-i18n-ui="v4ExStudentBody">גם בלי ניסיון בעבודה.</p><span class="v4-mini"><strong>נועה כהן · בוגרת מנהל עסקים</strong><i>פרויקט גמר: תוכנית שיווק עם מחקר ותקציב</i><i>הכשרתי 30 חיילים במחזור הדרכה</i><i>Excel · מצגות · עבודת צוות · אנגלית</i></span><span data-i18n-ui="v4EditExample">ערכו את הדוגמה ←</span></button></div></section>
-            <section class="home-section" aria-labelledby="home-how">
+            <section class="home-section"><h2>דוגמאות מוכנות להתחלה</h2><p class="home-section-lead">בחרו תחום, תראו דוגמה מוכנה, ואז החליפו לפרטים שלכם.</p><div class="v4-examples">
+<button type="button" class="v4-example" data-v4-role="tech"><b>הייטק</b><h3>מפתח/ת Full-Stack</h3><p>פרויקטים ותוצאות במספרים.</p><span class="v4-mini"><strong>נועה כהן · Full-Stack</strong><i>בניתי מערכת ב-React ו-Node ל-40 אלף משתמשים</i><i>קיצרתי זמן טעינה ב-45%</i><i>React · Node · TypeScript · SQL</i></span><span>ערכו את הדוגמה ←</span></button>
+<button type="button" class="v4-example" data-v4-role="sales"><b>מכירות</b><h3>מנהל/ת מכירות</h3><p>יעדים, CRM ותוצאות במספרים.</p><span class="v4-mini"><strong>נועה כהן · מנהלת מכירות</strong><i>הובלתי צוות של 12 והגדלתי יעדים ב-35%</i><i>שיפרתי שימור לקוחות מ-81% ל-92%</i><i>CRM · משא ומתן · Excel · תחזיות</i></span><span>ערכו את הדוגמה ←</span></button>
+<button type="button" class="v4-example" data-v4-role="student"><b>ללא ניסיון</b><h3>בוגר/ת וסטודנט/ית</h3><p>גם בלי ניסיון בעבודה.</p><span class="v4-mini"><strong>נועה כהן · בוגרת מנהל עסקים</strong><i>פרויקט גמר: תוכנית שיווק עם מחקר ותקציב</i><i>הכשרתי 30 חיילים במחזור הדרכה</i><i>Excel · מצגות · עבודת צוות · אנגלית</i></span><span>ערכו את הדוגמה ←</span></button></div></section><section class="home-section" aria-labelledby="home-how">
                 <p class="home-kicker" id="home-how-kicker">איך זה עובד</p>
                 <h2 id="home-how">שלושה צעדים וזה מוכן</h2>
                 <p class="home-section-lead" id="home-how-lead">לא צריך להירשם, ולא צריך להילחם עם Word. מתחילים מדוגמה מוכנה ורואים את התוצאה לפני שמשלמים.</p>
@@ -527,8 +569,7 @@
                         <h2 id="home-offer">מה מקבלים ב-10 ₪</h2>
                         <p id="home-offer-lead">משלמים ב-Bit, ב-PayBox או בכרטיס אשראי, ומורידים מיד. בלי מנוי ובלי הפתעות.</p>
                         <p class="home-price-coffee" id="home-offer-coffee">גרסה נקייה בלי תווית, עם Word ומכתב מקדים — <span data-price>10</span> ₪ בלבד.</p>
-                        <p data-i18n-ui="homeOfferCompare">מעצב ייקח כ-250 ש"ח, אתרים אחרים גובים כל חודש. כאן 10 ש"ח, פעם אחת.</p>
-                        <p class="home-price-foot" id="home-offer-foot" role="status">משלמים פעם אחת • מורידים מיד</p>
+                        <p>מעצב ייקח כ-250 ש"ח, אתרים אחרים גובים כל חודש. כאן 10 ש"ח, פעם אחת.</p><p class="home-price-foot" id="home-offer-foot" role="status">משלמים פעם אחת • מורידים מיד</p>
                         <button type="button" class="home-cta" id="home-offer-cta" onclick="showStudio()">התחילו בחינם</button>
                     </div>
                     <p class="home-price-tag">
@@ -537,12 +578,12 @@
                 </div>
             </section>
 
-            <section class="home-section" aria-labelledby="home-faq"><h2 id="home-faq" data-i18n-ui="homeFaq">שואלים אותנו הרבה</h2>
-<p><strong data-i18n-ui="faqSubQ">זה מנוי?</strong> <span data-i18n-ui="faqSubA">לא, אין מנוי. משלמים 10 ₪ פעם אחת, וזה פתוח ל-30 יום.</span></p><p><strong data-i18n-ui="faqFreeQ">אפשר חינם?</strong> <span data-i18n-ui="faqFreeA">כן. מורידים PDF חינם, עם תווית QuickCV על העמוד.</span></p>
-<p><strong data-i18n-ui="faqFailQ">מה אם הקובץ לא ירד?</strong> <span data-i18n-ui="faqFailA">כתבו לנו. נשלח את הקובץ שוב, ואם זה לא מסתדר — תקבלו החזר.</span></p>
-<p><strong data-i18n-ui="faqAtsQ">מתאים ל-ATS?</strong> <span data-i18n-ui="faqAtsA">המבנה פשוט וקריא, כך שמערכות הסינון (ATS) קוראות אותו בקלות. זה לא מבטיח שתתקבלו — אף אחד לא יכול להבטיח את זה.</span></p><p><strong data-i18n-ui="faqEditQ">אפשר לערוך אחרי?</strong> <span data-i18n-ui="faqEditA">כן, במשך 30 יום מהתשלום.</span></p><p><strong data-i18n-ui="faqSignupQ">צריך הרשמה?</strong> <span data-i18n-ui="faqSignupA">לא. מתחילים מיד, בלי שם משתמש וסיסמה.</span></p><p><strong data-i18n-ui="faqPaidQ">מה קורה אחרי תשלום?</strong> <span data-i18n-ui="faqPaidA">מופיע כפתור הורדה גדול. אפשר גם לערוך שוב, או לשלוח את הקובץ בוואטסאפ או במייל.</span></p></section>
+            <section class="home-section" aria-labelledby="home-faq"><h2 id="home-faq">שואלים אותנו הרבה</h2>
+<p><strong>זה מנוי?</strong> לא, אין מנוי. משלמים 10 ₪ פעם אחת, וזה פתוח ל-30 יום.</p><p><strong>אפשר חינם?</strong> כן. מורידים PDF חינם, עם תווית QuickCV על העמוד.</p>
+<p><strong>מה אם הקובץ לא ירד?</strong> כתבו לנו. נשלח את הקובץ שוב, ואם זה לא מסתדר — תקבלו החזר.</p>
+<p><strong>מתאים ל-ATS?</strong> המבנה פשוט וקריא, כך שמערכות הסינון (ATS) קוראות אותו בקלות. זה לא מבטיח שתתקבלו — אף אחד לא יכול להבטיח את זה.</p><p><strong>אפשר לערוך אחרי?</strong> כן, במשך 30 יום מהתשלום.</p><p><strong>צריך הרשמה?</strong> לא. מתחילים מיד, בלי שם משתמש וסיסמה.</p><p><strong>מה קורה אחרי תשלום?</strong> מופיע כפתור הורדה גדול. אפשר גם לערוך שוב, או לשלוח את הקובץ בוואטסאפ או במייל.</p></section>
 <footer class="home-footer">
-                <p id="home-footer-tag">QuickCV · קורות חיים בעברית, בלי כאב ראש</p>
+                <p id="home-footer-tag">QuickCV · קורות חיים בעברית, בלי כאב ראש · v21</p>
                 <p>
                     <a href="/templates/hi-tech/" data-i18n-footer-cat="tech">הייטק</a>
                     ·
@@ -550,7 +591,7 @@
                     ·
                     <a href="/templates/students/" data-i18n-footer-cat="students">סטודנטים</a>
                     ·
-                    <a href="/cv-example">קורות חיים לדוגמה</a> · <a href="/cv-tech">הייטק</a> · <a href="/cv-sales">מכירות</a> · <a href="/cv-no-experience">ללא ניסיון</a> · <a href="/templates/" id="home-footer-all">כל התחומים</a> · <a href="/terms.html" data-i18n-ui="footerTerms">תקנון</a> · <a href="/refund.html" data-i18n-ui="footerRefund">החזר</a> · <a href="/privacy.html" data-i18n-ui="footerPrivacy">פרטיות</a> · <a href="/contact.html" data-i18n-ui="footerContact">צור קשר</a>
+                    <a href="/cv-example">קורות חיים לדוגמה</a> · <a href="/cv-tech">הייטק</a> · <a href="/cv-sales">מכירות</a> · <a href="/cv-no-experience">ללא ניסיון</a> · <a href="/templates/" id="home-footer-all">כל התחומים</a> · <a href="/terms.html">תקנון</a> · <a href="/refund.html">החזר</a> · <a href="/privacy.html">פרטיות</a> · <a href="/contact.html">צור קשר</a>
                 </p>
             </footer>
         </div>
@@ -680,8 +721,7 @@
         </div>
     </div>
 
-    <div class="v4-panel no-print" style="max-width:80rem;margin:1rem auto 0;width:calc(100% - 2rem)"><div class="v4-row" style="justify-content:space-between"><h3>כמה כבר מוכן</h3><span id="v4-progress-label">0% הושלם</span><span id="v4-saved">נשמר אוטומטית</span></div><div class="v4-progress" style="margin:.7rem 0"><i id="v4-progress-bar" style="width:0"></i></div><div class="v4-row"><strong>ציון קריאות: <span id="v4-ats-score">–</span></strong><span id="v4-ats-tips"></span></div><div class="v4-checks" id="v4-checks"></div><p class="v4-warn" id="v4-weak" hidden>כתבו מה עשיתם, לא רק איפה עבדתם: הובלתי, הגדלתי, ניהלתי — והוסיפו מספר.</p><div class="v4-row" style="margin-top:.8rem"><span>התחילו מדוגמה לפי התפקיד:</span><button type="button" class="v4-chip" data-v4-role="sales">מכירות</button><button type="button" class="v4-chip" data-v4-role="tech">הייטק</button><button type="button" class="v4-chip" data-v4-role="cs">שירות</button><button type="button" class="v4-chip" data-v4-role="student">ללא ניסיון</button></div></div>
-    <div class="studio-workspace">
+    <div class="v4-panel no-print" style="max-width:80rem;margin:1rem auto 0;width:calc(100% - 2rem)"><div class="v4-row" style="justify-content:space-between"><h3>כמה כבר מוכן</h3><span id="v4-progress-label">0% הושלם</span><span id="v4-saved">נשמר אוטומטית</span></div><div class="v4-progress" style="margin:.7rem 0"><i id="v4-progress-bar" style="width:0"></i></div><div class="v4-row"><strong>ציון קריאות: <span id="v4-ats-score">–</span></strong><span id="v4-ats-tips"></span></div><div class="v4-checks" id="v4-checks"></div><p class="v4-warn" id="v4-weak" hidden>כתבו מה עשיתם, לא רק איפה עבדתם: הובלתי, הגדלתי, ניהלתי — והוסיפו מספר.</p><div class="v4-row" style="margin-top:.8rem"><span>התחילו מדוגמה לפי התפקיד:</span><button type="button" class="v4-chip" data-v4-role="sales">מכירות</button><button type="button" class="v4-chip" data-v4-role="tech">הייטק</button><button type="button" class="v4-chip" data-v4-role="cs">שירות</button><button type="button" class="v4-chip" data-v4-role="student">ללא ניסיון</button></div></div><div class="studio-workspace">
 
         <div id="studio-form-column" class="no-print space-y-6">
             <div id="templates-panel" class="bg-slate-800 p-5 rounded-2xl border border-slate-700 space-y-3 shadow-xl">
@@ -694,20 +734,14 @@
             </div>
 
             <div id="phrases-panel" class="v4-panel"><h3>משפטים מוכנים לפי תחום</h3><p class="v4-tip">בחרו תחום ולחצו על משפט כדי להוסיף אותו לניסיון.</p><div class="phrase-field-wrap"><button type="button" id="phrase-field-trigger" class="v4-chip" aria-haspopup="listbox" aria-expanded="false"><span id="phrase-field-trigger-label">בחרו תחום</span></button><div id="phrase-field-menu" class="phrase-field-menu" role="listbox" hidden></div><select id="phrase-field" class="sr-only" aria-label="תחום"><option value="">בחרו תחום</option></select></div><div id="phrases-actions" hidden><div id="phrase-chips" class="v4-row"></div><div id="phrase-bullets"></div></div></div>
-            <div class="v4-panel" id="job-match-panel"><h3>מתאים למשרה הזאת?</h3><p class="v4-tip">הדביקו מודעה אחת שאתם רוצים להגיש אליה, ונראה מה כבר כתוב אצלכם ומה כדאי לבדוק. האחוז הוא לפי הדרישות המרכזיות שזיהינו במודעה.</p><label class="sr-only" for="in-job-ad">מודעת דרושים</label><textarea id="in-job-ad" rows="4" placeholder="הדביקו כאן, למשל:&#10;תיאור התפקיד: …&#10;דרישות: ניסיון ב…, ידע ב…" class="studio-field w-full bg-slate-900/60 border border-slate-600 p-2.5 text-sm rounded-lg text-white outline-none"></textarea><button type="button" id="btn-job-match" class="v4-chip" style="margin-top:.6rem">בדקו התאמה</button><div id="job-match-result" class="v4-tip" role="status" aria-live="polite" style="font-size:.9rem;line-height:1.7"></div></div>
-            <div class="v4-panel"><label class="v4-row" for="include-cover-letter"><input type="checkbox" id="include-cover-letter" onchange="onCoverLetterToggle()"><span><strong id="cl-toggle-title">מכתב מקדים</strong> · כלול ב-10 ₪</span></label><p class="v4-tip" id="cl-toggle-hint">נכין אותו מהפרטים שכתבתם. אפשר לערוך הכול.</p><div id="cover-letter-panel" hidden><label>חברה<input id="in-cl-company" class="studio-field w-full bg-slate-900/60 border border-slate-600 p-2.5 rounded-lg text-white" oninput="updateCV()"></label><label>נמען<input id="in-cl-recipient" class="studio-field w-full bg-slate-900/60 border border-slate-600 p-2.5 rounded-lg text-white" oninput="updateCV()"></label><label>משרה<input id="in-cl-role" class="studio-field w-full bg-slate-900/60 border border-slate-600 p-2.5 rounded-lg text-white" oninput="updateCV()"></label><label>גוף המכתב<textarea id="in-cl-body" rows="6" class="studio-field w-full bg-slate-900/60 border border-slate-600 p-2.5 rounded-lg text-white" oninput="onCoverLetterBodyInput()"></textarea></label><button type="button" id="btn-cl-generate" class="v4-chip" onclick="QCCoverLetter.fillGenerated(this)">הכינו מכתב מהפרטים שלי</button></div></div>
-            <div id="details-panel" class="bg-slate-800 p-6 rounded-2xl border border-slate-700 space-y-4 shadow-xl">
+<div class="v4-panel" id="job-match-panel"><h3>מתאים למשרה הזאת?</h3><p class="v4-tip">הדביקו מודעה אחת שאתם רוצים להגיש אליה, ונראה מה כבר כתוב אצלכם ומה כדאי לבדוק. האחוז הוא לפי הדרישות המרכזיות שזיהינו במודעה.</p><label class="sr-only" for="in-job-ad">מודעת דרושים</label><textarea id="in-job-ad" rows="4" placeholder="הדביקו כאן, למשל:&#10;תיאור התפקיד: …&#10;דרישות: ניסיון ב…, ידע ב…" class="studio-field w-full bg-slate-900/60 border border-slate-600 p-2.5 text-sm rounded-lg text-white outline-none"></textarea><button type="button" id="btn-job-match" class="v4-chip" style="margin-top:.6rem">בדקו התאמה</button><div id="job-match-result" class="v4-tip" role="status" aria-live="polite" style="font-size:.9rem;line-height:1.7"></div></div><div class="v4-panel"><label class="v4-row" for="include-cover-letter"><input type="checkbox" id="include-cover-letter" onchange="onCoverLetterToggle()"><span><strong id="cl-toggle-title">מכתב מקדים</strong> · כלול ב-10 ₪</span></label><p class="v4-tip" id="cl-toggle-hint">נכין אותו מהפרטים שכתבתם. אפשר לערוך הכול.</p><div id="cover-letter-panel" hidden><label>חברה<input id="in-cl-company" class="studio-field w-full bg-slate-900/60 border border-slate-600 p-2.5 rounded-lg text-white" oninput="updateCV()"></label><label>נמען<input id="in-cl-recipient" class="studio-field w-full bg-slate-900/60 border border-slate-600 p-2.5 rounded-lg text-white" oninput="updateCV()"></label><label>משרה<input id="in-cl-role" class="studio-field w-full bg-slate-900/60 border border-slate-600 p-2.5 rounded-lg text-white" oninput="updateCV()"></label><label>גוף המכתב<textarea id="in-cl-body" rows="6" class="studio-field w-full bg-slate-900/60 border border-slate-600 p-2.5 rounded-lg text-white" oninput="onCoverLetterBodyInput()"></textarea></label><button type="button" id="btn-cl-generate" class="v4-chip" onclick="QCCoverLetter.fillGenerated(this)">הכינו מכתב מהפרטים שלי</button></div></div><div id="details-panel" class="bg-slate-800 p-6 rounded-2xl border border-slate-700 space-y-4 shadow-xl">
                 <div class="flex items-center justify-between gap-2 flex-wrap">
                     <h4 class="details-heading" id="details-heading">
                         <span id="details-heading-title">פרטים אישיים</span>
                         <span id="details-heading-hint">(מה שמשאירים ריק לא יופיע בעמוד)</span>
                     </h4>
-                    <div class="details-actions">
-                        <button type="button" id="btn-save-form" onclick="saveCvForm()" class="form-save-btn">שמור טופס</button>
-                        <button type="button" id="btn-clear-form" onclick="clearCvForm()" class="form-clear-btn">נקו הכול</button>
-                    </div>
+                    <button type="button" id="btn-clear-form" onclick="clearCvForm()" class="form-clear-btn">נקו הכול</button>
                 </div>
-                <p id="form-save-status" class="form-save-status" role="status">הפרטים נשמרים אוטומטית במכשיר. רענון לא מוחק אותם.</p>
                 <div class="space-y-3">
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
                         <div>
@@ -740,7 +774,6 @@
                             <div class="photo-upload-row">
                                 <input type="file" id="in-photo" accept="image/png,image/jpeg,image/jpg,image/webp" onchange="onPhotoChange(event)" class="photo-upload-input" disabled tabindex="-1">
                                 <button type="button" id="btn-photo-pick" class="photo-upload-btn" onclick="document.getElementById('in-photo').click()" disabled aria-disabled="true">בחרו קובץ</button>
-                                <button type="button" id="btn-photo-remove" class="photo-remove-btn" onclick="togglePhotoPresence()" hidden>הסר תמונה</button>
                                 <span id="photo-file-status" class="photo-upload-status">לא נבחר קובץ</span>
                             </div>
                         </div>
@@ -752,8 +785,7 @@
                     <textarea id="in-summary" rows="2" oninput="updateCV()" placeholder="לדוגמה: מנהל פרויקטים עם ניסיון בהובלת צוותים והגדלת מחזור" class="w-full studio-field bg-slate-900/60 border border-slate-600 p-2.5 text-sm rounded-lg text-white outline-none"></textarea>
                 </div>
 
-                <p class="v4-tip">בתקציר מספיקות 2–3 שורות: כמה ניסיון יש לכם, במה אתם טובים, ותוצאה אחת במספר.</p>
-                <div class="exp-section" id="experience-section">
+                <p class="v4-tip">בתקציר מספיקות 2–3 שורות: כמה ניסיון יש לכם, במה אתם טובים, ותוצאה אחת במספר.</p><div class="exp-section" id="experience-section">
                     <div class="exp-section-head">
                         <p class="exp-section-title" id="label-experience">ניסיון תעסוקתי</p>
                         <p class="exp-section-hint" id="experience-section-hint">כל משרה בנפרד. להוסיף עוד? לחצו למטה</p>
@@ -939,7 +971,7 @@
                         <button type="button" id="design-lang-he" class="lang-chip min-h-11 px-3 rounded-xl border border-slate-600 text-xs font-semibold" data-lang="he" aria-pressed="true" onclick="requestCvLang('he')">עברית (מימין לשמאל)</button>
                         <button type="button" id="design-lang-en" class="lang-chip min-h-11 px-3 rounded-xl border border-slate-600 text-xs font-semibold" data-lang="en" aria-pressed="false" onclick="requestCvLang('en')">אנגלית (משמאל לימין)</button>
                     </div>
-                    <p class="text-[11px] text-slate-400 mt-2" id="design-lang-hint">הכותרות, היישור והדוגמאות מתעדכנים לפי השפה. מעבר שפה מנקה את הטופס.</p>
+                    <p class="text-[11px] text-slate-400 mt-2" id="design-lang-hint">הכותרות והדוגמאות משתנות לפי השפה. מה שכתבתם נשאר.</p>
                 </div>
 
                 <div>
@@ -997,7 +1029,7 @@
                         <button type="button" class="density-chip" data-density="regular" aria-pressed="true" onclick="setCvDensity('regular')">רגיל</button>
                         <button type="button" class="density-chip" data-density="spacious" aria-pressed="false" onclick="setCvDensity('spacious')">מרווח</button>
                     </div>
-                    <p class="text-[11px] text-slate-400 mt-2" id="density-hint">צפוף מצמצם רווחים כדי להכניס יותר מלל. מה שלא נכנס לעמוד הראשון ממשיך לעמוד הבא.</p>
+                    <p class="text-[11px] text-slate-400 mt-2" id="density-hint">צפוף עוזר להכניס הכול לעמוד אחד. מרווח נותן לעמוד יותר אוויר.</p>
                     <input id="font-scale" type="range" min="85" max="118" value="100" oninput="setFontScale(this.value)" class="sr-only" tabindex="-1" aria-hidden="true" aria-valuemin="85" aria-valuemax="118" aria-valuenow="100">
                     <input id="line-height" type="range" min="125" max="185" value="155" oninput="setLineHeight(this.value)" class="sr-only" tabindex="-1" aria-hidden="true" aria-valuemin="125" aria-valuemax="185" aria-valuenow="155">
                     <span id="font-scale-val" class="sr-only">100%</span>
@@ -1037,8 +1069,7 @@
                     <span class="preview-close-label">חזרה לעריכה</span>
                 </button>
             </div>
-            <div class="v4-zoom no-print"><button type="button" onclick="QCV4Zoom(-0.1)">−</button><button type="button" id="v4-zoom-label" onclick="QCV4Zoom(0)" aria-label="איפוס זום">100%</button><button type="button" onclick="QCV4Zoom(0.1)">+</button></div>
-            <p id="cv-page-fit-banner" class="no-print" hidden></p>
+            <div class="v4-zoom no-print"><button type="button" onclick="QCV4Zoom(-0.1)">−</button><button type="button" id="v4-zoom-label" onclick="QCV4Zoom(0)" aria-label="איפוס זום">100%</button><button type="button" onclick="QCV4Zoom(0.1)">+</button></div><p id="cv-page-fit-banner" class="no-print" hidden></p>
             <div id="preview-accent-strip" class="preview-accent-strip no-print" role="group" aria-label="צבע הדגשה">
                 <button type="button" class="theme-swatch preview-accent-dot" data-accent-dot="emerald" data-color="#047857" style="background:#047857" aria-label="אמרלד" aria-pressed="false" onclick="setAccent('#047857', this)"></button>
                 <button type="button" class="theme-swatch preview-accent-dot" data-accent-dot="navy" data-color="#12192b" style="background:#12192b" aria-label="נייבי" aria-pressed="false" onclick="setAccent('#12192b', this)"></button>
@@ -1215,7 +1246,7 @@
                 <span id="mobile-preview-label" dir="rtl">תצוגה מקדימה</span>
             </button>
             <button type="button" id="btn-mobile-continue" onclick="goStep(2)" class="studio-nav-download studio-nav-continue">
-                <span id="mobile-continue-label" dir="rtl">המשך לפרטים</span>
+                <span id="mobile-continue-label" dir="rtl">המשך למילוי פרטים ⬅️</span>
             </button>
             <button type="button" id="btn-download-free-mobile" onclick="downloadFreePdf()" class="studio-nav-download" style="background:#0f172a;color:#6ee7b7;border:1px solid #34d399"><span dir="rtl">חינם עם תווית</span></button>
             <button type="button" id="btn-download-pdf-mobile" onclick="openPaymentModal()" class="cta-download studio-nav-download">
@@ -1290,8 +1321,7 @@
                 <input type="tel" id="checkout-contact" autocomplete="tel" inputmode="tel" value="" class="sr-only pay-phone-input" tabindex="-1" aria-hidden="true" dir="ltr" placeholder="050-1234567">
                 <p id="code-feedback" class="pay-feedback" role="status"></p>
 
-                <div class="v4-pay-summary"><strong>מה מקבלים ב-10 ש"ח?</strong><br>✓ PDF נקי + Word<br>✓ עריכה והורדות 30 יום<br>✓ כל התבניות<br>✓ מכתב מקדים<br>✓ בדיקת התאמה למודעת דרושים<br>✓ ייבוא Word וגרסה לכל משרה<br>מעצב ייקח כ-250 ש"ח, אתרים אחרים גובים כל חודש. כאן 10 ש"ח, פעם אחת.</div>
-                <div class="pay-bit-block">
+                <div class="v4-pay-summary"><strong>מה מקבלים ב-10 ש"ח?</strong><br>✓ PDF נקי + Word<br>✓ עריכה והורדות 30 יום<br>✓ כל התבניות<br>✓ מכתב מקדים<br>✓ בדיקת התאמה למודעת דרושים<br>✓ ייבוא Word וגרסה לכל משרה<br>מעצב ייקח כ-250 ש"ח, אתרים אחרים גובים כל חודש. כאן 10 ש"ח, פעם אחת.</div><div class="pay-bit-block">
                     <figure class="pay-qr-wrap">
                         <img id="bit-qr" src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&amp;data=https%3A%2F%2Fwww.bitpay.co.il%2Fapp%2Fme%2FE4F7DC01-399F-3467-8DB6-0EC0B9DF1ACDF11F%3Fsum%3D10.00%26amount%3D10.00&amp;ecc=M" alt="קוד QR לתשלום 10 ₪ ב-Bit" width="168" height="168" loading="lazy" decoding="async">
                         <figcaption id="pay-qr-caption">Bit · 10 ₪</figcaption>
@@ -1307,9 +1337,11 @@
                         </div>
                         <div class="pay-live-row" role="status">
                             <div class="pay-wait-spinner animate-spin" aria-hidden="true"></div>
-                            <p id="manual-order-status">ממתינים לאישור בטלגרם. אחרי הלחיצה על אישור יופיע כפתור ההורדה.</p>
+                            <p id="manual-order-status">מחכים לאישור מה-Bit… כשהתשלום יאושר, ההורדה תתחיל לבד.</p>
                         </div>
                         <button type="button" id="btn-pay-retry" hidden class="w-full min-h-12 rounded-xl bg-emerald-500 text-white font-extrabold py-3 px-4 text-sm mt-3">נסו שוב</button>
+                        <div class="pay-live-row" hidden>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -1346,14 +1378,13 @@
                         <span id="pay-timer-bar" class="qc-hourglass-bar"></span>
                     </div>
                 </div>
-                <p id="pay-success-hint" class="text-xs text-slate-300">הקובץ מוכן אחרי האישור. לחצו על הכפתור הירוק וההורדה תתחיל.</p>
+                <p id="pay-success-hint" class="text-xs text-slate-300">במחשב ההורדה מתחילה לבד. בנייד, אם הקובץ לא נשמר, לחצו על הכפתור הירוק.</p>
                 <p id="download-complete-note" class="hidden text-xs text-amber-200 font-semibold">גם המכתב המקדים מוכן — אפשר להוריד אותו למטה.</p>
-                <a id="btn-download-cv-pdf" href="#" class="btn-download-cv-pdf w-full min-h-14 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black py-4 px-4 rounded-2xl text-base sm:text-lg no-underline" role="button">
+                <button type="button" id="btn-download-cv-pdf" class="btn-download-cv-pdf w-full min-h-14 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black py-4 px-4 rounded-2xl text-base sm:text-lg">
                     הורידו את קורות החיים (PDF)
-                </a>
+                </button>
                 <div class="grid grid-cols-1 gap-2 text-right">
-                    <a class="w-full min-h-12 inline-flex items-center justify-center bg-white/10 text-white font-extrabold py-3 px-4 rounded-xl text-sm" href="mailto:?subject=קורות%20החיים%20שלי">שלח לעצמי במייל</a>
-                    <button type="button" id="btn-send-pdf-whatsapp" class="w-full min-h-12 bg-[#25D366] hover:bg-[#1ebe5d] text-[#052e16] font-extrabold py-3 px-4 rounded-xl text-sm">שלח PDF בוואטסאפ</button>
+                    <a class="w-full min-h-12 inline-flex items-center justify-center bg-white/10 text-white font-extrabold py-3 px-4 rounded-xl text-sm" href="mailto:?subject=קורות%20החיים%20שלי">שלח לעצמי במייל</a><button type="button" id="btn-send-pdf-whatsapp" class="w-full min-h-12 bg-[#25D366] hover:bg-[#1ebe5d] text-[#052e16] font-extrabold py-3 px-4 rounded-xl text-sm">שלחו PDF בוואטסאפ</button>
                     <label for="wa-pdf-phone" id="wa-pdf-phone-label" class="block text-[11px] font-bold text-slate-300 hidden">נייד לשליחה</label>
                     <input type="tel" id="wa-pdf-phone" inputmode="tel" autocomplete="tel" placeholder="054-0000000" class="hidden w-full bg-white/95 text-slate-900 border-2 border-white/20 p-3 text-center font-semibold text-sm rounded-xl outline-none" dir="ltr">
                     <button type="button" id="cover-letter-download" data-pack-extra data-download="cover" class="hidden w-full min-h-12 bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold py-3 px-4 rounded-xl text-sm">הורידו את המכתב המקדים</button><div class="grid grid-cols-2 gap-2"><button type="button" data-download="docx" class="min-h-12 bg-white/10 text-white font-extrabold py-3 px-4 rounded-xl text-sm">הורד Word</button><button type="button" data-download="png" class="min-h-12 bg-white/10 text-white font-extrabold py-3 px-4 rounded-xl text-sm">הורד תמונה PNG</button></div>
@@ -1361,10 +1392,10 @@
                 <div class="text-right rounded-2xl border border-white/10 bg-white/5 p-4 space-y-2">
                     <p id="pay-share-title" class="text-xs font-extrabold text-white">שתפו עם חברים</p>
                     <p id="pay-share-lead" class="text-[11px] text-slate-300">שלחו לחבר קישור אישי בוואטסאפ, או העתיקו אותו.</p>
-                    <input type="text" id="referral-link" readonly class="w-full bg-white/95 text-slate-900 border-2 border-white/20 p-2.5 text-center text-[11px] rounded-xl outline-none" dir="ltr">
+                    <input type="text" id="referral-link" value="https://www.quickcv.co.il/" readonly class="w-full bg-white/95 text-slate-900 border-2 border-white/20 p-2.5 text-center text-[11px] rounded-xl outline-none" dir="ltr">
                     <div class="grid grid-cols-2 gap-2">
                         <button type="button" id="btn-copy-referral" class="min-h-11 rounded-xl bg-white/10 hover:bg-white/15 text-white font-bold text-xs border border-white/15">העתיקו קישור</button>
-                        <a id="btn-referral-whatsapp" class="inline-flex items-center justify-center min-h-11 rounded-xl bg-[#25D366] hover:bg-[#1ebe5d] text-[#052e16] font-bold text-xs" href="https://wa.me/" target="_blank" rel="noopener">שיתוף ב-WhatsApp</a>
+                        <a id="btn-referral-whatsapp" class="inline-flex items-center justify-center min-h-11 rounded-xl bg-[#25D366] hover:bg-[#1ebe5d] text-[#052e16] font-bold text-xs" href="https://wa.me/?text=%D7%A2%D7%A9%D7%99%D7%AA%D7%99%20%D7%A7%D7%95%D7%A8%D7%95%D7%AA%20%D7%97%D7%99%D7%99%D7%9D%20%D7%91-QuickCV%3A%20https%3A%2F%2Fwww.quickcv.co.il%2F" target="_blank" rel="noopener">שיתוף ב-WhatsApp</a>
                     </div>
                 </div>
                 <p id="download-status" class="text-xs text-emerald-300 min-h-4"></p>
@@ -1396,40 +1427,461 @@
     <div id="pdf-ready-sheet" class="fixed inset-0 hidden items-end sm:items-center justify-center bg-slate-950/70 no-print p-3" style="z-index:2147483647" role="dialog" aria-modal="true" aria-labelledby="pdf-ready-title" hidden>
         <div class="bg-white text-slate-900 rounded-3xl w-full max-w-sm mx-auto p-5 shadow-2xl space-y-3">
             <p id="pdf-ready-title" class="text-base font-black text-center">ה-PDF מוכן</p>
-            <p id="pdf-ready-lead" class="text-xs text-slate-500 text-center leading-relaxed">באייפון צריך לחיצה נוספת כדי לשמור קובץ או לשלוח בוואטסאפ (בלי קישור לאתר).</p>
+            <p id="pdf-ready-lead" class="text-xs text-slate-500 text-center leading-relaxed">באייפון צריך עוד לחיצה אחת כדי לשמור את הקובץ או לשלוח בוואטסאפ.</p>
             <button type="button" id="btn-pdf-ready-save" class="w-full min-h-12 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-white font-extrabold text-sm">שמרו את ה-PDF</button>
             <button type="button" id="btn-pdf-ready-whatsapp" class="w-full min-h-12 rounded-2xl bg-[#25D366] hover:bg-[#1ebe5d] text-white font-extrabold text-sm">שלחו בוואטסאפ</button>
             <button type="button" id="btn-pdf-ready-close" class="w-full min-h-11 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm">סגור</button>
         </div>
     </div>
 
-    <script src="lib/security/hash.js"></script>
-    <script src="lib/security/sanitize.js"></script>
-    <script src="lib/security/log.js"></script>
-    <script src="lib/security/rateLimit.js"></script>
-    <script src="lib/siteI18n.js?v=20"></script>
-    <script src="lib/draft.js?v=v8"></script>
-    <script src="lib/cvStrength.js?v=17"></script>
-    <script src="lib/experienceEditor.js?v=17"></script>
-    <script src="lib/addJobBoot.js?v=exp-ui6"></script>
-    <script src="lib/entryEditor.js?v=exp-ui6"></script>
-    <script src="lib/phrases.js?v=17"></script>
-    <script src="lib/templates.js?v=17"></script>
-    <script src="lib/templateThumbs.js?v=cobalt1"></script>
-    <script src="lib/premiumExecutive.js?v=premium15"></script>
-    <script src="lib/export.js?v=v8"></script>
-    <script src="lib/coverLetter.js?v=17"></script>
-    <script src="lib/seoLandings.js?v=17"></script>
-    <script src="lib/seoPresets.js?v=12"></script>
-    <script src="lib/spellcheck.js"></script>
-    <script src="lib/pageFit.js?v=16"></script>
-    <script src="lib/handoff.js?v=17"></script>
-    <script src="lib/samplePreview.js?v=accent-scope1"></script>
+    <script src="lib/security/hash.js?v=21"></script>
+    <script src="lib/security/sanitize.js?v=21"></script>
+    <script src="lib/security/log.js?v=21"></script>
+    <script src="lib/security/rateLimit.js?v=21"></script>
+    <script src="lib/siteI18n.js?v=21"></script>
+    <script src="lib/draft.js?v=21"></script>
+    <script src="lib/cvStrength.js?v=21"></script>
+    <script src="lib/experienceEditor.js?v=21"></script>
+    <script src="lib/addJobBoot.js?v=21"></script>
+    <script src="lib/entryEditor.js?v=21"></script>
+    <script src="lib/phrases.js?v=21"></script>
+    <script src="lib/templates.js?v=21"></script>
+    <script src="lib/templateThumbs.js?v=21"></script>
+    <script src="lib/premiumExecutive.js?v=21"></script>
+    <script src="lib/export.js?v=21"></script>
+    <script src="lib/coverLetter.js?v=21"></script>
+    <script src="lib/seoLandings.js?v=21"></script>
+    <script src="lib/seoPresets.js?v=21"></script>
+    <script src="lib/spellcheck.js?v=21"></script>
+    <script src="lib/pageFit.js?v=21"></script>
+    <script src="lib/handoff.js?v=21"></script>
+    <script src="lib/samplePreview.js?v=21"></script>
     <script type="module" src="./src/main.ts"></script>
-    <script src="lib/v4.js?v=17" defer></script>
-    <script src="lib/v8.js?v=20" defer></script>
-    <script src="lib/v20-photo.js?v=20" defer></script>
-    <script src="lib/v20.js?v=21b" defer></script>
+<script src="lib/v4.js?v=21" defer></script>
+<script src="lib/v8.js?v=21" defer></script>
+<script src="lib/v18.js?v=21" defer></script>
+<script>/* v21 inlined: EN safety + deploy proof (no lib dependency) */
+/* QuickCV v21: deploy proof + EN safety net.
+   Proof that the full v21 replacement is live (not a merge):
+   - footer shows "v21" on homepage and template pages
+   - /version.json returns {"version":"v21",...}
+   - document.documentElement.dataset.qcVersion === "v21"
+   If any of these is missing, the deploy merged old files. */
+(function () {
+  'use strict';
+  window.QC_VERSION = 'v21';
+  if (document.documentElement) document.documentElement.setAttribute('data-qc-version', 'v21');
+
+  function stamp() {
+    var tag = document.getElementById('home-footer-tag');
+    if (tag && tag.textContent.indexOf('v21') === -1) tag.textContent += ' · v21';
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', stamp);
+  else stamp();
+
+  /* If the inline head handler was somehow stripped by a merge, this file
+     alone still makes EN work without confirm/reset and keeps typed fields. */
+  if (!window.__qcV21LangBound) {
+    window.__qcV21LangBound = true;
+    document.addEventListener('click', function (e) {
+      var chip = e.target && e.target.closest ? e.target.closest('.lang-chip[data-lang]') : null;
+      if (!chip) return;
+      e.preventDefault(); e.stopPropagation();
+      if (e.stopImmediatePropagation) e.stopImmediatePropagation();
+      var next = chip.getAttribute('data-lang') === 'en' ? 'en' : 'he';
+      var before = {};
+      document.querySelectorAll('#details-panel input, #details-panel textarea').forEach(function (el) {
+        if (el.id && el.value && String(el.value).trim()) before[el.id] = el.value;
+      });
+      try { if (typeof window.setCvLang === 'function') window.setCvLang(next); } catch (err) {}
+      if (window.QCCvLang !== next) {
+        window.QCCvLang = next;
+        document.documentElement.lang = next;
+        document.documentElement.dir = next === 'en' ? 'ltr' : 'rtl';
+        if (document.body) document.body.setAttribute('dir', document.documentElement.dir);
+        document.querySelectorAll('.lang-chip[data-lang]').forEach(function (el) {
+          el.setAttribute('aria-pressed', el.getAttribute('data-lang') === next ? 'true' : 'false');
+        });
+        try { if (window.QCSiteI18n) QCSiteI18n.apply(next); } catch (err) {}
+      }
+      try { localStorage.setItem('qc-lang', next); } catch (err) {}
+      [0, 150, 450].forEach(function (d) {
+        setTimeout(function () {
+          Object.keys(before).forEach(function (id) {
+            var el = document.getElementById(id);
+            if (el && !String(el.value || '').trim()) el.value = before[id];
+          });
+        }, d);
+      });
+    }, true);
+  }
+})();
+
+/* v21: drag the photo itself in the preview to reposition it (touch+mouse).
+   Drives the existing v8 crop sliders, so saving/export stay identical. */
+(function () {
+  'use strict';
+  function bind() {
+    var img = document.getElementById('out-photo');
+    if (!img || img.__qcV21Drag) return;
+    img.__qcV21Drag = true;
+    img.style.cursor = 'grab';
+    img.style.touchAction = 'none';
+    img.title = document.documentElement.lang === 'en' ? 'Drag to position the photo' : 'גררו כדי למקם את התמונה';
+    var start = null;
+    img.addEventListener('pointerdown', function (e) {
+      if (img.hidden) return;
+      var sx = document.getElementById('v8-crop-x'), sy = document.getElementById('v8-crop-y');
+      if (!sx || !sy) return;
+      start = { px: e.clientX, py: e.clientY, x: Number(sx.value), y: Number(sy.value),
+                w: Math.max(40, img.getBoundingClientRect().width), h: Math.max(40, img.getBoundingClientRect().height) };
+      img.style.cursor = 'grabbing';
+      try { img.setPointerCapture(e.pointerId); } catch (err) {}
+      e.preventDefault();
+    });
+    img.addEventListener('pointermove', function (e) {
+      if (!start) return;
+      var sx = document.getElementById('v8-crop-x'), sy = document.getElementById('v8-crop-y');
+      if (!sx || !sy) return;
+      sx.value = Math.max(0, Math.min(100, Math.round(start.x - (e.clientX - start.px) / start.w * 100)));
+      sy.value = Math.max(0, Math.min(100, Math.round(start.y - (e.clientY - start.py) / start.h * 100)));
+      sx.dispatchEvent(new Event('input', { bubbles: true }));
+      sy.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    ['pointerup', 'pointercancel'].forEach(function (ev) {
+      img.addEventListener(ev, function () { start = null; img.style.cursor = 'grab'; });
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bind);
+  else bind();
+})();
+
+</script>
+<script>/* v21 inlined: job-ad match EN/HE (no lib dependency) */
+/* QuickCV v21: job-ad match — friendly + accurate.
+   Old version counted frequent generic words (אגף/הכנת/בתחום) and showed a
+   bare 0%. v20 identifies meaningful requirements (known skills/tools/
+   domains/tasks first, heavily filtered keywords as fallback), shows the
+   exact count behind the %, explains the verdict in plain language, and
+   lets the user add a missing item to Skills only by confirming it is true.
+   Runs in capture phase so it wins even if an old lib/v4.js survived a merge. */
+(function(){
+'use strict';
+function $(id){return document.getElementById(id)}
+function val(id){var e=$(id);return e?String(e.value||'').trim():''}
+function en(){return window.QCCvLang==='en'||document.documentElement.lang==='en'}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+
+/* ---------- Hebrew/English normalisation ---------- */
+var FIN={'ך':'כ','ם':'מ','ן':'נ','ף':'פ','ץ':'צ'};
+function stem(tok){
+  var t=String(tok||'').toLowerCase().replace(/[\u0591-\u05C7]/g,'');
+  t=t.replace(/[ךםןףץ]/g,function(c){return FIN[c]});
+  t=t.split('/')[0];
+  if(t.length>=4&&t[0]==='ו')t=t.slice(1);
+  if(t.length>=5&&'הבלש'.indexOf(t[0])>-1)t=t.slice(1);
+  if(t.length>=4&&t[0]==='ה')t=t.slice(1);
+  t=t.replace(/יים$/,'י').replace(/ים$/,'').replace(/ות$/,'').replace(/ה$/,'');
+  return t;
+}
+function normText(s){
+  var raw=String(s||'').toLowerCase().replace(/\.net\b/g,' dotnet ').replace(/([a-z])\.([a-z])/g,'$1 $2').replace(/([a-z])\.([a-z])/g,'$1 $2');
+  var toks=raw.replace(/[^a-z0-9+#\u0590-\u05FF]+/g,' ').split(/\s+/).filter(Boolean);
+  return ' '+toks.map(stem).join(' ')+' ';
+}
+function phraseIn(norm,alias){
+  var a=normText(alias).trim(); if(!a)return false;
+  return norm.indexOf(' '+a+' ')>-1;
+}
+
+/* ---------- requirement dictionary: [he, en, aliases] ---------- */
+var DICT=[
+ /* finance / accounting */
+ ['חשבונות השקעות','Investment accounts',['חשבונות השקעות','חשבון השקעות','investment accounts']],
+ ['השקעות','Investments',['השקעות','השקעה','investments','investment']],
+ ['שוק ההון','Capital markets',['שוק ההון','שוק הון','capital market','capital markets']],
+ ['מכשירים פיננסיים','Financial instruments',['מכשירים פיננסיים','מכשיר פיננסי','financial instruments']],
+ ['דיווחים רגולטוריים','Regulatory reporting',['דיווחים רגולטוריים','דיווח רגולטורי','דוחות רגולטוריים','רגולטוריים','רגולטורי','regulatory reporting','regulatory reports']],
+ ['דוחות כספיים','Financial statements',['דוחות כספיים','דוח כספי','דיווח כספי','financial statements','financial reports']],
+ ['בקרות חשבונאיות','Accounting controls',['בקרות חשבונאיות','בקרה חשבונאית','בקרות','accounting controls','internal controls']],
+ ['ניתוחים פיננסיים','Financial analysis',['ניתוחים פיננסיים','ניתוח פיננסי','ניתוחים','financial analysis']],
+ ['חשבונאות','Accounting',['חשבונאות','חשבונאי','חשבונאיים','accounting']],
+ ['הנהלת חשבונות','Bookkeeping',['הנהלת חשבונות','מנהל חשבונות','מנהלת חשבונות','bookkeeping']],
+ ['חשבות','Controllership',['חשבות','חשב','חשבת','controller']],
+ ['תקציב','Budgeting',['תקציב','תקציבים','budget','budgeting']],
+ ['תזרים מזומנים','Cash flow',['תזרים מזומנים','תזרים','cash flow']],
+ ['גבייה','Collections',['גבייה','גביה','collections']],
+ ['חשבוניות','Invoicing',['חשבוניות','חשבונית','invoices','invoicing']],
+ ['שכר','Payroll',['חשבות שכר','חשב שכר','payroll']],
+ ['מיסים','Tax',['מיסים','מס הכנסה','מע"מ','tax','vat']],
+ ['בנקאות','Banking',['בנקאות','בנקאי','banking']],
+ ['ביטוח','Insurance',['ביטוח','ביטוחים','insurance']],
+ ['פנסיה','Pensions',['פנסיה','קרנות פנסיה','pension','pensions']],
+ ['קופות גמל','Provident funds',['קופות גמל','קופת גמל','גמל']],
+ ['קרנות השתלמות','Study funds',['קרנות השתלמות','קרן השתלמות']],
+ ['ממשקים מקצועיים','Professional interfaces',['ממשקים מקצועיים','ממשקים','ממשק עם','interfaces']],
+ ['רגולציה','Regulation',['רגולציה','רגולטור','regulation','compliance']],
+ ['ציות','Compliance',['ציות','compliance']],
+ ['ניהול סיכונים','Risk management',['ניהול סיכונים','סיכונים','risk management']],
+ /* tools */
+ ['Excel','Excel',['excel','אקסל']],
+ ['Word','Word',['word','וורד']],
+ ['PowerPoint','PowerPoint',['powerpoint','מצגות','presentation','presentations']],
+ ['CRM','CRM',['crm']],
+ ['SAP','SAP',['sap']],
+ ['SQL','SQL',['sql']],
+ ['Python','Python',['python','פייתון']],
+ ['JavaScript','JavaScript',['javascript']],
+ ['React','React',['react']],
+ ['Node.js','Node.js',['node','node.js']],
+ ['Java','Java',['java']],
+ ['C#','C#',['c#']],
+ ['.NET','.NET',['.net','dotnet']],
+ ['HTML','HTML',['html']],
+ ['CSS','CSS',['css']],
+ ['Git','Git',['git','github']],
+ ['TypeScript','TypeScript',['typescript']],
+ ['Docker','Docker',['docker']],
+ ['AWS','AWS',['aws','amazon web services']],
+ ['Kubernetes','Kubernetes',['kubernetes','k8s']],
+ ['Agile','Agile',['agile','scrum']],
+ ['REST APIs','REST APIs',['rest api','rest apis','restful','api','apis']],
+ ['Full-Stack','Full-Stack',['full-stack','full stack','fullstack']],
+ ['CI/CD','CI/CD',['ci/cd','ci cd','continuous integration']],
+ ['Angular','Angular',['angular']],
+ ['Vue','Vue',['vue','vue.js']],
+ ['PHP','PHP',['php']],
+ ['WordPress','WordPress',['wordpress']],
+ ['Figma','Figma',['figma']],
+ ['בדיקות אוטומטיות','Automated testing',['בדיקות אוטומטיות','automated tests','automation testing','unit tests','tests','testing']],
+ ['Jira','Jira',['jira']],
+ ['Salesforce','Salesforce',['salesforce']],
+ ['HubSpot','HubSpot',['hubspot']],
+ ['Priority','Priority',['priority','פריוריטי']],
+ ['חשבשבת','Hashavshevet',['חשבשבת']],
+ ['Google Analytics','Google Analytics',['google analytics','אנליטיקס']],
+ ['Meta Ads','Meta Ads',['meta ads','פייסבוק ממומן','קידום ממומן בפייסבוק']],
+ ['Google Ads','Google Ads',['google ads','גוגל אדס']],
+ ['SEO','SEO',['seo','קידום אתרים']],
+ ['Power BI','Power BI',['power bi','powerbi']],
+ ['Tableau','Tableau',['tableau']],
+ /* sales / service / marketing */
+ ['מכירות','Sales',['מכירות','מכירה','sales','selling']],
+ ['יעדי מכירות','Sales targets',['יעדי מכירות','יעדים','יעד','sales targets','targets']],
+ ['ניהול לקוחות','Account management',['ניהול לקוחות','ניהול תיק לקוחות','תיק לקוחות','לקוחות עסקיים','account management','key accounts']],
+ ['שימור לקוחות','Customer retention',['שימור לקוחות','שימור','retention']],
+ ['משא ומתן','Negotiation',['משא ומתן','negotiation']],
+ ['שירות לקוחות','Customer service',['שירות לקוחות','שירות','customer service','customer support']],
+ ['מוקד טלפוני','Call centre',['מוקד טלפוני','מוקד','call center','call centre']],
+ ['תמיכה טכנית','Technical support',['תמיכה טכנית','תמיכה','technical support']],
+ ['שיווק דיגיטלי','Digital marketing',['שיווק דיגיטלי','דיגיטל','digital marketing']],
+ ['רשתות חברתיות','Social media',['רשתות חברתיות','סושיאל','social media','instagram','אינסטגרם','פייסבוק','facebook','tiktok','טיקטוק']],
+ ['כתיבת תוכן','Content writing',['כתיבת תוכן','תוכן','content writing','copywriting','קופירייטינג']],
+ ['קמפיינים','Campaigns',['קמפיינים','קמפיין','campaigns','campaign']],
+ ['לידים','Leads',['לידים','ליד','leads']],
+ /* management / ops / admin */
+ ['ניהול צוות','Team management',['ניהול צוות','ניהול צוותים','הובלת צוות','team management','team leadership','managing a team','led a team','team lead','lead a team']],
+ ['ניהול פרויקטים','Project management',['ניהול פרויקטים','פרויקטים','project management','projects']],
+ ['תפעול','Operations',['תפעול','operations']],
+ ['לוגיסטיקה','Logistics',['לוגיסטיקה','logistics']],
+ ['רכש','Procurement',['רכש','procurement','purchasing']],
+ ['מחסן','Warehouse',['מחסן','מלאי','warehouse','inventory']],
+ ['אדמיניסטרציה','Administration',['אדמיניסטרציה','מנהלה','administration','admin']],
+ ['גיוס','Recruitment',['גיוס','גיוס עובדים','recruitment','hiring']],
+ ['משאבי אנוש','Human resources',['משאבי אנוש','human resources','hr']],
+ ['הדרכה','Training',['הדרכה','הכשרה','training','onboarding']],
+ ['בקרת איכות','Quality assurance',['בקרת איכות','אבטחת איכות','qa','quality assurance']],
+ ['בדיקות תוכנה','Software testing',['בדיקות תוכנה','בדיקות','software testing','testing']],
+ ['פיתוח תוכנה','Software development',['פיתוח תוכנה','פיתוח','software development','development']],
+ ['ניתוח נתונים','Data analysis',['ניתוח נתונים','אנליזה','data analysis','data analyst']],
+ ['דוחות','Reporting',['דוחות','דיווחים','דיווח','reports','reporting']],
+ ['עבודה מול ממשקים','Cross-team work',['עבודה מול ממשקים','ממשקים רבים','cross-functional']],
+ ['ריבוי משימות','Multitasking',['ריבוי משימות','multitasking']],
+ ['עמידה בלוחות זמנים','Meeting deadlines',['לוחות זמנים','deadlines']],
+ ['תואר ראשון','Bachelor degree',['תואר ראשון','ba','b.a','bsc','b.sc','bachelor']],
+ ['אנגלית','English',['אנגלית','english']],
+ ['רישיון נהיגה','Driving licence',['רישיון נהיגה','driving licence','driving license']],
+ ['עבודת צוות','Teamwork',['עבודת צוות','teamwork']],
+ ['שירותיות','Service orientation',['שירותיות','תודעת שירות']],
+ ['דיוק וסדר','Accuracy',['דייקנות','דיוק','סדר וארגון','accuracy','attention to detail']]
+];
+/* generic words that must never become a "requirement" */
+var STOP={};
+('עם של על את או גם לא יש כל מה זה זו הוא היא הם אנחנו אתם אני כי אם אבל רק כבר עוד יותר פחות מאוד בין תוך כדי לאחר לפני כאשר אשר אותו אותה אותם להם לנו לכם בהם בזה בזאת כזה כזאת '+
+'דרוש דרושה דרושים משרה עבודה עובד עובדת חברה ארגון צוות תחום בתחום אגף מחלקה יחידה הנהלה מנהל מנהלת אחראי אחריות תפקיד תיאור דרישות יתרון חובה ניסיון ידע יכולת יכולות כישורים תכונות '+
+'הכנת הכנה ביצוע ביצועים עבודה שוטפת שוטף שונים שונות מגוון רחב גבוהה גבוה טוב טובה מצוין מעולה חזקה חזק חשוב חשובה נדרש נדרשת נדרשים כולל כוללת במסגרת עבור למען לפי בהתאם '+
+'שנים שנה חודשים ימים שעות משמרות מלאה חלקית היברידית מהבית משרד סניף אזור מרכז צפון דרום ירושלים אביב חיפה באר שבע נתניה ראשון לציון פתח תקווה רמת גן '+
+'קורות חיים שלחו לשלוח מובילה מוביל טובים טובות מעולים מצוינים להגיש מועמדות פרטים נוספים לפרטים צרו קשר מייל טלפון שכר תנאים הטבות בונוסים רכב ארוחות '+
+'עובדים לקוחות אנשים גורמים יחידות ממשקים מקצועיים נוספים בארגון בחברה שלנו שלכם שלהם '+
+'the and for with you our are will this that from have has your work working team company role job position experience years year skills ability strong good excellent required requirements responsibilities include including '+
+'please send apply application resume cv email phone salary benefits office hybrid remote full time part developer developers engineer engineers product looking seeking join growing dynamic environment opportunity opportunities candidate candidates ideal passion passionate love build building design develop developing deliver delivering drive driving ensure ensuring help helping support supporting across within using used use new key core day days week weeks month months related relevant plus bonus advantage familiarity familiar knowledge understanding exposure hands proven track record degree bachelor master advantage preferred plus').split(/\s+/).forEach(function(w){STOP[stem(w)]=1;STOP[w]=1});
+
+/* section weight per line: requirements 3, responsibilities 2, other 1 */
+function lineWeights(ad){
+  var mode=1,out=[];
+  String(ad).split(/\n+/).forEach(function(line){
+    var l=line.trim(); if(!l)return;
+    var low=l.toLowerCase();
+    if(/(דרישות|תנאי סף|מה מחפשים|מה צריך|requirements|qualifications|what you.ll need|must have)/.test(low)&&l.length<60)mode=3;
+    else if(/(אחריות|תיאור התפקיד|תיאור משרה|מה תעשו|מה עושים|responsibilities|what you.ll do|the role)/.test(low)&&l.length<60)mode=2;
+    else if(/(על החברה|קצת עלינו|about us|about the company|מה אנחנו מציעים|תנאים והטבות)/.test(low)&&l.length<60)mode=1;
+    var w=mode;
+    if(/(חובה|נדרש|דרוש|must|required|essential)/.test(low))w=Math.min(3,w+1);
+    out.push({text:l,w:w,bullet:/^[•\-*·]/.test(l)});
+  });
+  return out;
+}
+function extract(ad){
+  var lines=lineWeights(ad);
+  var fullNorm=normText(ad);
+  var items=[],seen={};
+  DICT.forEach(function(d){
+    var best=0,freq=0;
+    d[2].forEach(function(a){
+      if(phraseIn(fullNorm,a)){
+        freq++;
+        lines.forEach(function(ln){if(phraseIn(normText(ln.text),a))best=Math.max(best,ln.w)});
+      }
+    });
+    if(freq&&!seen[d[0]]){seen[d[0]]=1;items.push({he:d[0],en:d[1],aliases:d[2],prio:best*10+Math.min(freq,3),dict:true})}
+  });
+  /* drop a generic item fully contained in a specific one (השקעות inside חשבונות השקעות) */
+  items=items.filter(function(it){
+    return !items.some(function(o){return o!==it&&o.he.indexOf(it.he)>-1&&o.he.length>it.he.length});
+  });
+  /* fallback keywords only to fill up to a meaningful set */
+  if(items.length<8){
+    var freq={},form={},prio={},bullet={};
+    lines.forEach(function(ln){
+      (ln.text.toLowerCase().match(/[a-z][a-z0-9+#.-]{2,}|[\u0590-\u05FF]{4,}/g)||[]).forEach(function(raw){
+        var w=raw.replace(/^[והבלש]/,'').replace(/[.\-]+$/,'');
+        var st=stem(w);
+        if(STOP[st]||STOP[w]||st.length<4)return;
+        if(items.some(function(it){return phraseIn(normText(it.he+' '+it.en),w)}))return;
+        freq[st]=(freq[st]||0)+1; form[st]=form[st]||w; prio[st]=Math.max(prio[st]||0,ln.w); if(ln.bullet)bullet[st]=1;
+      });
+    });
+    Object.keys(freq)
+      .filter(function(st){return freq[st]>=2||prio[st]>=3||(bullet[st]&&prio[st]>=2)})
+      .sort(function(a,b){return (prio[b]*10+freq[b])-(prio[a]*10+freq[a])})
+      .slice(0,8-items.length)
+      .forEach(function(st){items.push({he:form[st],en:form[st],aliases:[form[st]],prio:prio[st]*10+Math.min(freq[st],3),dict:false})});
+  }
+  items.sort(function(a,b){return b.prio-a.prio});
+  return items.slice(0,12);
+}
+function cvText(){
+  return ['in-title','in-summary','in-experience','in-education','in-military','in-projects','in-certifications','in-volunteering','in-skills','in-languages'].map(val).join(' ');
+}
+function analyse(ad){
+  var items=extract(ad),cv=normText(cvText());
+  items.forEach(function(it){it.have=it.aliases.some(function(a){return phraseIn(cv,a)})});
+  var have=items.filter(function(i){return i.have}),missing=items.filter(function(i){return !i.have});
+  return {items:items,have:have,missing:missing,pct:items.length?Math.round(have.length/items.length*100):0};
+}
+window.QCJobMatchAnalyse=analyse; /* for tests */
+
+function verdict(pct,total){
+  if(en()){
+    if(pct>=75)return 'Strong match — most of what this ad asks for is already in your resume.';
+    if(pct>=50)return 'Good base — over half is already there. A few true additions can close the gap.';
+    if(pct>=25)return 'Partial match — some of it is there, and the list below shows what to check.';
+    if(pct>0)return 'Low match so far — your resume mentions little of what this ad asks for.';
+    return 'None of the core requirements appear in your resume yet. That often means the resume is aimed at a different field, or your real experience just is not written down yet.';
+  }
+  if(pct>=75)return 'התאמה חזקה — רוב מה שהמודעה מבקשת כבר כתוב אצלכם.';
+  if(pct>=50)return 'בסיס טוב — יותר מחצי כבר שם. כמה תוספות אמיתיות יכולות לסגור את הפער.';
+  if(pct>=25)return 'התאמה חלקית — חלק כבר כתוב, והרשימה למטה מראה מה כדאי לבדוק.';
+  if(pct>0)return 'התאמה נמוכה בינתיים — בקורות החיים מוזכר מעט ממה שהמודעה מבקשת.';
+  return 'אף אחת מהדרישות המרכזיות לא מופיעה עדיין בקורות החיים. לרוב זה אומר שהקורות חיים מכוונים לתחום אחר, או שהניסיון האמיתי שלכם פשוט עוד לא כתוב שם.';
+}
+function chip(it,have){
+  var label=en()?it.en:it.he;
+  if(have)return '<span class="qc-match-chip is-have">✓ '+esc(label)+'</span>';
+  return '<span class="qc-match-chip is-missing">'+esc(label)+
+    ' <button type="button" class="qc-match-add" data-qc-add-skill="'+esc(label)+'" title="'+
+    (en()?'This is true for me — add to Skills':'זה נכון לגביי — הוסיפו לכישורים')+'">+ '+(en()?'true for me':'נכון לגביי')+'</button></span>';
+}
+function render(ad){
+  var out=$('job-match-result'); if(!out)return;
+  var words=ad.split(/\s+/).filter(Boolean).length;
+  if(ad.length<40||words<8){
+    out.innerHTML='<div class="qc-match-note">'+(en()
+      ?'A little more, please: paste the job description <b>and</b> the requirements from the ad — not just the title. No need for a link, company name or salary.'
+      :'עוד קצת בבקשה: הדביקו את תיאור התפקיד <b>וגם</b> את דרישות התפקיד מהמודעה — לא רק את הכותרת. לא צריך קישור, שם חברה או שכר.')+'</div>';
+    return;
+  }
+  var r=analyse(ad);
+  if(r.items.length<3){
+    out.innerHTML='<div class="qc-match-note">'+(en()
+      ?'We could not find enough clear requirements in this text to give an honest percentage. Paste the “Requirements” part of the ad as well and try again.'
+      :'לא מצאנו בטקסט הזה מספיק דרישות ברורות כדי לתת אחוז אמין. הדביקו גם את חלק “דרישות התפקיד” מהמודעה ונסו שוב.')+'</div>';
+    return;
+  }
+  try{if(window.QCTrack)QCTrack('job_match_check',{score:r.pct,total:r.items.length})}catch(e){}
+  var next=r.missing[0];
+  var nextHtml=next?('<div class="qc-match-next"><b>'+(en()?'Next step:':'הצעד הבא:')+'</b> '+(en()
+    ?'if you have real experience with <b>'+esc(next.en)+'</b>, add one line about it under Experience, with an example or a number. If not — do not add it.'
+    :'אם יש לכם ניסיון אמיתי ב<b>'+esc(next.he)+'</b>, הוסיפו עליו שורה אחת בניסיון, עם דוגמה או מספר. אם לא — אל תוסיפו.')+'</div>'):'';
+  out.innerHTML=
+    '<div class="qc-match-head"><span class="qc-match-pct">'+r.pct+'%</span><span class="qc-match-count">'+
+      (en()?r.have.length+' of '+r.items.length+' core requirements already in your resume'
+           :r.have.length+' מתוך '+r.items.length+' דרישות מרכזיות כבר בקורות החיים')+'</span></div>'+
+    '<div class="qc-match-bar" role="img" aria-label="'+r.pct+'%"><i style="width:'+r.pct+'%"></i></div>'+
+    '<p class="qc-match-verdict">'+esc(verdict(r.pct,r.items.length))+'</p>'+
+    (r.have.length?'<div class="qc-match-group"><b>'+(en()?'Already written:':'כבר כתוב אצלכם:')+'</b><div class="qc-match-chips">'+r.have.map(function(i){return chip(i,true)}).join('')+'</div></div>':'')+
+    (r.missing.length?'<div class="qc-match-group"><b>'+(en()?'Worth checking — add only if true:':'כדאי לבדוק — הוסיפו רק אם זה נכון:')+'</b><div class="qc-match-chips">'+r.missing.map(function(i){return chip(i,false)}).join('')+'</div></div>':'')+
+    nextHtml;
+}
+function addSkill(label){
+  var el=$('in-skills'); if(!el)return;
+  var cur=el.value.split(/[,;\n]+/).map(function(s){return s.trim()}).filter(Boolean);
+  if(!cur.some(function(s){return s.toLowerCase()===label.toLowerCase()}))cur.push(label);
+  el.value=cur.join(', ');
+  try{if(window.hydrateSkillPicker)hydrateSkillPicker()}catch(e){}
+  try{if(window.updateCV)updateCV()}catch(e){}
+  el.dispatchEvent(new Event('input',{bubbles:true}));
+  render(val('in-job-ad'));
+}
+function guidance(){
+  var panel=$('job-match-panel'); if(!panel)return;
+  var steps=panel.querySelector('.qc-match-steps');
+  if(!steps){
+    steps=document.createElement('ol');steps.className='qc-match-steps';
+    var ta=$('in-job-ad'); if(ta)panel.insertBefore(steps,ta);
+  }
+  steps.innerHTML=en()
+    ?'<li>Open the job ad and copy the <b>description + requirements</b>.</li><li>Paste them here (a link alone will not work).</li><li>Tap “Check match” — we will show what is already written and what to check.</li>'
+    :'<li>פתחו את מודעת הדרושים והעתיקו את <b>תיאור התפקיד + הדרישות</b>.</li><li>הדביקו כאן (קישור לבד לא יעבוד).</li><li>לחצו “בדקו התאמה” — נראה מה כבר כתוב ומה כדאי לבדוק.</li>';
+  var ta=$('in-job-ad');
+  if(ta)ta.placeholder=en()
+    ?'Paste here, for example:\nJob description: …\nRequirements: experience with …, knowledge of …'
+    :'הדביקו כאן, למשל:\nתיאור התפקיד: …\nדרישות: ניסיון ב…, ידע ב…';
+}
+function boot(){
+  guidance();
+  document.addEventListener('click',function(e){
+    var add=e.target.closest&&e.target.closest('[data-qc-add-skill]');
+    if(add){e.preventDefault();addSkill(add.getAttribute('data-qc-add-skill'));return;}
+    if(e.target.closest&&e.target.closest('#btn-job-match')){
+      e.preventDefault();e.stopPropagation();if(e.stopImmediatePropagation)e.stopImmediatePropagation();
+      render(val('in-job-ad'));
+    }
+    if(e.target.closest&&e.target.closest('.lang-chip[data-lang]'))setTimeout(guidance,60);
+  },true);
+  var ta=$('in-job-ad');
+  if(ta)ta.addEventListener('input',function(){
+    var out=$('job-match-result');
+    if(out&&out.innerHTML&&!out.querySelector('.qc-match-stale')){
+      out.innerHTML='<div class="qc-match-note qc-match-stale">'+(en()?'The ad changed — tap “Check match” again.':'המודעה השתנתה — לחצו שוב “בדקו התאמה”.')+'</div>';
+    }
+  });
+}
+window.QCJobMatch=function(){render(val('in-job-ad'))};
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+})();
+
+</script>
     <script>
         // addJobBoot.js owns the real click path; only install a fallback if missing.
         if (typeof window.__qcClickAddJob !== 'function') {
@@ -1671,26 +2123,20 @@
                 switchTemplate: 'החליפו תבנית',
                 quickDesign: 'עיצוב וצבעים 🎨',
                 clearForm: 'נקו הכול',
-                saveForm: 'שמור טופס',
-                formSaveHint: 'הפרטים נשמרים אוטומטית במכשיר. רענון לא מוחק אותם.',
-                formSaved: 'הטופס נשמר במכשיר. רענון לא מוחק את הפרטים.',
                 clearFormConfirm: 'למחוק הכול ולהתחיל מדף ריק?',
                 langSwitchToEnConfirm: 'מעבר לאנגלית ימחק את מה שכתבתם. להמשיך?',
                 langSwitchToHeConfirm: 'מעבר לעברית ימחק את מה שכתבתם. להמשיך?',
                 photoChoose: 'בחרו קובץ',
-                photoRemove: 'הסר תמונה',
-                photoShow: 'הצג תמונה',
                 photoNone: 'לא נבחר קובץ',
-                photoRemoved: 'התמונה הוסרה מהתצוגה',
                 downloadPdfCta: 'הורד PDF ב-',
                 designHeadingTitle: 'עיצוב וצבעים',
                 designHeadingStatus: 'כל שינוי נראה מיד בתצוגה',
                 cvLangLegend: 'שפת קורות החיים',
-                designLangHint: 'הכותרות, היישור והדוגמאות מתעדכנים לפי השפה. מעבר שפה מנקה את הטופס.',
+                designLangHint: 'הכותרות והדוגמאות משתנות לפי השפה. מה שכתבתם נשאר.',
                 accentLegend: 'צבע לכותרות',
                 fontSelectLabel: 'פונט',
                 densityLegend: 'כמה מקום בין השורות',
-                densityHint: 'צפוף מצמצם רווחים כדי להכניס יותר מלל. מה שלא נכנס לעמוד הראשון ממשיך לעמוד הבא.',
+                densityHint: 'צפוף עוזר להכניס הכול לעמוד אחד. מרווח נותן לעמוד יותר אוויר.',
                 densityCompact: 'צפוף',
                 densityRegular: 'רגיל',
                 densitySpacious: 'מרווח',
@@ -1803,26 +2249,20 @@
                 switchTemplate: 'Change template',
                 quickDesign: 'Design & colors 🎨',
                 clearForm: 'Clear everything',
-                saveForm: 'Save form',
-                formSaveHint: 'Details are saved automatically on this device. A refresh keeps them.',
-                formSaved: 'Saved on this device. A refresh keeps your details.',
                 clearFormConfirm: 'Delete everything and start from a blank page?',
                 langSwitchToEnConfirm: 'Switching to English will delete what you\'ve written. Continue?',
                 langSwitchToHeConfirm: 'Switching to Hebrew will delete what you\'ve written. Continue?',
                 photoChoose: 'Choose file',
-                photoRemove: 'Remove photo',
-                photoShow: 'Show photo',
                 photoNone: 'No file chosen',
-                photoRemoved: 'Photo removed from the preview',
                 downloadPdfCta: 'Download PDF · ',
                 designHeadingTitle: 'Design and colors',
                 designHeadingStatus: 'Every change shows in the preview right away',
                 cvLangLegend: 'CV Language',
-                designLangHint: 'Headings, alignment, and samples update with the language. Switching language clears the form.',
+                designLangHint: 'Headings and examples change with the language. What you wrote stays.',
                 accentLegend: 'Heading color',
                 fontSelectLabel: 'Font',
                 densityLegend: 'Line spacing',
-                densityHint: 'Compact tightens spacing so more text fits. The rest continues on the next page.',
+                densityHint: 'Compact helps fit everything on one page. Spacious gives the page more air.',
                 densityCompact: 'Compact',
                 densityRegular: 'Regular',
                 densitySpacious: 'Spacious',
@@ -2209,14 +2649,7 @@
             setLabel('details-heading-title', pack.detailsHeading);
             setLabel('details-heading-hint', pack.detailsHeadingHint);
             setLabel('btn-clear-form', pack.clearForm);
-            setLabel('btn-save-form', pack.saveForm);
             setLabel('btn-photo-pick', pack.photoChoose);
-            const saveStatus = document.getElementById('form-save-status');
-            if (saveStatus) {
-                saveStatus.textContent = saveStatus.dataset.saved === '1'
-                    ? (pack.formSaved || pack.formSaveHint)
-                    : (pack.formSaveHint || '');
-            }
             setLabelHtml('label-name', (pack.labels.name || 'שם מלא') + ' <span class="text-teal-300" aria-hidden="true">*</span>');
             setLabel('label-title', pack.labels.title);
             setLabel('label-phone', pack.labels.phone);
@@ -2383,7 +2816,7 @@
             }
             document.querySelectorAll('[data-ats-badge]').forEach((el) => {
                 el.textContent = lang === 'en'
-                    ? 'Readable structure for ATS screening'
+                    ? 'Readable by screening systems too'
                     : 'קריא גם למערכות סינון';
             });
             if (typeof applyCvI18nAi === 'function') applyCvI18nAi();
@@ -2447,7 +2880,6 @@
                     if (short[key]) el.textContent = short[key];
                 });
             }
-            if (typeof applyPhotoPresence === 'function') applyPhotoPresence();
         }
 
         function snapshotCvFields() {
@@ -2792,24 +3224,7 @@
             return window.QCPhrases || {};
         }
 
-        function requestCvLang(lang) {
-            const next = lang === 'en' ? 'en' : 'he';
-            const prev = window.QCCvLang === 'en' ? 'en' : 'he';
-            if (next === prev) return;
-            const pack = CV_I18N[prev] || CV_I18N.he || {};
-            const msg = next === 'en'
-                ? (pack.langSwitchToEnConfirm || (prev === 'en'
-                    ? 'Switching to English will delete what you\'ve written. Continue?'
-                    : 'מעבר לשפה האנגלית ינקה את הטופס הנוכחי. מאשר?'))
-                : (pack.langSwitchToHeConfirm || (prev === 'en'
-                    ? 'Switching to Hebrew will delete what you\'ve written. Continue?'
-                    : 'מעבר לשפה העברית ינקה את הטופס הנוכחי. מאשר?'));
-            if (!window.confirm(msg)) return;
-            // Clear current inputs, then switch UI/placeholders to the new language.
-            // Keep QCDraft save path intact via resetForm + setCvLang.
-            resetForm();
-            setCvLang(next);
-        }
+        function requestCvLang(lang){setCvLang(lang==='en'?'en':'he');}
 
         function setCvLang(lang, opts) {
             const next = lang === 'en' ? 'en' : 'he';
@@ -2938,7 +3353,6 @@
                 btn.disabled = !show;
                 btn.setAttribute('aria-disabled', show ? 'false' : 'true');
             }
-            applyPhotoPresence();
         }
         window.syncPhotoFieldVisibility = syncPhotoFieldVisibility;
         window.layoutSupportsPhoto = layoutSupportsPhoto;
@@ -5046,10 +5460,6 @@
                 if (input) input.value = '';
             }
             if (window.QCDraft && typeof QCDraft.clear === 'function') QCDraft.clear();
-            const jobAd = document.getElementById('in-job-ad');
-            if (jobAd) jobAd.value = '';
-            const matchOut = document.getElementById('job-match-result');
-            if (matchOut) matchOut.innerHTML = '';
             refreshSectionEditors();
             if (window.QCCoverLetter && typeof QCCoverLetter.render === 'function') QCCoverLetter.render();
             updateCV();
@@ -5229,8 +5639,8 @@
         }
 
         /* v10: offsetTop is relative to the page (includes header/progress
-           chrome), so using it as formCol.scrollTop overshot the target.
-           Rect math is exact. */
+           chrome), so using it as formCol.scrollTop overshot the target by
+           ~550px and the fields looked stuck off-screen. Rect math is exact. */
         function formColScrollTopFor(formCol, target, pad) {
             var colRect = formCol.getBoundingClientRect();
             var targetRect = target.getBoundingClientRect();
@@ -5457,22 +5867,22 @@
             if (bit instanceof HTMLElement) bit.style.pointerEvents = 'auto';
         }
 
-        function typedFormPhone() {
-            const raw = String((document.getElementById('in-phone') || {}).value || '');
-            const digits = phoneDigits(raw);
-            if (digits.length < 9 || digits === '0501234567' || digits === '501234567') return '';
-            return raw.trim();
-        }
-
         function prefillCheckoutContact() {
             const el = document.getElementById('checkout-contact');
             if (!(el instanceof HTMLInputElement)) return;
-            const phone = typedFormPhone();
+            const phone = readCvFormPhone();
             if (phone) el.value = phone;
-            el.classList.add('sr-only');
-            el.classList.remove('is-visible');
-            el.setAttribute('tabindex', '-1');
-            el.setAttribute('aria-hidden', 'true');
+            const hasPhone = phoneDigits(el.value).length >= 9;
+            el.classList.toggle('sr-only', hasPhone);
+            el.classList.toggle('is-visible', !hasPhone);
+            if (hasPhone) {
+                el.setAttribute('tabindex', '-1');
+                el.setAttribute('aria-hidden', 'true');
+            } else {
+                el.removeAttribute('tabindex');
+                el.setAttribute('aria-hidden', 'false');
+                el.placeholder = 'מספר טלפון לזיהוי ההעברה';
+            }
         }
 
         function isQcPaidSession() {
@@ -5509,16 +5919,10 @@
         }
 
         function openPaymentModal() {
+            if (!guardCheckout()) return;
+            // 30-day paid session: same success screen as after first payment, without Bit.
             if (isQcPaidSession()) {
                 openPaidSessionDownloadModal();
-                return;
-            }
-            if (!guardCheckout()) return;
-            if (!typedFormPhone()) {
-                showStudioToast('מלאו מספר טלפון בשדה הטלפון בטופס הפרטים. אין צורך להוסיף אותו בחלון התשלום.');
-                applyStudioStep(2, { silent: true });
-                const phone = document.getElementById('in-phone');
-                if (phone && typeof phone.focus === 'function') phone.focus();
                 return;
             }
             const el = document.getElementById('payment-modal');
@@ -5780,64 +6184,24 @@
             if (typeof syncAccentResetControl === 'function') syncAccentResetControl();
         }
 
-        function photoPack() {
-            return CV_I18N[window.QCCvLang === 'en' ? 'en' : 'he'] || {};
-        }
-
-        function showChosenPhoto(dataUrl) {
-            const img = document.getElementById('out-photo');
-            const fallback = document.getElementById('out-photo-fallback');
-            window.QCPhotoDataUrl = dataUrl || '';
-            window.QCPhotoHidden = false;
-            if (img && dataUrl) {
-                img.src = dataUrl;
-                img.hidden = false;
-                img.alt = getVal('in-name') || 'Profile photo';
-            }
-            if (fallback) fallback.style.display = dataUrl ? 'none' : '';
-            applyPhotoPresence();
-        }
-
-        function compressPhotoFile(file, done) {
-            const reader = new FileReader();
-            reader.onload = () => {
-                const src = String(reader.result || '');
-                const img = new Image();
-                img.onload = () => {
-                    const max = 640;
-                    const scale = Math.min(1, max / Math.max(img.width || 1, img.height || 1));
-                    const canvas = document.createElement('canvas');
-                    canvas.width = Math.max(1, Math.round((img.width || 1) * scale));
-                    canvas.height = Math.max(1, Math.round((img.height || 1) * scale));
-                    const ctx = canvas.getContext('2d');
-                    if (!ctx) {
-                        done(src);
-                        return;
-                    }
-                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-                    let url = canvas.toDataURL('image/jpeg', 0.72);
-                    if (url.length > 180000) url = canvas.toDataURL('image/jpeg', 0.5);
-                    done(url);
-                };
-                img.onerror = () => done(src);
-                img.src = src;
-            };
-            reader.onerror = () => done('');
-            reader.readAsDataURL(file);
-        }
-
         function onPhotoChange(e) {
             const file = e?.target && e.target.files ? e.target.files[0] : null;
             const status = document.getElementById('photo-file-status');
-            const pack = photoPack();
+            const pack = CV_I18N[window.QCCvLang === 'en' ? 'en' : 'he'] || {};
             if (status) status.textContent = file ? file.name : (pack.photoNone || 'לא נבחר קובץ');
-            if (!file) return;
-            if (window.QCDummy) QCDummy.dirty = true;
-            compressPhotoFile(file, (url) => {
-                if (!url) return;
-                showChosenPhoto(url);
+            const img = document.getElementById('out-photo');
+            const fallback = document.getElementById('out-photo-fallback');
+            if (!file || !img) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+                img.src = String(reader.result || '');
+                window.QCPhotoDataUrl = String(reader.result || '');
+                img.hidden = false;
+                img.alt = getVal('in-name') || 'Profile photo';
+                if (fallback) fallback.style.display = 'none';
                 if (window.QCDraft) QCDraft.save();
-            });
+            };
+            reader.readAsDataURL(file);
         }
 
         function clearPhoto() {
@@ -5851,65 +6215,10 @@
             if (fallback) fallback.style.display = '';
             if (input) input.value = '';
             window.QCPhotoDataUrl = '';
-            window.QCPhotoHidden = false;
             const status = document.getElementById('photo-file-status');
-            const pack = photoPack();
-            if (status) status.textContent = pack.photoNone || 'לא נבחר קובץ';
-            applyPhotoPresence();
+            const pack = CV_I18N[window.QCCvLang === 'en' ? 'en' : 'he'] || {};
+            if (status && !window.QCPhotoDataUrl) status.textContent = pack.photoNone || 'לא נבחר קובץ';
         }
-
-        function applyPhotoPresence() {
-            const hidden = !!window.QCPhotoHidden;
-            ['cv-target', 'cv-target-page2'].forEach((id) => {
-                const el = document.getElementById(id);
-                if (el) el.classList.toggle('cv-no-photo', hidden);
-            });
-            const btn = document.getElementById('btn-photo-remove');
-            const pack = photoPack();
-            const show = typeof layoutSupportsPhoto === 'function' && layoutSupportsPhoto();
-            if (btn) {
-                btn.hidden = !show;
-                btn.textContent = hidden
-                    ? (pack.photoShow || 'הצג תמונה')
-                    : (pack.photoRemove || 'הסר תמונה');
-                btn.classList.toggle('is-restore', hidden);
-            }
-        }
-        window.applyPhotoPresence = applyPhotoPresence;
-
-        function togglePhotoPresence() {
-            if (typeof layoutSupportsPhoto === 'function' && !layoutSupportsPhoto()) return;
-            const pack = photoPack();
-            if (window.QCPhotoHidden) {
-                window.QCPhotoHidden = false;
-                const status = document.getElementById('photo-file-status');
-                if (status && !window.QCPhotoDataUrl) status.textContent = pack.photoNone || 'לא נבחר קובץ';
-            } else {
-                const img = document.getElementById('out-photo');
-                const fallback = document.getElementById('out-photo-fallback');
-                const input = document.getElementById('in-photo');
-                if (img) {
-                    img.removeAttribute('src');
-                    img.hidden = true;
-                }
-                if (fallback) fallback.style.display = '';
-                if (input) input.value = '';
-                window.QCPhotoDataUrl = '';
-                window.QCPhotoHidden = true;
-                const status = document.getElementById('photo-file-status');
-                if (status) status.textContent = pack.photoRemoved || 'התמונה הוסרה מהתצוגה';
-            }
-            if (window.QCDummy) QCDummy.dirty = true;
-            applyPhotoPresence();
-            if (window.QCDraft) QCDraft.save();
-        }
-        window.togglePhotoPresence = togglePhotoPresence;
-
-        function saveCvForm() {
-            if (window.QCDummy) QCDummy.dirty = true;
-            if (window.QCDraft && typeof QCDraft.save === 'function') QCDraft.save();
-        }
-        window.saveCvForm = saveCvForm;
 
         function templateDisplayTitle(tpl, lang) {
             if (!tpl) return '';
@@ -6169,9 +6478,7 @@
 
         function setPhrasesActionsVisible(on) {
             const actions = document.getElementById('phrases-actions');
-            if (!actions) return;
-            actions.hidden = !on;
-            actions.classList.toggle('hidden', !on);
+            if (actions) actions.classList.toggle('hidden', !on);
         }
 
         function rememberPhraseTarget(el) {
@@ -6181,13 +6488,9 @@
 
         function activePhraseField() {
             const active = document.activeElement;
-            if (active && active.id === 'in-summary') {
-                lastPhraseTargetId = 'in-summary';
+            if (active && (active.id === 'in-summary' || active.id === 'in-experience')) {
+                lastPhraseTargetId = active.id;
                 return active;
-            }
-            if (active && (active.id === 'in-experience' || (active.matches && active.matches('[data-job-desc], [data-job-field="description"]')))) {
-                lastPhraseTargetId = 'in-experience';
-                return formField('in-experience');
             }
             return formField(lastPhraseTargetId) || formField('in-experience') || formField('in-summary');
         }
@@ -6263,11 +6566,11 @@
                 'in-experience': example.experience,
                 'in-education': example.education,
                 'in-military': example.military,
-                'in-skills': example.skills,
-                'in-languages': example.languages,
                 'in-projects': example.projects,
                 'in-certifications': example.certifications,
-                'in-volunteering': example.volunteering
+                'in-volunteering': example.volunteering,
+                'in-skills': example.skills,
+                'in-languages': example.languages
             };
         }
 
@@ -6280,22 +6583,13 @@
             const map = roleExampleMap(example);
             Object.keys(map).forEach((id) => {
                 const el = formField(id);
-                if (!el || map[id] == null) return;
-                const next = map[id];
+                if (!el) return;
+                const next = map[id] == null ? '' : map[id];
                 if (!replace && String(el.value || '').trim()) return;
                 el.value = next;
             });
             if (typeof hydrateLanguagePicker === 'function') hydrateLanguagePicker();
             if (typeof hydrateSkillPicker === 'function') hydrateSkillPicker();
-            if (window.QCExperience && typeof QCExperience.refresh === 'function') {
-                QCExperience.refresh({ replaceFromRaw: true, wipeEmpty: true });
-            }
-            if (window.QCEducation && typeof QCEducation.refresh === 'function') {
-                QCEducation.refresh({ replaceFromRaw: true, wipeEmpty: true });
-            }
-            if (window.QCMilitary && typeof QCMilitary.refresh === 'function') {
-                QCMilitary.refresh({ replaceFromRaw: true, wipeEmpty: true });
-            }
             renderPhraseChips();
             updateCV();
             QCDraft.save();
@@ -6317,33 +6611,15 @@
             if (!trimmed) return;
             if (el.id === 'in-summary') {
                 el.value = el.value.trim() ? el.value.replace(/\s+$/, '') + ' ' + trimmed : trimmed;
-                rememberPhraseTarget(el);
-                el.focus();
-                updateCV();
-                QCDraft.save();
-                return;
+            } else {
+                const prefix = el.value.trim() ? '\n• ' : '• ';
+                el.value = el.value + prefix + trimmed;
             }
-            const active = document.activeElement;
-            const desc = (active && active.matches && active.matches('[data-job-desc], [data-job-field="description"]'))
-                ? active
-                : document.querySelector('#experience-items [data-job-desc], #experience-items [data-job-field="description"]');
-            if (desc) {
-                const prefix = desc.value.trim() ? '\n• ' : '• ';
-                desc.value = desc.value + prefix + trimmed;
-                desc.dispatchEvent(new Event('input', { bubbles: true }));
-                lastPhraseTargetId = 'in-experience';
-                desc.focus();
-                updateCV();
-                QCDraft.save();
-                return;
-            }
-            const prefix = el.value.trim() ? '\n• ' : '• ';
-            el.value = el.value + prefix + trimmed;
             rememberPhraseTarget(el);
             el.focus();
             updateCV();
-            if (window.QCExperience && typeof QCExperience.refresh === 'function') {
-                QCExperience.refresh({ replaceFromRaw: true });
+            if (el.id === 'in-experience' && window.QCExperience && typeof QCExperience.refresh === 'function') {
+                QCExperience.refresh();
             }
             QCDraft.save();
         }
@@ -6710,8 +6986,7 @@
                 setPreviewBg('bg-preview-white', null, { silent: true });
                 markTemplateCards(layoutId);
             }
-            showStudio({ keepStep: true });
-            applyStudioStep(2, { silent: true });
+            showStudio();
         }
 
         function applyPresetFromQuery() {

@@ -8,9 +8,9 @@ import { ORDER_CONFIRM_HMAC_SECRET } from "./orderConfirmSecret.js";
 
 const TABLE = "orders";
 const ACCESS_DAYS = 30;
-const PUBLIC_URL = "https://ywzylohuyppykhzfscnz.supabase.co";
+const PUBLIC_URL = "https://YOUR_PROJECT.supabase.co";
 const PUBLIC_ANON_KEY =
-  "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inl3enlsb2h1eXBweWtoemZzY256Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODkxOTA2NjksImV4cCI6MjEwNDc2NjY2OX0.h1g9JtmB6QTSlbFOPIuB9frDy6YOETArEVkLtkFh3ag";
+  "REDACTED_SUPABASE_ANON_KEY";
 const PUBLIC_SELECT = "order_id,status,confirm,exp_date";
 
 function envValue(name) {
@@ -34,9 +34,7 @@ function anonKey() {
 }
 
 export function isSupabaseConfigured() {
-  const url = supabaseUrl();
-  if (!url || url.includes("ywzylohuyppykhzfscnz.supabase.co")) return false;
-  return Boolean(serviceRoleKey() || anonKey());
+  return Boolean(supabaseUrl() && (serviceRoleKey() || anonKey()));
 }
 
 function writeConfig() {
@@ -287,7 +285,6 @@ async function confirmViaSignedRpc(order, approve) {
  * Insert or merge the order row (phone, name, dates, confirm).
  */
 export async function upsertSupabaseOrder(order, patch = {}) {
-  if (!isSupabaseConfigured()) return { ok: false, skipped: true, error: "not_configured" };
   const payload = payloadFromOrder(order, patch);
   if (!payload.order_id) return { ok: false, error: "missing_order_id" };
 
@@ -339,7 +336,6 @@ export async function upsertSupabaseOrder(order, patch = {}) {
  * Match order_id first, then phone if the snapshot has it.
  */
 export async function setSupabaseConfirm(order, confirmRaw) {
-  if (!isSupabaseConfigured()) return { ok: false, skipped: true, error: "not_configured" };
   const confirm = normalizeConfirm(confirmRaw);
   const orderId = String(order?.order_id || "").trim().toUpperCase();
   const phone = String(order?.phone || "").trim();

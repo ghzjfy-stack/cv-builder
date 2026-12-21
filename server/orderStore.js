@@ -7,7 +7,6 @@
 import { promises as fs } from "node:fs";
 import path from "node:path";
 import { kvGet, kvIsRemote, kvSet, kvSetNx } from "./kv.js";
-import { paidOrderEntry, paidRecordFromLog, rememberPaidOrder } from "./paidOrderLog.js";
 
 const memory = new Map();
 const TMP_FILE = path.join("/tmp", "quickcv-manual-orders.json");
@@ -90,21 +89,6 @@ export function orderStorageMode() {
   return kvIsRemote() ? "kv" : "memory";
 }
 
-async function paidFromSharedLog(key, local) {
-  if (kvIsRemote() || !String(key || "").startsWith("qc:manual:")) return local ?? null;
-  if (local && local.status === "PAID" && local.unlock_token) return local;
-  try {
-    const entry = await paidOrderEntry(String(key).replace(/^qc:manual:/, ""));
-    if (!entry) return local ?? null;
-    const paid = paidRecordFromLog(String(key).replace(/^qc:manual:/, ""), entry);
-    memorySet(key, paid, 24 * 3600);
-    return paid;
-  } catch (err) {
-    console.warn("[quickcv] paid log read failed:", err?.message || err);
-    return local ?? null;
-  }
-}
-
 export async function orderGet(key) {
   if (kvIsRemote()) {
     try {
@@ -118,9 +102,6 @@ export async function orderGet(key) {
     }
   }
   const local = memoryGet(key);
-  if (local != null && local.status === "PAID" && local.unlock_token) return local;
-  const shared = await paidFromSharedLog(key, local);
-  if (shared != null) return shared;
   if (local != null) return local;
   return tmpGet(key);
 }
@@ -133,12 +114,6 @@ export async function orderSet(key, value, ttlSec) {
       await kvSet(key, value, ttlSec);
     } catch (err) {
       console.warn("[quickcv] KV set failed, kept local store:", err?.message || err);
-    }
-  } else if (value && value.status === "PAID" && value.order_id && !value.reserved) {
-    try {
-      await rememberPaidOrder(value);
-    } catch (err) {
-      console.warn("[quickcv] paid log write failed:", err?.message || err);
     }
   }
   return true;

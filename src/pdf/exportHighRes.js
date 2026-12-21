@@ -148,7 +148,6 @@ function setSpinner(on) {
     });
   }
   if (closeBtn && !busy) closeBtn.classList.add("hidden");
-
   const el = document.getElementById("pdf-spinner");
   if (el) {
     el.classList.toggle("hidden", !busy);
@@ -156,7 +155,7 @@ function setSpinner(on) {
   }
   const lead = document.getElementById("pdf-spin-lead");
   if (lead && busy) {
-    const mobile = isMobileUa();
+    const mobile = /iPhone|iPad|iPod|Android|Mobile/i.test(navigator.userAgent || "");
     lead.textContent = mobile
       ? window.QCCvLang === "en"
         ? "Preparing your PDF — keep this screen open"
@@ -184,118 +183,6 @@ function setSpinner(on) {
       delete btn.dataset.pdfLabel;
     }
   });
-}
-
-function sliceCssFunction(value, start) {
-  let i = start;
-  while (i < value.length && value[i] !== "(") i += 1;
-  if (value[i] !== "(") return "";
-  let depth = 0;
-  for (let j = i; j < value.length; j += 1) {
-    if (value[j] === "(") depth += 1;
-    else if (value[j] === ")") {
-      depth -= 1;
-      if (depth === 0) return value.slice(start, j + 1);
-    }
-  }
-  return "";
-}
-
-function replaceModernColorFns(value, resolve) {
-  const re = /color-mix\(|oklch\(|oklab\(|\blab\(|\blch\(|color\(/gi;
-  let out = "";
-  let last = 0;
-  let match;
-  while ((match = re.exec(value))) {
-    const fn = sliceCssFunction(value, match.index);
-    if (!fn) break;
-    out += value.slice(last, match.index) + resolve(fn);
-    last = match.index + fn.length;
-    re.lastIndex = last;
-  }
-  return out + value.slice(last);
-}
-
-function classicColor(color) {
-  const raw = String(color || "").trim();
-  const modern = raw.match(/^color\(\s*srgb\s+([0-9.]+)\s+([0-9.]+)\s+([0-9.]+)(?:\s*\/\s*([0-9.]+))?\s*\)$/i);
-  if (!modern) {
-    if (/^rgba?\(/i.test(raw) || /^#[0-9a-f]{3,8}$/i.test(raw)) return raw;
-    return "";
-  }
-  const channel = (n) => Math.max(0, Math.min(255, Math.round(parseFloat(n) * 255)));
-  const r = channel(modern[1]);
-  const g = channel(modern[2]);
-  const b = channel(modern[3]);
-  const alpha = modern[4] == null ? 1 : parseFloat(modern[4]);
-  if (!Number.isFinite(alpha) || alpha >= 0.999) return `rgb(${r}, ${g}, ${b})`;
-  return `rgba(${r}, ${g}, ${b}, ${Math.round(alpha * 1000) / 1000})`;
-}
-
-function resolvedPaint(doc, ref, value) {
-  const probe = doc.createElement("span");
-  probe.setAttribute("aria-hidden", "true");
-  probe.style.cssText =
-    "position:absolute;left:-9999px;top:0;width:4px;height:4px;background-color:" +
-    value +
-    " !important;color:" +
-    value +
-    " !important;";
-  (ref || doc.body).appendChild(probe);
-  const view = doc.defaultView || window;
-  const cs = view.getComputedStyle(probe);
-  const bg = classicColor(cs.backgroundColor);
-  const fg = classicColor(cs.color);
-  probe.remove();
-  const usable = (color) => color && color !== "rgba(0, 0, 0, 0)" && color !== "transparent";
-  if (usable(bg)) return bg;
-  if (usable(fg)) return fg;
-  return "transparent";
-}
-
-/**
- * html2canvas 1.4 throws on color-mix()/color().
- * Swap those values for computed rgb, then restore so the live preview keeps accent mixing.
- */
-function rewriteModernColors(doc, ref) {
-  const backups = [];
-  const seen = new Set();
-  const visit = (rules) => {
-    if (!rules || seen.has(rules)) return;
-    seen.add(rules);
-    for (let i = 0; i < rules.length; i += 1) {
-      const rule = rules[i];
-      if (rule.cssRules) visit(rule.cssRules);
-      if (!rule.style) continue;
-      for (let j = 0; j < rule.style.length; j += 1) {
-        const prop = rule.style[j];
-        const val = rule.style.getPropertyValue(prop);
-        if (!/color-mix\(|oklch\(|oklab\(|\blab\(|\blch\(|color\(/i.test(val)) continue;
-        const priority = rule.style.getPropertyPriority(prop);
-        const next = replaceModernColorFns(val, (fn) => resolvedPaint(doc, ref, fn));
-        if (!next || next === val) continue;
-        backups.push({ rule, prop, val, priority });
-        rule.style.setProperty(prop, next, priority);
-      }
-    }
-  };
-  for (const sheet of Array.from(doc.styleSheets || [])) {
-    try {
-      visit(sheet.cssRules);
-    } catch {
-      /* cross-origin sheet */
-    }
-  }
-  return () => {
-    for (let i = backups.length - 1; i >= 0; i -= 1) {
-      const item = backups[i];
-      try {
-        item.rule.style.setProperty(item.prop, item.val, item.priority);
-      } catch {
-        /* sheet may already be gone */
-      }
-    }
-  };
 }
 
 function flattenUnsupportedColors(root, view) {
@@ -472,21 +359,21 @@ function lockCaptureSheetHeight(host) {
     Math.ceil(sheet.offsetHeight || 0),
   );
 
-  // A few pixels of rail padding stay on page 1. Real extra jobs continue on page 2.
-  const slack = premium ? 36 : classic ? 8 : 16;
-  const fitsOne = contentH <= A4_CSS_H + slack;
+  // Executive Split is always a single A4 sheet. Classic must not clip with slack —
+  // tiny overflow used to chop recommendations at the page edge.
+  // Other sidebar layouts get a small slack so measurement noise does not spawn a blank stub page 2.
+  const slack = premium ? 220 : classic ? 0 : 12;
+  const fitsOne = premium || classic || contentH <= A4_CSS_H + slack;
   const needed = fitsOne ? A4_CSS_H : contentH;
 
   sheet.style.minHeight = `${needed}px`;
   sheet.style.height = `${needed}px`;
   sheet.style.maxHeight = fitsOne ? `${needed}px` : "none";
-  sheet.style.overflow = fitsOne ? "hidden" : "visible";
+  sheet.style.overflow = "hidden";
   host.style.minHeight = `${needed}px`;
   host.style.height = fitsOne ? `${needed}px` : "auto";
   host.style.maxHeight = fitsOne ? `${needed}px` : "none";
   host.style.overflow = fitsOne ? "hidden" : "visible";
-  host.dataset.qcPages = fitsOne ? "1" : "multi";
-  host.classList.toggle("qc-multi-page", !fitsOne);
 
   if (sidebarish) {
     sheet.querySelectorAll(".cv-sidebar, .cv-sidebar-inner, .cv-main, .cv-columns, .cv-photo-block, #cv-header").forEach((el) => {
@@ -1065,21 +952,12 @@ function cleanupCapture() {
   host.removeAttribute("style");
 }
 
-function isAppleTouchDevice() {
-  const ua = navigator.userAgent || "";
-  if (/iP(hone|ad|od)/i.test(ua)) return true;
-  // iPadOS 13+ often reports as Macintosh desktop Safari.
-  if (/Macintosh/i.test(ua) && Number(navigator.maxTouchPoints || 0) > 1) return true;
-  return false;
-}
-
 function isMobileUa() {
-  if (isAppleTouchDevice()) return true;
-  return /Android|Mobile/i.test(navigator.userAgent || "");
+  return /iPhone|iPad|iPod|Android|Mobile/i.test(navigator.userAgent || "");
 }
 
 function isIOS() {
-  return isAppleTouchDevice();
+  return /iP(hone|ad|od)/i.test(navigator.userAgent || "");
 }
 
 /**
@@ -1101,23 +979,6 @@ async function downloadPdfBlob(blob, filename, pdf) {
 
   const url = URL.createObjectURL(blob);
   try {
-    // iPad/iPhone: the download attribute is unreliable — open the PDF viewer instead.
-    if (isIOS()) {
-      const opened = window.open(url, "_blank");
-      if (!opened) {
-        const a = document.createElement("a");
-        a.href = url;
-        a.target = "_blank";
-        a.rel = "noopener";
-        a.type = "application/pdf";
-        a.style.display = "none";
-        document.body.appendChild(a);
-        a.click();
-        setTimeout(() => a.remove(), 1500);
-      }
-      return "ios-viewer";
-    }
-
     const a = document.createElement("a");
     a.href = url;
     a.download = safeName;
@@ -1126,12 +987,12 @@ async function downloadPdfBlob(blob, filename, pdf) {
     a.style.display = "none";
     document.body.appendChild(a);
     a.click();
-    setTimeout(() => a.remove(), 1500);
+    a.remove();
     return "anchor";
   } catch {
     throw new Error("pdf-download-failed");
   } finally {
-    setTimeout(() => URL.revokeObjectURL(url), 120000);
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
   }
 }
 
@@ -1140,17 +1001,12 @@ export async function sharePdfFileOnly(blob, filename) {
   if (!blob || blob.size < 100) throw new Error("empty pdf");
   const safeName = shareSafeFilename(filename);
   const file = new File([blob], safeName, { type: "application/pdf" });
-  if (typeof navigator.canShare === "function" && navigator.canShare({ files: [file] })) {
-    try {
-      await navigator.share({ files: [file] });
-      return "shared";
-    } catch (err) {
-      if (err && err.name === "AbortError") throw err;
-      // NotAllowedError / InvalidStateError → fall through to viewer/download.
-    }
+  if (!(typeof navigator.canShare === "function" && navigator.canShare({ files: [file] }))) {
+    await downloadPdfBlob(blob, safeName, null);
+    return "download-fallback";
   }
-  await downloadPdfBlob(blob, safeName, null);
-  return "download-fallback";
+  await navigator.share({ files: [file] });
+  return "shared";
 }
 
 /** Immediate save helper for a fresh tap after the PDF was prepared. */
@@ -1163,11 +1019,7 @@ export async function savePdfFileOnly(blob, filename) {
       return await sharePdfFileOnly(blob, safeName);
     } catch (err) {
       if (err && err.name === "AbortError") return "aborted";
-      try {
-        return await downloadPdfBlob(blob, safeName, null);
-      } catch {
-        throw err;
-      }
+      /* fall through to anchor */
     }
   }
   return downloadPdfBlob(blob, safeName, null);
@@ -1251,6 +1103,7 @@ function overlayPdfLinks(pdf, links, pageTopPx, pageBottomPx, sx, sy, pxPerMm, m
 }
 
 function isCanvasRegionBlank(canvas, y0, height) {
+  if (isMobileUa()) return false;
   const h = Math.min(canvas.height - y0, Math.max(0, Math.ceil(height)));
   if (h <= 0) return true;
   const ctx = canvas.getContext("2d");
@@ -1301,6 +1154,7 @@ function clampCanvasToPageBounds(canvas) {
 
 /** True when leftover pixels are only a dark sidebar strip (blank stub page 2). */
 function isSidebarStubSlice(canvas, y0, height) {
+  if (isMobileUa()) return false;
   const h = Math.min(canvas.height - y0, Math.max(0, Math.ceil(height)));
   if (h <= 0) return true;
   const ctx = canvas.getContext("2d");
@@ -1416,25 +1270,25 @@ async function captureToCanvas(el) {
     };
   }
 
-  const restoreColors = rewriteModernColors(document, document.getElementById("cv-target") || document.body);
   try {
     await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
     fitClassicCaptureToOnePage(el);
     lockCaptureSheetHeight(el);
     let linkMeta = measureLinks(el);
     const sheet = el.querySelector?.(".cv-print-sheet");
+    const premium = sheet instanceof HTMLElement && sheet.classList.contains("layout-premium");
     const lockedH =
       sheet instanceof HTMLElement ? Math.ceil(parseFloat(sheet.style.height) || sheet.offsetHeight || 0) : 0;
     const width = Math.max(A4_CSS_PX, Math.ceil(el.offsetWidth || el.scrollWidth || A4_CSS_PX));
-    const height = Math.max(
-      A4_CSS_H,
-      lockedH || Math.ceil(el.offsetHeight || el.scrollHeight || 1),
-    );
+    const height = premium
+      ? A4_CSS_H
+      : Math.max(
+          A4_CSS_H,
+          lockedH || Math.ceil(el.offsetHeight || el.scrollHeight || 1),
+        );
     // ~150–160 DPI is enough for crisp A4 resumes; higher scale makes export feel stuck.
-    // iPad Safari is especially memory-sensitive — keep scale lower there.
     const mobile = isMobileUa();
-    const apple = isAppleTouchDevice();
-    const scale = Math.min(apple ? 1.25 : mobile ? 1.5 : 2, MAX_CANVAS / width, MAX_CANVAS / height);
+    const scale = Math.min(mobile ? 1.25 : 2, MAX_CANVAS / width, MAX_CANVAS / height);
 
     const canvas = await withTimeout(
       html2canvas(el, {
@@ -1482,30 +1336,31 @@ async function captureToCanvas(el) {
               const fullBleed = isFullBleedLayout(sheet) || isSidebarLayout(sheet);
               const premium = sheet.classList.contains("layout-premium");
               sheet.style.minHeight = A4_CSS_H + "px";
-              sheet.style.height = "auto";
-              sheet.style.maxHeight = "none";
-              sheet.style.overflow = "visible";
+              sheet.style.height = A4_CSS_H + "px";
+              sheet.style.maxHeight = premium || fullBleed ? A4_CSS_H + "px" : "none";
+              sheet.style.overflow = fullBleed || premium ? "hidden" : "visible";
               sheet.style.transform = "none";
               if (fullBleed || premium) sheet.style.padding = "0";
-            }
-            prepareCaptureRoot(host, doc.defaultView);
-            lockCaptureSheetHeight(host);
-            if (sheet instanceof HTMLElement && sheet.classList.contains("layout-premium")) {
-              const multi = host.dataset.qcPages === "multi";
-              if (!multi) {
-                sheet.style.height = A4_CSS_H + "px";
-                sheet.style.maxHeight = A4_CSS_H + "px";
-                sheet.style.overflow = "hidden";
+              if (premium) {
                 host.style.height = A4_CSS_H + "px";
                 host.style.maxHeight = A4_CSS_H + "px";
                 host.style.overflow = "hidden";
               }
+            }
+            prepareCaptureRoot(host, doc.defaultView);
+            lockCaptureSheetHeight(host);
+            if (sheet instanceof HTMLElement && sheet.classList.contains("layout-premium")) {
+              sheet.style.height = A4_CSS_H + "px";
+              sheet.style.maxHeight = A4_CSS_H + "px";
+              sheet.style.overflow = "hidden";
+              host.style.height = A4_CSS_H + "px";
+              host.style.maxHeight = A4_CSS_H + "px";
+              host.style.overflow = "hidden";
               ensurePremiumSidebarFooter(sheet);
             }
             const cloned = measureLinks(host);
             if (cloned.links.length) linkMeta = cloned;
           }
-          rewriteModernColors(doc, host instanceof HTMLElement ? host : doc.body);
         },
       }),
       40000,
@@ -1513,37 +1368,25 @@ async function captureToCanvas(el) {
     );
     return { canvas, ...linkMeta };
   } finally {
-    restoreColors();
     if (prevDir == null) html.removeAttribute("dir");
     else html.setAttribute("dir", prevDir);
     html.style.direction = prevDirStyle;
   }
 }
 
-function stampFreeWatermark(host) {
-  const sheet = host.querySelector(".cv-print-sheet") || host.firstElementChild;
-  if (!(sheet instanceof HTMLElement)) return;
-  const english = sheet.classList.contains("cv-lang-en");
-  if (getComputedStyle(sheet).position === "static") sheet.style.position = "relative";
-  const diag = document.createElement("div");
-  diag.setAttribute("aria-hidden", "true");
-  diag.textContent = "QuickCV";
-  diag.style.cssText = "position:absolute;top:46%;left:50%;transform:translate(-50%,-50%) rotate(-18deg);font-size:64px;font-weight:900;letter-spacing:2px;color:rgba(4,120,87,.10);z-index:4;pointer-events:none;white-space:nowrap;font-family:Rubik,Arial,sans-serif";
-  sheet.appendChild(diag);
-  const mark = document.createElement("div");
-  mark.setAttribute("aria-hidden", "true");
-  mark.textContent = english
-    ? "Created with QuickCV  ·  www.quickcv.co.il"
-    : "נוצר ב-QuickCV  ·  www.quickcv.co.il";
-  mark.style.cssText =
-    "position:absolute;left:0;right:0;bottom:0;z-index:6;text-align:center;font-size:14px;font-weight:800;letter-spacing:.02em;color:#fff;background:#047857;padding:11px 16px 12px;pointer-events:none;font-family:Rubik,Arial,sans-serif;direction:" + (english ? "ltr" : "rtl");
-  sheet.appendChild(mark);
-}
+export async function exportHighResPdf(opts = {}) {
+  const free = !!opts.free;
+  if (!free && !isUnlocked()) {
+    throw new Error("payment required");
+  }
+  if (window.__qcPdfBusy) {
+    const started = Number(window.__qcPdfBusyAt || 0);
+    const lockMs = isMobileUa() ? 45000 : 90000;
+    if (started && Date.now() - started < lockMs) return;
+    setSpinner(false);
+  }
+  const download = opts.download !== false;
 
-let exportJob = null;
-let exportJobFree = false;
-
-async function buildHighResPdf(free = false) {
   if (!free) {
     document.getElementById("cv-preview-wrapper")?.classList.add("paid");
     document.body.classList.add("paid");
@@ -1562,25 +1405,35 @@ async function buildHighResPdf(free = false) {
     const b = document.getElementById("pdf-spin-close");
     if (b) b.classList.remove("hidden");
     const lead = document.getElementById("pdf-spin-lead");
-    if (lead) {
-      lead.textContent = window.QCCvLang === "en"
-        ? "Taking longer than usual — you can close and try again."
-        : "לוקח יותר מהרגיל — אפשר לסגור ולנסות שוב.";
-    }
+    if (lead) lead.textContent = window.QCCvLang === "en" ? "Taking longer than usual — you can close and try again." : "לוקח יותר מהרגיל — אפשר לסגור ולנסות שוב.";
   }, 12000);
   const hardLimit = setTimeout(() => {
     if (window.__qcPdfBusy && window.__qcPdfGen === gen) setSpinner(false);
   }, isMobileUa() ? 35000 : 60000);
   const host = prepareCaptureClone();
   if (!host) {
-    clearTimeout(slowTimer);
     clearTimeout(hardLimit);
     setSpinner(false);
     throw new Error("missing cv-target");
   }
-  if (free) stampFreeWatermark(host);
 
   try {
+    const addFreeLabel = (labelHost) => {
+      const sheetEl = labelHost.querySelector(".cv-print-sheet");
+      if (sheetEl) {
+        if (getComputedStyle(sheetEl).position === "static") sheetEl.style.position = "relative";
+        const en = window.QCCvLang === "en";
+        const diag = document.createElement("div");
+        diag.textContent = "QuickCV";
+        diag.style.cssText = "position:absolute;top:46%;left:50%;transform:translate(-50%,-50%) rotate(-18deg);font-size:64px;font-weight:900;letter-spacing:2px;color:rgba(4,120,87,.10);z-index:4;pointer-events:none;white-space:nowrap;font-family:Rubik,Arial,sans-serif";
+        sheetEl.appendChild(diag);
+        const tag = document.createElement("div");
+        tag.textContent = en ? "Created with QuickCV  ·  www.quickcv.co.il" : "נוצר ב-QuickCV  ·  www.quickcv.co.il";
+        tag.style.cssText = "position:absolute;bottom:0;left:0;right:0;text-align:center;font-size:14px;font-weight:800;letter-spacing:.02em;color:#fff;background:#047857;padding:11px 16px 12px;z-index:5;pointer-events:none;font-family:Rubik,Arial,sans-serif;direction:" + (en ? "ltr" : "rtl");
+        sheetEl.appendChild(tag);
+      }
+    };
+    if (free) addFreeLabel(host);
     await waitForCvFonts();
     await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
     fitClassicCaptureToOnePage(host);
@@ -1606,10 +1459,11 @@ async function buildHighResPdf(free = false) {
       marginMm,
     });
 
-    if (!free && typeof window.QCCoverLetter?.enabled === "function" && window.QCCoverLetter.enabled()) {
+    if (typeof window.QCCoverLetter?.enabled === "function" && window.QCCoverLetter.enabled()) {
       window.QCCoverLetter.render?.();
       const letterHost = prepareCaptureClone("cl-target");
       if (letterHost) {
+        if (free) addFreeLabel(letterHost);
         const letterCap = await withTimeout(captureToCanvas(letterHost), 25000, "pdf-letter-timeout");
         if (letterCap.canvas?.width) {
           addCanvasPages(pdf, letterCap.canvas, letterCap.links, letterCap.width, letterCap.height, {
@@ -1620,7 +1474,7 @@ async function buildHighResPdf(free = false) {
       }
     }
 
-    const filename = fileBase() + ".pdf";
+    const filename = fileBase() + (free ? "_QuickCV" : "") + ".pdf";
     const blob = pdf.output("blob");
     if (!blob || blob.size < 100) throw new Error("empty pdf");
 
@@ -1629,6 +1483,9 @@ async function buildHighResPdf(free = false) {
     setSpinner(false);
     clearTimeout(hardLimit);
 
+    if (download) {
+      await downloadPdfBlob(blob, filename, pdf);
+    }
     return { blob, filename };
   } catch (err) {
     cleanupCapture();
@@ -1642,43 +1499,7 @@ async function buildHighResPdf(free = false) {
   }
 }
 
-export async function exportHighResPdf(opts = {}) {
-  const free = opts.free === true;
-  if (!free && !isUnlocked()) {
-    throw new Error("payment required");
-  }
-  const download = opts.download !== false;
-
-  // Coalesce concurrent taps of the same mode: wait for the in-flight capture instead of returning empty.
-  // A free watermarked job must not reuse a paid capture, and the reverse would skip the paywall.
-  if (exportJob && exportJobFree !== free) {
-    try {
-      await exportJob;
-    } catch {
-      /* previous job failed; start the requested mode */
-    }
-  }
-  if (!exportJob || exportJobFree !== free) {
-    exportJobFree = free;
-    exportJob = buildHighResPdf(free).finally(() => {
-      exportJob = null;
-    });
-  }
-
-  const result = await exportJob;
-  if (download && result?.blob) {
-    await downloadPdfBlob(result.blob, result.filename, null);
-  }
-  return result;
-}
-
 window.QCHighResPdf = async function gatedHighResPdf() {
   if (!isUnlocked()) throw new Error("payment required");
   return exportHighResPdf();
-};
-
-export { isAppleTouchDevice, isIOS, isMobileUa };
-
-window.QCFreePdfExport = function freeWatermarkedPdf() {
-  return exportHighResPdf({ free: true });
 };

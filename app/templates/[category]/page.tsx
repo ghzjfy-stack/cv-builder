@@ -30,11 +30,13 @@ export function generateMetadata({ params }: PageProps): Metadata {
       locale: "he_IL",
       type: "website",
       siteName: SITE_NAME,
+      images: [{ url: "/og.png", width: 1200, height: 630 }],
     },
     twitter: {
       card: "summary_large_image",
       title: cat.ogTitle,
       description: cat.description,
+      images: ["/og.png"],
     },
   };
 }
@@ -85,7 +87,7 @@ export default function TemplateCategoryPage({ params }: PageProps) {
       <div className="seo-inner">
         <header className="seo-nav">
           <Link href="/" className="seo-brand">
-            <span className="seo-mark" aria-hidden="true">QC</span>
+            <img className="seo-mark" src="/logo.svg" alt="" width={40} height={40} />
             <span>
               <span className="seo-brand-name">QuickCV</span>
               <span className="seo-brand-sub">תבניות לפי התפקיד שלכם</span>
@@ -140,7 +142,7 @@ export default function TemplateCategoryPage({ params }: PageProps) {
         </section>
 
         <section className="seo-section" aria-labelledby="phrases-title">
-          <p className="seo-kicker">לאינדוקס ולעריכה</p>
+          <p className="seo-kicker">אפשר לקחת כמו שזה, רק לשנות מספרים</p>
           <h2 id="phrases-title">{cat.phrasesTitle}</h2>
           <ul className="seo-phrases">
             {cat.phrases.map((phrase) => (
@@ -167,9 +169,9 @@ export default function TemplateCategoryPage({ params }: PageProps) {
         </section>
 
         <footer className="seo-footer">
-          <p>QuickCV · מחולל קורות חיים פרימיום</p>
+          <p>QuickCV · קורות חיים בעברית, בלי כאב ראש · v21</p>
           <p>
-            <Link href="/">חזרה לבית</Link>
+            <Link href="/">חזרה לדף הבית</Link>
           </p>
         </footer>
       </div>

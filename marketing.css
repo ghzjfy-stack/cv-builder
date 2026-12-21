@@ -138,5 +138,5 @@ body.qc-doc-letter #cl-preview-wrapper { display: block; }
     background: var(--accent);
     margin: 0.85rem 0 1.1rem;
 }
-.cl-body { white-space: pre-line; color: #334155; }
+.cl-body { white-space: pre-line; color: #334155; text-wrap: pretty; }
 #cover-letter-panel[hidden] { display: none !important; }

@@ -57,7 +57,7 @@ export default function TemplatesIndexPage() {
           </div>
         </section>
         <footer className="seo-footer">
-          <p>QuickCV · קורות חיים בעברית, בלי כאב ראש · v22</p>
+          <p>QuickCV · קורות חיים בעברית, בלי כאב ראש · v23</p>
           <Link href="/">חזרה לדף הבית</Link>
         </footer>
       </div>

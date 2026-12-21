@@ -44,7 +44,7 @@ export function isManualOrderApproved(status: ManualOrderStatusResponse, expecte
 export async function createManualOrderSession(input: {
   pack: string;
   contact?: string;
-  paymentMethod: "bit";
+  paymentMethod: "bit" | "paybox";
   customerName?: string;
   amountIls?: number;
   orderId?: string;

@@ -8,6 +8,10 @@ export const CHECKOUT = {
   bitPhoneDisplay: "054-3554888",
   bitPhoneCopy: "0543554888",
   bitPhoneIntl: "972543554888",
+  /* PayBox direct-payment link: paste the link generated in the PayBox app
+     (link.payboxapp.com/... or payboxapp.page.link/...) between the quotes.
+     Empty = dialogue falls back to showing the number for manual payment. */
+  payboxPayUrl: "",
   bitAppUrl: "https://www.bitpay.co.il/app/",
   bitMeUrl: "https://www.bitpay.co.il/app/me/E4F7DC01-399F-3467-8DB6-0EC0B9DF1ACDF11F",
   whatsappMessage: 'היי, שילמתי 10 ש"ח ב-Bit עבור קורות החיים.',

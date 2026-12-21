@@ -1478,7 +1478,7 @@ export async function exportHighResPdf(opts = {}) {
       }
     }
 
-    const filename = fileBase() + (free ? "_QuickCV" : "") + ".pdf";
+    const filename = fileBase() + ".pdf";
     const blob = pdf.output("blob");
     if (!blob || blob.size < 100) throw new Error("empty pdf");
 

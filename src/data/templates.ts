@@ -108,12 +108,44 @@ type Seed = {
   preferredLang?: "he" | "en";
   atsOptimized: boolean;
   supportsPhoto?: boolean;
-  pack: "tech" | "sales" | "mgmt" | "creative" | "student" | "entry" | "academic" | "cs" | "finance" | "health" | "ops" | "legal";
+  pack: "signature" | "tech" | "sales" | "mgmt" | "creative" | "student" | "entry" | "academic" | "cs" | "finance" | "health" | "ops" | "legal";
   subHe: string;
   subEn: string;
 };
 
 const PACKS: Record<Seed["pack"], { he: SamplePack; en: SamplePack }> = {
+  signature: {
+    "he": {
+      "name": "נועה לוי",
+      "title": "מנהלת מוצר בכירה",
+      "phone": "052-1234567",
+      "email": "noa.levi@example.com",
+      "location": "תל אביב",
+      "linkedin": "linkedin.com/in/noalevi",
+      "summary": "מנהלת מוצר עם 7 שנות ניסיון במוצרי B2B, מהרעיון הראשון ועד ההשקה. עובדת צמוד עם פיתוח ועיצוב ומחליטה לפי נתונים.",
+      "experience": "2021 - נוכחי | CloudDesk\nמנהלת מוצר בכירה\n• הובלתי השקת מוצר ל-40,000 משתמשים והגדלתי הכנסות ב-32%.\n• קיצרתי זמן Onboarding ב-45% ושיפרתי שימור לקוחות ל-92%.\n\n2018 - 2021 | DataFlow\nמנהלת מוצר\n• ניהלתי מפת דרכים ל-3 צוותי פיתוח והשקתי 12 פיצ׳רים בשנה.\n• הגדלתי שימוש שבועי ב-58% באמצעות מחקר משתמשים.\n\n2016 - 2018 | StartHub\nאנליסטית מוצר\n• בניתי דוחות KPI ל-200 לקוחות עסקיים.",
+      "education": "2012 - 2016 | אוניברסיטת תל אביב\nBA במנהל עסקים ומערכות מידע",
+      "military": "2010 - 2012 | מדריכת מערכות מידע",
+      "skills": "ניהול מוצר, SQL, מחקר משתמשים, A/B Testing, מפות דרכים, Figma",
+      "languages": "עברית (שפת אם), אנגלית (שוטפת)",
+      "references": ""
+    },
+    "en": {
+      "name": "Noa Levi",
+      "title": "Senior Product Manager",
+      "phone": "052-1234567",
+      "email": "noa.levi@example.com",
+      "location": "Tel Aviv",
+      "linkedin": "linkedin.com/in/noalevi",
+      "summary": "Product manager with 7 years leading B2B products from idea to launch, partnering with engineering and design, and making data-driven decisions.",
+      "experience": "2021 - Present | CloudDesk\nSenior Product Manager\n• Led a product launch to 40,000 users and grew revenue 32%.\n• Cut onboarding time 45% and improved retention to 92%.\n\n2018 - 2021 | DataFlow\nProduct Manager\n• Owned the roadmap for 3 engineering teams, shipping 12 features a year.\n• Grew weekly usage 58% through user research.\n\n2016 - 2018 | StartHub\nProduct Analyst\n• Built KPI dashboards for 200 business clients.",
+      "education": "2012 - 2016 | Tel Aviv University\nBA Business Administration & Information Systems",
+      "military": "2010 - 2012 | Information systems instructor",
+      "skills": "Product management, SQL, user research, A/B testing, roadmaps, Figma",
+      "languages": "Hebrew (native), English (fluent)",
+      "references": ""
+    }
+  },
   tech: {
     he: {
       name: "אלון כץ",
@@ -501,6 +533,25 @@ const PACKS: Record<Seed["pack"], { he: SamplePack; en: SamplePack }> = {
 };
 
 const SEEDS: Seed[] = [
+  {
+    id: "signature",
+    titleHe: "סיגנצ׳ר מקצועית",
+    titleEn: "Signature Pro",
+    category: "management",
+    styleTags: ["professional", "modern", "minimal"],
+    layout: "premium",
+    layoutStyle: "two-column-left",
+    accent: "#0f766e",
+    font: "Rubik",
+    thumb: "lay-premium",
+    field: "tech",
+    preferredLang: "he",
+    atsOptimized: true,
+    supportsPhoto: true,
+    pack: "signature",
+    subHe: "נועה לוי · מנהלת מוצר",
+    subEn: "Noa Levi · Product Manager",
+  },
   {
     id: "premium",
     titleHe: "מנהלים",

@@ -68,7 +68,7 @@ export async function handleOrderSessionRequest(req, res) {
   }
 
   const pack = "basic";
-  const paymentMethod = "bit";
+  const paymentMethod = String(body.payment_method || body.paymentMethod || "bit").toLowerCase() === "paybox" ? "paybox" : "bit";
   const contacts = parseContact(body.contact || body.phone || body.email);
   if (!contacts.phone) {
     json(res, 400, { ok: false, error: "נא למלא מספר טלפון לזיהוי ההעברה." });
@@ -80,6 +80,7 @@ export async function handleOrderSessionRequest(req, res) {
 
   try {
     let order = requestedId ? await getManualOrder(requestedId) : null;
+    const methodChanged = Boolean(order && order.status === "PENDING" && String(order.payment_method || "bit").toLowerCase() !== paymentMethod);
     if (order && order.status === "PENDING") {
       order = await updateManualOrder(order.order_id, {
         customer_name: customerName || order.customer_name,
@@ -114,7 +115,7 @@ export async function handleOrderSessionRequest(req, res) {
     }
     if (!order || !order.order_id) throw new Error("order_missing");
 
-    const shouldNotify = !order.telegram_message_id;
+    const shouldNotify = !order.telegram_message_id || methodChanged;
     const notify = shouldNotify
       ? await sendManualOrderTelegram(order)
       : { sent: true };

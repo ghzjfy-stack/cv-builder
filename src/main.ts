@@ -77,6 +77,12 @@ function waitStatusText(): string {
   return qcT("waitStatus", WAIT_STATUS);
 }
 
+/* Shown before payment starts; waiting copy only after the user actually
+   opens Bit / says they paid in PayBox / returns with a pending order. */
+function payStartText(): string {
+  return qcT("payStart", "שלמו ב-Bit או ב-PayBox — אחרי שהתשלום יאושר, ההורדה תתחיל לבד.");
+}
+
 function normalizeStoredOrderId(value) {
   const id = String(value || "")
     .trim()
@@ -485,7 +491,7 @@ function showAutoVerifyStatus(statusText) {
   const live = document.getElementById("pay-live-status");
   live?.classList.remove("hidden");
   const statusEl = document.getElementById("manual-order-status");
-  if (statusEl) statusEl.textContent = statusText || waitStatusText();
+  if (statusEl) statusEl.textContent = statusText || payStartText();
 }
 
 function setTransferWaiting(on, orderId, statusText) {
@@ -497,7 +503,9 @@ function setTransferWaiting(on, orderId, statusText) {
   live?.classList.remove("hidden");
   panel?.classList.add("hidden");
   if (idEl && orderId) idEl.textContent = orderId;
-  showAutoVerifyStatus(statusText || waitStatusText());
+  const codeEl = document.getElementById("paybox-order-code");
+  if (codeEl && orderId && orderId !== "…") codeEl.textContent = orderId;
+  showAutoVerifyStatus(statusText || payStartText());
   enableBitButton();
 }
 
@@ -518,7 +526,7 @@ async function startManualOrderPolling(orderId, options = {}) {
   const quiet = Boolean(options.quiet);
   stopManualOrderPoll();
   persistManualOrderId(orderId, "PENDING");
-  setManualOrderUi(orderId, waitStatusText());
+  setManualOrderUi(orderId, options.started ? waitStatusText() : payStartText());
   if (!quiet || modal()?.classList.contains("flex")) {
     showWaitStep();
   }
@@ -561,7 +569,7 @@ async function startManualOrderPolling(orderId, options = {}) {
     }
     if (result.error && result.error !== "cancelled") {
       const soft = /kv|redis|אחסון|database/i.test(String(result.error))
-        ? waitStatusText()
+        ? (options.started ? waitStatusText() : payStartText())
         : result.error;
       setManualOrderUi(orderId, soft);
       if (!/kv|redis|אחסון|database/i.test(String(result.error))) {
@@ -578,7 +586,7 @@ function resumePendingManualOrderIfNeeded() {
   const existing = readPersistedManualOrderId();
   if (!existing) return;
   if (manualOrderPoll) return;
-  void startManualOrderPolling(existing, { quiet: true });
+  void startManualOrderPolling(existing, { quiet: true, started: true });
 }
 
 function enableBitButton() {
@@ -644,19 +652,17 @@ function checkoutPhoneInput() {
   return el instanceof HTMLInputElement ? el : null;
 }
 
-function setCheckoutPhoneFieldVisible(visible) {
+function setCheckoutPhoneFieldVisible(_visible) {
+  /* Always visible: the phone identifies the Bit/PayBox transfer, so the
+     customer must see (and be able to fix) the number before paying. */
   const el = checkoutPhoneInput();
   if (!el) return;
-  el.classList.toggle("sr-only", !visible);
-  el.classList.toggle("is-visible", Boolean(visible));
-  if (visible) {
-    el.removeAttribute("tabindex");
-    el.setAttribute("aria-hidden", "false");
-    el.placeholder = qcT("payPhoneLabel", "מספר טלפון לזיהוי ההעברה");
-  } else {
-    el.setAttribute("tabindex", "-1");
-    el.setAttribute("aria-hidden", "true");
-  }
+  el.classList.remove("sr-only");
+  el.classList.add("is-visible");
+  el.removeAttribute("tabindex");
+  el.removeAttribute("aria-hidden");
+  el.placeholder = "050-1234567";
+  document.getElementById("checkout-phone-label")?.classList.remove("sr-only");
 }
 
 function syncCheckoutPhoneFromForm() {
@@ -685,7 +691,7 @@ function startCheckoutVerification() {
   void proceedToPayment();
 }
 
-async function proceedToPayment() {
+async function proceedToPayment(method = "bit", opts = {}) {
   if (isUnlocked()) {
     setPaidUi(true);
     showDownloadStep();
@@ -694,7 +700,9 @@ async function proceedToPayment() {
   const contact = syncCheckoutPhoneFromForm();
   if (phoneDigits(contact).length < 9) {
     setCheckoutPhoneFieldVisible(true);
-    showAutoVerifyStatus();
+    showAutoVerifyStatus(payStartText());
+    setFeedback(qcT("payPhoneLabel", "מספר טלפון לזיהוי ההעברה"), false);
+    checkoutPhoneInput()?.focus();
     enableBitButton();
     return null;
   }
@@ -703,14 +711,14 @@ async function proceedToPayment() {
   const run = (async () => {
     const existingId = activeManualOrderId || readPersistedManualOrderId();
     setFeedback("", false);
-    setTransferWaiting(true, existingId || "…", waitStatusText());
+    setTransferWaiting(true, existingId || "…", opts.started ? waitStatusText() : payStartText());
     showWaitStep();
     let created;
     try {
       created = await createManualOrderSession({
         pack: "basic",
         contact,
-        paymentMethod: "bit",
+        paymentMethod: method === "paybox" ? "paybox" : "bit",
         customerName: readCustomerName(),
         amountIls: CHECKOUT.amountIls,
         orderId: existingId || undefined,
@@ -720,7 +728,7 @@ async function proceedToPayment() {
     }
     if (!created.ok || !created.order_id) {
       if (existingId) {
-        void startManualOrderPolling(existingId);
+        void startManualOrderPolling(existingId, { started: Boolean(opts.started) });
         return { ok: true, order_id: existingId };
       }
       const raw = created.error || qcT("orderOpenFail", "לא הצלחנו לפתוח הזמנה.");
@@ -734,11 +742,11 @@ async function proceedToPayment() {
         ? qcT("orderOpenFail", "לא הצלחנו לפתוח הזמנה. נסו שוב.")
         : raw;
       setFeedback(message, false);
-      setTransferWaiting(true, "", waitStatusText());
+      setTransferWaiting(true, "", payStartText());
       showPayStep();
       return null;
     }
-    void startManualOrderPolling(created.order_id);
+    void startManualOrderPolling(created.order_id, { started: Boolean(opts.started) });
     return created;
   })();
 
@@ -857,6 +865,39 @@ function copyBitPhone(e) {
   void navigator.clipboard.writeText(CHECKOUT.bitPhoneCopy).then(flashCopyButton, flashCopyButton);
 }
 
+function copyPayboxNumber(e) {
+  e?.preventDefault?.();
+  const btn = document.getElementById("btn-copy-paybox");
+  const prev = btn?.textContent;
+  const done = () => {
+    if (btn) {
+      btn.textContent = qcT("payCopied", "הועתק");
+      setTimeout(() => { btn.textContent = prev || "העתקת המספר"; }, 1600);
+    }
+  };
+  void navigator.clipboard.writeText(CHECKOUT.bitPhoneCopy).then(done, done);
+}
+
+function openPayboxDirect(e) {
+  e?.preventDefault?.();
+  const link = String(CHECKOUT.payboxPayUrl || "").trim();
+  if (link) {
+    window.open(link, "_blank", "noopener");
+    void proceedToPayment("paybox", { started: true });
+    return;
+  }
+  /* No direct link configured yet: copy the number and point at the
+     manual instructions right below the button. */
+  copyPayboxNumber(e);
+  setFeedback("המספר הועתק. שלמו 10 ₪ ב-PayBox למספר הזה, וכתבו בהערה את קוד ההזמנה.", true);
+  document.getElementById("paybox-manual-hint")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+
+function payboxPaid(e) {
+  e?.preventDefault?.();
+  void proceedToPayment("paybox", { started: true });
+}
+
 function bindDeepLinkAnchor(id, url) {
   const el = document.getElementById(id);
   if (!el || !url) return;
@@ -869,6 +910,7 @@ function bindDeepLinkAnchor(id, url) {
 }
 
 function openBitApp(e) {
+  showAutoVerifyStatus(waitStatusText());
   const url = bitAppOpenUrl(CHECKOUT.amountIls);
   bindDeepLinkAnchor("btn-open-bit", url);
   // Start order polling in parallel — do not await before opening Bit.
@@ -1336,7 +1378,7 @@ function openCheckoutModal() {
 
   const existing = readPersistedManualOrderId();
   if (existing && !isUnlocked()) {
-    void startManualOrderPolling(existing);
+    void startManualOrderPolling(existing, { started: true });
     return;
   }
   persistManualOrderId("");
@@ -1401,6 +1443,12 @@ async function syncAltPayButtons() {
     if (cardBtn) cardBtn.hidden = !card;
     if (payboxBtn) payboxBtn.hidden = !paybox;
     wrap.hidden = !(card || paybox);
+    const manual = document.getElementById("paybox-manual");
+    if (manual) manual.hidden = paybox;
+    if (card) {
+      const lead = document.getElementById("home-offer-lead");
+      if (lead) lead.textContent = qcT("homeOfferLeadCard", lead.textContent || "");
+    }
   } catch {
     wrap.hidden = true;
   }
@@ -1475,6 +1523,10 @@ function fillCheckoutUi() {
   selectedPack = "basic";
   const bitEl = document.getElementById("bit-number");
   if (bitEl) bitEl.textContent = CHECKOUT.bitPhoneDisplay;
+  const payboxEl = document.getElementById("paybox-number");
+  if (payboxEl) payboxEl.textContent = CHECKOUT.bitPhoneDisplay;
+  const payboxHint = document.getElementById("paybox-manual-hint");
+  if (payboxHint && String(CHECKOUT.payboxPayUrl || "").trim()) payboxHint.hidden = true;
   const launch = displayAmountValue(CHECKOUT.amountIls);
   document.querySelectorAll("[data-price]").forEach((el) => {
     el.textContent = launch;
@@ -1671,6 +1723,9 @@ function bind() {
   });
   document.getElementById("btn-open-bit")?.addEventListener("click", openBitApp);
   document.getElementById("btn-copy-bit")?.addEventListener("click", copyBitPhone);
+  document.getElementById("btn-copy-paybox")?.addEventListener("click", copyPayboxNumber);
+  document.getElementById("btn-pay-paybox-direct")?.addEventListener("click", openPayboxDirect);
+  document.getElementById("btn-paybox-paid")?.addEventListener("click", payboxPaid);
   document.getElementById("btn-send-pdf-whatsapp")?.addEventListener("click", sendPdfToWhatsApp);
   document.getElementById("btn-pdf-ready-save")?.addEventListener("click", onPdfReadySave);
   document.getElementById("btn-pdf-ready-whatsapp")?.addEventListener("click", onPdfReadyWhatsApp);

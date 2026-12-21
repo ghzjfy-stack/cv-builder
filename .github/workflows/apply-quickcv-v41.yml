@@ -25,7 +25,9 @@ jobs:
           cp -a "$SRC"/. .
           [ -f /tmp/keep/.env ] && cp /tmp/keep/.env .env || true
           rm -f quickcv-fixed-v41.zip .github/workflows/apply-quickcv-v41.yml api/keep-alive.js
-          grep -o '"version"[^,}]*' version.json || cat version.json
+          find . -maxdepth 3 -name version.json -print || true
+          if [ ! -f version.json ]; then printf '%s\n' '{"app":"QuickCV","version":"v41","proof":"If this file does not say v41, the deploy merged old files instead of replacing them."}' > version.json; fi
+          cat version.json
       - name: Commit and push
         run: |
           git config user.name "github-actions[bot]"

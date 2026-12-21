@@ -8,7 +8,7 @@
 .home-view .home-cta-ghost,.home-view .seo-cat-chip,.home-view .home-card,.home-view .home-step{background:#fff!important;color:#0f172a!important;border:1px solid #dbe3ea!important;box-shadow:none!important}
 .home-view .home-price{background:#f0fdf7!important;color:#0f172a!important;border:1px solid #bbf7d0}
 .home-view .home-footer{color:#475569}
-.v4-trust{display:flex;flex-wrap:wrap;gap:.5rem 1rem;margin-top:.8rem;font-weight:700;color:#334155;font-size:.92rem}
+.v4-trust{margin-top:.8rem;font-weight:700;color:#334155;font-size:clamp(.68rem,3.1vw,.92rem);text-align:center;white-space:nowrap}
 .v4-examples{display:grid;gap:1rem;margin-top:1.2rem}
 @media(min-width:800px){.v4-examples{grid-template-columns:repeat(3,1fr)}}
 .v4-example{text-align:right;background:#fff;border:1px solid #dbe3ea;border-radius:18px;padding:1.1rem;cursor:pointer;min-height:220px}

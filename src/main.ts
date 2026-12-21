@@ -398,7 +398,7 @@ function syncPaidAccessChrome(paid = isUnlocked()) {
     : "גישה פעילה — עריכה והורדה חופשית ל-30 יום";
   const unpaidDlPrefix = en ? "Clean, no label · " : "נקי בלי תווית · ";
   const unpaidPayBefore = en ? "Get clean PDF" : "להורדה נקייה";
-  const unpaidPayAfter = ""; // v41: price lives in the banner title only
+  const unpaidPayAfter = ""; // v42: price lives in the banner title only
   const unpaidPromoBefore = en ? "Free with label • Clean " : "חינם עם תווית • נקי ב-";
   const unpaidPromoAfter = en ? " ₪ / 30 days" : " ₪ ל-30 יום";
   const unpaidGuarantee = en
@@ -415,7 +415,12 @@ function syncPaidAccessChrome(paid = isUnlocked()) {
 
   const mobileLabel = document.getElementById("mobile-download-label");
   if (mobileLabel) {
-    mobileLabel.innerHTML = paid ? freeDl : pricedHtml;
+    // v42: dock label stays short so 4 buttons fit one row.
+    mobileLabel.innerHTML = paid
+      ? freeDl
+      : en
+        ? `Clean <span data-price>${amount}</span>₪`
+        : `נקי <span data-price>${amount}</span>₪`;
     mobileLabel.setAttribute("dir", en ? "ltr" : "rtl");
   }
 

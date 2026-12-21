@@ -5715,8 +5715,6 @@ img,video{max-width:100%}
         body.on-studio.qc-studio-step-2 #design-panel {
             display: none !important;
         }
-        body.qc-studio-step-1 #btn-download-pdf-mobile,
-        body.qc-studio-step-2:not(.qc-studio-step-3) #btn-download-pdf-mobile,
         #btn-download-pdf-mobile.qc-step-hidden {
             display: none !important;
         }

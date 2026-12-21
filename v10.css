@@ -49,7 +49,7 @@ body.on-studio .studio-header .step-btn{min-height:2.15rem}
 @media(max-width:1023px){
   body.on-studio .studio-header .studio-promo{padding:.2rem 0}
   body.on-studio .studio-promo-inner{padding:.1rem .5rem;gap:.3rem .45rem;flex-wrap:nowrap}
-  /* v41: one clean banner line on mobile, no wrap, no duplication */
+  /* v42: one clean banner line on mobile, no wrap, no duplication */
   body.on-studio .studio-promo-title{font-size:clamp(.62rem,3.2vw,.72rem);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   body.on-studio .studio-header .studio-pay{min-height:2rem;font-size:.7rem;padding:.3rem .6rem;white-space:nowrap;flex:0 0 auto}
   body.on-studio .studio-header .studio-toolbar{padding-top:.25rem;padding-bottom:.3rem;gap:.2rem .4rem}
@@ -126,7 +126,7 @@ body.on-studio .studio-header .lang-switch{display:inline-flex;gap:.3rem;align-i
 .lang-quick-level-label{flex-basis:100%;margin-top:.15rem}
 .lang-empty{margin:.35rem 0 0;padding:.65rem .8rem;border:1px dashed #475569;border-radius:.7rem;color:#94a3b8;font-size:.8rem;text-align:center}
 .lang-pick-title{letter-spacing:.01em}
-/* v41 compact chips: small, wrap 2-3+ per row, never full-width pills.
+/* v42 compact chips: small, wrap 2-3+ per row, never full-width pills.
    Same style for language + skill quick chips. Manual selects sit below
    the chips, smaller and secondary. */
 .lang-quick{gap:.35rem;margin:.1rem 0 .35rem}

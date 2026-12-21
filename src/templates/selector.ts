@@ -207,7 +207,7 @@ function applyDesign(tpl: CvTemplate): void {
     setPreviewBg?: (bg: string) => void;
   };
   if (tpl.layout && w.setLayout) w.setLayout(tpl.layout, null, { keepSkin: true });
-  if (w.setCvSkin) w.setCvSkin(tpl.skin || "");
+  if (w.setCvSkin) w.setCvSkin(tpl.skin || (tpl.id === "signature" ? "signature" : ""));
   if (tpl.accent && w.setAccent) {
     const swatch = document.querySelector(`.theme-swatch[data-color="${tpl.accent}"]`);
     w.setAccent(tpl.accent, swatch);

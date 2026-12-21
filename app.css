@@ -3270,7 +3270,7 @@ img,video{max-width:100%}
             --premium-ink: #161616;
             --premium-muted: #555555;
             --premium-rail: var(--accent, #454545);
-            --premium-rail-deep: color-mix(in srgb, var(--accent, #454545) 72%, #111111);
+            --premium-rail-deep: var(--accent, #454545); /* solid: html2canvas cannot parse color-mix */
             --premium-line: rgba(22, 22, 22, 0.12);
             --premium-band: #f2f2f2;
             --premium-serif: 'Playfair Display', 'Frank Ruhl Libre', 'Times New Roman', serif;
@@ -3646,7 +3646,7 @@ img,video{max-width:100%}
             font-size: calc(0.95rem * var(--cv-scale));
             font-weight: 700;
             color: var(--accent, var(--premium-ink));
-            border-bottom: 1px solid color-mix(in srgb, var(--accent, var(--premium-ink)) 28%, transparent);
+            border-bottom: 1px solid rgba(22, 22, 22, 0.18); /* solid: html2canvas-safe */
             padding: 0 0 0.35rem;
             margin: 0 0 0.55rem;
             line-height: 1.25;
@@ -3869,7 +3869,7 @@ img,video{max-width:100%}
             padding: 0 0 0.22rem;
             max-width: 100%;
             line-height: 1.35;
-            border-bottom: 1px solid color-mix(in srgb, var(--premium-line, #d4d4d4) 90%, transparent);
+            border-bottom: 1px solid rgba(22, 22, 22, 0.12); /* solid: html2canvas-safe */
         }
         .layout-premium .exs-job-list,
         .layout-premium .exs-achievements-list {
@@ -4349,7 +4349,6 @@ img,video{max-width:100%}
             letter-spacing: 0.02em;
             display: inline-block;
             background: #e2e8f0;
-            background: color-mix(in srgb, var(--accent) 14%, white);
             border-bottom: none;
             padding: 0.15rem 0.5rem;
             border-radius: 0.35rem;
@@ -4380,7 +4379,7 @@ img,video{max-width:100%}
         #cv-target.layout-charcoal,
         #cv-target-page2.layout-charcoal {
             --charcoal: var(--accent, #4c4c4c);
-            --charcoal-deep: color-mix(in srgb, var(--accent, #4c4c4c) 82%, #111111);
+            --charcoal-deep: var(--accent, #4c4c4c); /* solid: html2canvas-safe */
             --charcoal-line: rgba(255, 255, 255, 0.55);
             display: grid;
             grid-template-columns: minmax(0, 0.34fr) minmax(0, 1fr);
@@ -4399,7 +4398,7 @@ img,video{max-width:100%}
         }
         #qc-print-host .cv-print-sheet.layout-charcoal {
             --charcoal: var(--accent, #4c4c4c);
-            --charcoal-deep: color-mix(in srgb, var(--accent, #4c4c4c) 82%, #111111);
+            --charcoal-deep: var(--accent, #4c4c4c); /* solid: html2canvas-safe */
             --charcoal-line: rgba(255, 255, 255, 0.55);
             display: grid;
             grid-template-columns: minmax(0, 0.34fr) minmax(0, 1fr);

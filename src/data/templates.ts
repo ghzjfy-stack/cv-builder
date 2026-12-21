@@ -542,6 +542,7 @@ const SEEDS: Seed[] = [
     layout: "premium",
     layoutStyle: "two-column-left",
     accent: "#0f766e",
+    skin: "signature",
     font: "Rubik",
     thumb: "lay-signature",
     field: "tech",

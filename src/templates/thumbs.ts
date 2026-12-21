@@ -366,18 +366,21 @@ function splitInner(tpl: CvTemplate, paper: string, ink: string, accent: string,
 
 function premiumInner(tpl: CvTemplate, paper: string, ink: string, accent: string, s: number): string {
   const sw = 22;
-  const rail = "#4a4a4a";
+  const sig = tpl.id === "signature" || tpl.skin === "signature";
+  const rail = sig ? "#0f766e" : "#4a4a4a";
+  const gold = "#c9a227";
   return (
-    r(0, 0, W, H, paper) +
+    r(0, 0, W, sig ? H : H, sig ? "#fdfbf7" : paper) +
+    (sig ? r(0, 0, W, 2.4, gold) : "") +
     r(0, 0, sw, H, rail) +
-    photoCircle(sw / 2, 14, 6.2, "#cfcfcf") +
+    photoCircle(sw / 2, 14, 6.2, sig ? gold : "#cfcfcf") +
     lines(3.5, 26, sw - 7, 4, 5.4, "#ffffff", 0.45, s) +
     r(3.5, 50, sw - 7, 1.2, "#ffffff", `opacity="0.35"`) +
     r(3.5, 54, sw - 7, 1.6, "#ffffff", `opacity="0.75"`) +
     r(3.5, 58, (sw - 7) * 0.72, 1.6, "#ffffff", `opacity="0.75"`) +
     r(sw + 5, 8, 34, 3.4, ink, `rx="0.4"`) +
     r(sw + 5, 13, 18, 1.2, ink, `opacity="0.4"`) +
-    sectionRule(sw + 5, 22, 16, rail) +
+    sectionRule(sw + 5, 22, 16, sig ? gold : rail) +
     r(sw + 5, 28, 38, 4.2, "#efefef", `rx="0.4"`) +
     lines(sw + 5, 36, 38, 10, 4.6, ink, 0.2, s + 3)
   );

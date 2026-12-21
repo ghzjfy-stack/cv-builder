@@ -12,10 +12,10 @@
 #qc-print-host .cv-print-sheet.layout-cobalt,
 .layout-cobalt {
     --cobalt: var(--accent, #2c4a7c);
-    --cobalt-deep: color-mix(in srgb, var(--accent, #2c4a7c) 78%, #111111);
+    --cobalt-deep: var(--accent, #2c4a7c); /* solid: html2canvas-safe */
     --cobalt-ink: #1f2937;
     --cobalt-muted: #4b5563;
-    --cobalt-line: color-mix(in srgb, var(--accent, #2c4a7c) 22%, transparent);
+    --cobalt-line: rgba(44, 74, 124, 0.22); /* solid: html2canvas-safe */
     --cobalt-soft: #eef2f8;
     display: grid;
     grid-template-columns: minmax(0, 0.34fr) minmax(0, 0.66fr);

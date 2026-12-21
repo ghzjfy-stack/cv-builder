@@ -169,7 +169,7 @@ function setSpinner(on) {
 
   const label =
     window.QCCvLang === "en" ? "Preparing PDF…" : "מכין PDF…";
-  const btnIds = ["btn-download-cv-pdf", "btn-download-pdf", "btn-download-pdf-mobile", "btn-sample-pdf-download"];
+  const btnIds = ["btn-download-cv-pdf", "btn-download-pdf", "btn-download-pdf-mobile", "btn-sample-pdf-download", "btn-download-free", "btn-download-free-2", "btn-download-free-mobile"];
   btnIds.forEach((id) => {
     const btn = document.getElementById(id);
     if (!(btn instanceof HTMLElement)) return;
@@ -187,16 +187,53 @@ function setSpinner(on) {
   });
 }
 
+const UNSUPPORTED_COLOR = /color\(|color-mix|oklch|oklab|lab\(|lch\(/i;
+let _colorProbe = null;
+function toSafeColor(value, fallback) {
+  const v = String(value || "").trim();
+  if (!v || !UNSUPPORTED_COLOR.test(v)) return null;
+  const srgb = v.match(/color\(srgb\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)(?:\s*\/\s*([\d.]+%?))?\)/i);
+  if (srgb) {
+    const ch = (n) => Math.max(0, Math.min(255, Math.round(parseFloat(n) * 255)));
+    let a = srgb[4] == null ? 1 : parseFloat(srgb[4]);
+    if (srgb[4] && srgb[4].includes("%")) a = a / 100;
+    return `rgba(${ch(srgb[1])}, ${ch(srgb[2])}, ${ch(srgb[3])}, ${a})`;
+  }
+  try {
+    if (!_colorProbe) _colorProbe = document.createElement("canvas").getContext("2d");
+    _colorProbe.fillStyle = "#010203";
+    _colorProbe.fillStyle = v;
+    const out = String(_colorProbe.fillStyle || "");
+    if (out && out !== "#010203" && !UNSUPPORTED_COLOR.test(out)) return out;
+  } catch { /* fall through */ }
+  return fallback;
+}
 function flattenUnsupportedColors(root, view) {
   const win = view || window;
-  const nodes = root.querySelectorAll("*");
+  const nodes = [root, ...root.querySelectorAll("*")];
+  const props = [
+    ["color", "color", "#111111"],
+    ["backgroundColor", "background-color", "transparent"],
+    ["borderTopColor", "border-top-color", "transparent"],
+    ["borderRightColor", "border-right-color", "transparent"],
+    ["borderBottomColor", "border-bottom-color", "transparent"],
+    ["borderLeftColor", "border-left-color", "transparent"],
+    ["outlineColor", "outline-color", "transparent"],
+    ["textDecorationColor", "text-decoration-color", "transparent"],
+  ];
   for (let i = 0; i < nodes.length; i++) {
     const node = nodes[i];
     if (!(node instanceof HTMLElement)) continue;
     const cs = win.getComputedStyle(node);
-    // Strip filters only — full color flatten on every node is too slow for large CVs.
     if (cs.filter && cs.filter !== "none") node.style.filter = "none";
     if (cs.backdropFilter && cs.backdropFilter !== "none") node.style.backdropFilter = "none";
+    // html2canvas aborts ("unsupported color function") on color(srgb…) /
+    // color-mix / oklch computed values — repaint them as rgb before capture.
+    for (const [camel, kebab, fallback] of props) {
+      const safe = toSafeColor(cs[camel], fallback);
+      if (safe) node.style.setProperty(kebab, safe, "important");
+    }
+    if (cs.boxShadow && UNSUPPORTED_COLOR.test(cs.boxShadow)) node.style.boxShadow = "none";
   }
 }
 
@@ -877,17 +914,20 @@ function prepareCaptureClone(sourceId = "cv-target") {
     // so repaint the gold accents explicitly or the PDF loses them.
     if (clone.classList.contains("skin-signature")) {
       clone.style.background = "#fdfbf7";
-      clone.style.borderTop = "6px solid #c9a227";
+      clone.style.borderTop = "8px solid #c9a227";
       if (main instanceof HTMLElement) main.style.background = "#fdfbf7";
-      if (header instanceof HTMLElement) header.style.borderBottom = "3px solid #c9a227";
+      if (header instanceof HTMLElement) { header.style.borderBottom = "4px solid #c9a227"; header.style.background = "#fdfbf7"; }
       clone.querySelectorAll(".cv-main .cv-section-title").forEach((el) => {
         if (el instanceof HTMLElement) {
           el.style.color = "#0b4f4a";
-          el.style.borderBottom = "2px solid #c9a227";
+          el.style.borderBottom = "3px solid #c9a227";
         }
       });
+      clone.querySelectorAll(".cv-sidebar .cv-section-title").forEach((el) => {
+        if (el instanceof HTMLElement) el.style.borderBottom = "2px solid #c9a227";
+      });
       const photo = clone.querySelector(".cv-photo");
-      if (photo instanceof HTMLElement) photo.style.borderColor = "#c9a227";
+      if (photo instanceof HTMLElement) photo.style.border = "4px solid #c9a227";
       const initials = clone.querySelector("#out-photo-fallback");
       if (initials instanceof HTMLElement) {
         initials.style.background = "#c9a227";
@@ -1407,7 +1447,7 @@ export async function exportHighResPdf(opts = {}) {
   if (window.__qcPdfBusy) {
     const started = Number(window.__qcPdfBusyAt || 0);
     const lockMs = isMobileUa() ? 45000 : 90000;
-    if (started && Date.now() - started < lockMs) return;
+    if (started && Date.now() - started < lockMs) throw new Error("pdf-busy");
     setSpinner(false);
   }
   const download = opts.download !== false;
@@ -1466,7 +1506,7 @@ export async function exportHighResPdf(opts = {}) {
 
     let captured;
     try {
-      captured = await withTimeout(captureToCanvas(host), isMobileUa() ? 20000 : 30000, "pdf-export-timeout");
+      captured = await withTimeout(captureToCanvas(host), isMobileUa() ? 18000 : 25000, "pdf-export-timeout");
       if (!captured.canvas?.width || !captured.canvas?.height) throw new Error("empty canvas");
     } catch (firstErr) {
       if (window.__qcPdfGen !== gen) throw firstErr;
@@ -1479,7 +1519,7 @@ export async function exportHighResPdf(opts = {}) {
       await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
       fitClassicCaptureToOnePage(retryHost);
       lockCaptureSheetHeight(retryHost);
-      captured = await withTimeout(captureToCanvas(retryHost), isMobileUa() ? 20000 : 30000, "pdf-export-timeout");
+      captured = await withTimeout(captureToCanvas(retryHost), isMobileUa() ? 12000 : 15000, "pdf-export-timeout");
       host.replaceChildren(...retryHost.childNodes);
     }
     if (window.__qcPdfGen !== gen) throw new Error("pdf-cancelled");

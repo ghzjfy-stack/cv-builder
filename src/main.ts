@@ -1156,10 +1156,30 @@ function openPdfReadySheet() {
   }
 }
 
+function showDownloadFeedback(message: string, alsoAlert = true) {
+  const status = document.getElementById("download-status");
+  if (status) status.textContent = message;
+  // download-status lives inside the payment modal — when it is closed the
+  // user would see nothing, so always surface failures visibly too.
+  if (alsoAlert) alert(message);
+}
+function pdfErrorMessage(err: unknown): string {
+  const en = (window as any).QCCvLang === "en";
+  if ((err as any)?.message === "pdf-busy") {
+    return en ? "Your PDF is already being prepared — one moment." : "ה-PDF כבר בהכנה — רגע אחד.";
+  }
+  return en
+    ? "The PDF could not be created. Please try again — if it keeps failing, write to us on WhatsApp and we will send the file."
+    : "לא הצלחנו ליצור את ה-PDF. נסו שוב — אם זה חוזר, כתבו לנו בוואטסאפ ונשלח את הקובץ.";
+}
+
 async function downloadFreePdfFlow() {
   if ((window as any).QCPlaceholderWarn && !(window as any).QCPlaceholderWarn()) return;
   const btn = document.getElementById("btn-download-free"); const btnM = document.getElementById("btn-download-free-mobile"); const btn2 = document.getElementById("btn-download-free-2");
-  if (btn?.disabled || btnM?.disabled || btn2?.disabled) return;
+  if (btn?.disabled || btnM?.disabled || btn2?.disabled) {
+    showDownloadFeedback((window as any).QCCvLang === "en" ? "Your PDF is already being prepared — one moment." : "ה-PDF כבר בהכנה — רגע אחד.", false);
+    return;
+  }
   if (btn) btn.disabled = true; if (btnM) btnM.disabled = true; if (btn2) btn2.disabled = true;
   try {
     if ((window as any).QCLoadVendor) await (window as any).QCLoadVendor();
@@ -1170,9 +1190,7 @@ async function downloadFreePdfFlow() {
     if (isMobileClient()) { openPdfReadySheet(); return; }
     await savePdfFileOnly(pendingPdf.blob, pendingPdf.filename);
   } catch (err) {
-    if (err?.message !== "pdf-cancelled") {
-      alert(window.QCCvLang === "en" ? "The PDF could not be created. Please try again." : "לא הצלחנו ליצור את ה-PDF. נסו שוב.");
-    }
+    if (err?.message !== "pdf-cancelled") showDownloadFeedback(pdfErrorMessage(err));
   } finally {
     if (btn) btn.disabled = false; if (btnM) btnM.disabled = false; if (btn2) btn2.disabled = false;
   }
@@ -1365,7 +1383,10 @@ function onOrderBumpChange() {
 async function runHighResExport() {
   const busyAt = Number(window.__qcPdfBusyAt || 0);
   const lockMs = isMobileClient() ? 45000 : 90000;
-  if (window.__qcPdfBusy && busyAt && Date.now() - busyAt < lockMs) return;
+  if (window.__qcPdfBusy && busyAt && Date.now() - busyAt < lockMs) {
+    showDownloadFeedback(pdfErrorMessage(new Error("pdf-busy")), false);
+    return;
+  }
   const status = document.getElementById("download-status");
   if (status) {
     status.textContent = isMobileClient()
@@ -1380,8 +1401,8 @@ async function runHighResExport() {
     }
     await savePdfFileOnly(pendingPdf.blob, pendingPdf.filename);
     if (status) status.textContent = qcT("downloadStarted", "ההורדה התחילה.");
-  } catch {
-    if (status) status.textContent = qcT("downloadFailed", "ההורדה נכשלה. נסו שוב.");
+  } catch (err) {
+    if ((err as any)?.message !== "pdf-cancelled") showDownloadFeedback(pdfErrorMessage(err));
   }
 }
 
@@ -1553,7 +1574,10 @@ function downloadFormat(kind) {
   if (!assertCheckoutReady()) return;
   if (kind === "pdf" && window.__qcPdfBusy) {
     const busyAt = Number(window.__qcPdfBusyAt || 0);
-    if (busyAt && Date.now() - busyAt < 90000) return;
+    if (busyAt && Date.now() - busyAt < 90000) {
+      showDownloadFeedback(pdfErrorMessage(new Error("pdf-busy")), false);
+      return;
+    }
   }
   if (!isUnlocked()) {
     openCheckoutModal();
@@ -1570,14 +1594,17 @@ function downloadFormat(kind) {
   }
   const run = window.QCExport?.[kind];
   const status = document.getElementById("download-status");
-  if (!run) return;
+  if (!run) {
+    showDownloadFeedback(qcT("downloadFailed", "ההורדה נכשלה. נסו שוב."));
+    return;
+  }
   if (status) status.textContent = qcT("preparingFile", "מכין קובץ...");
   Promise.resolve(run()).then(
     () => {
       if (status) status.textContent = qcT("downloadStarted", "ההורדה התחילה.");
     },
     () => {
-      if (status) status.textContent = qcT("downloadFailed", "ההורדה נכשלה. נסו שוב.");
+      showDownloadFeedback(qcT("downloadFailed", "ההורדה נכשלה. נסו שוב."));
     },
   );
 }

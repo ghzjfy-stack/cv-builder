@@ -543,7 +543,7 @@ const SEEDS: Seed[] = [
     layoutStyle: "two-column-left",
     accent: "#0f766e",
     font: "Rubik",
-    thumb: "lay-premium",
+    thumb: "lay-signature",
     field: "tech",
     preferredLang: "he",
     atsOptimized: true,

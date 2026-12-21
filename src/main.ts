@@ -1157,10 +1157,12 @@ function openPdfReadySheet() {
 }
 
 async function downloadFreePdfFlow() {
+  if ((window as any).QCPlaceholderWarn && !(window as any).QCPlaceholderWarn()) return;
   const btn = document.getElementById("btn-download-free"); const btnM = document.getElementById("btn-download-free-mobile"); const btn2 = document.getElementById("btn-download-free-2");
   if (btn?.disabled || btnM?.disabled || btn2?.disabled) return;
   if (btn) btn.disabled = true; if (btnM) btnM.disabled = true; if (btn2) btn2.disabled = true;
   try {
+    if ((window as any).QCLoadVendor) await (window as any).QCLoadVendor();
     const result = await exportHighResPdf({ download: false, free: true });
     if (!result?.blob || result.blob.size < 100) throw new Error("empty pdf");
     pendingPdf = { blob: result.blob, filename: result.filename };
@@ -1178,6 +1180,7 @@ async function downloadFreePdfFlow() {
 window.downloadFreePdf = downloadFreePdfFlow;
 
 async function preparePendingPdf() {
+  if ((window as any).QCLoadVendor) await (window as any).QCLoadVendor();
   const result = await exportHighResPdf({ download: false });
   const blob = result?.blob;
   const filename = String(result?.filename || "QuickCV_Resume.pdf");

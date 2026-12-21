@@ -83,9 +83,8 @@ export function bitQrPayload(total = CHECKOUT.amountIls) {
   return `${CHECKOUT.bitPhoneCopy}\n${CHECKOUT.bitPhoneIntl}\n${bitWebPayUrl(total)}`;
 }
 
-export function bitPayUrl(total = CHECKOUT.amountIls) {
-  const data = encodeURIComponent(bitWebPayUrl(total));
-  return `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${data}&ecc=M`;
+export function bitPayUrl(_total = CHECKOUT.amountIls) {
+  return "/bit-qr.svg";
 }
 
 /**

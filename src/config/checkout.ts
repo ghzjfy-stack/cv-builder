@@ -89,9 +89,9 @@ export function bitQrPayload(total = CHECKOUT.amountIls): string {
   return `${CHECKOUT.bitPhoneCopy}\n${CHECKOUT.bitPhoneIntl}\n${bitWebPayUrl(total)}`;
 }
 
-export function bitPayUrl(total = CHECKOUT.amountIls): string {
-  const data = encodeURIComponent(bitWebPayUrl(total));
-  return `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${data}&ecc=M`;
+export function bitPayUrl(_total = CHECKOUT.amountIls): string {
+  /* Local QR asset (generated from the fixed 10 ILS Bit link) — no external QR service. */
+  return "/bit-qr.svg";
 }
 
 /**

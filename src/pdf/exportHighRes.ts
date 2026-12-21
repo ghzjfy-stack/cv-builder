@@ -421,7 +421,7 @@ function fitClassicCaptureToOnePage(host) {
   if (!(sheet instanceof HTMLElement)) return;
   if (!sheet.classList.contains("layout-classic")) return;
 
-  const MIN_FIT = 0.56;
+  const MIN_FIT = 0.72;
   const measure = () => {
     sheet.style.height = "auto";
     sheet.style.minHeight = "0px";

@@ -51,7 +51,7 @@ const BADGES: Record<string, BadgeSpec> = {
   "health-ats": { kind: "healthcare", he: "בריאות", en: "Healthcare" },
   "student-ats": { kind: "student", he: "סטודנט", en: "Student" },
   "mgmt-ats": { kind: "executive", he: "הנהלה", en: "Executive" },
-  charcoal: { kind: "photo", he: "עם תמונה", en: "Photo" },
+  charcoal: { kind: "professional", he: "מקצועי", en: "Professional" },
   navy: { kind: "corporate", he: "עסקי", en: "Business" },
   petra: { kind: "timeline", he: "כרונולוגי", en: "Chronological" },
   midnight: { kind: "executive", he: "הנהלה", en: "Executive" },

@@ -956,7 +956,7 @@ function copyPayboxNumber(e) {
   const done = () => {
     if (btn) {
       btn.textContent = qcT("payCopied", "הועתק");
-      setTimeout(() => { btn.textContent = prev || "העתקת המספר"; }, 1600);
+      setTimeout(() => { btn.textContent = qcT("payCopyNumber", "העתיקו מספר"); }, 1600);
     }
   };
   void navigator.clipboard.writeText(CHECKOUT.bitPhoneCopy).then(done, done);
@@ -973,7 +973,7 @@ function openPayboxDirect(e) {
   /* No direct link configured yet: copy the number and point at the
      manual instructions right below the button. */
   copyPayboxNumber(e);
-  setFeedback("המספר הועתק. שלמו 10 ₪ ב-PayBox למספר הזה, וכתבו בהערה את קוד ההזמנה.", true);
+  setFeedback(qcT("payNumberCopied", "המספר הועתק. שלמו 10 ₪ ב-PayBox למספר הזה, וכתבו בהערה את קוד ההזמנה."), true);
   document.getElementById("paybox-manual-hint")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
 }
 

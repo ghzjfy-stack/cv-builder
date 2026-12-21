@@ -335,12 +335,12 @@ function ensurePremiumSidebarFooter(sheet) {
     sidebar.appendChild(railPad);
   }
   railPad.style.setProperty("display", "block", "important");
-  railPad.style.setProperty("flex", "0 0 5rem", "important");
+  railPad.style.setProperty("flex", "0 1 5rem", "important");
   railPad.style.setProperty("flex-grow", "0", "important");
-  railPad.style.setProperty("flex-shrink", "0", "important");
+  railPad.style.setProperty("flex-shrink", "1", "important");
   railPad.style.setProperty("width", "100%", "important");
-  railPad.style.setProperty("height", "5rem", "important");
-  railPad.style.setProperty("min-height", "5rem", "important");
+  railPad.style.setProperty("height", "auto", "important");
+  railPad.style.setProperty("min-height", "0", "important");
   railPad.style.setProperty("max-height", "5rem", "important");
   railPad.style.setProperty("margin", "0", "important");
   railPad.style.setProperty("padding", "0", "important");
@@ -401,8 +401,8 @@ function lockCaptureSheetHeight(host) {
   // Executive Split is always a single A4 sheet. Classic must not clip with slack —
   // tiny overflow used to chop recommendations at the page edge.
   // Other sidebar layouts get a small slack so measurement noise does not spawn a blank stub page 2.
-  const slack = premium ? 220 : classic ? 0 : 12;
-  const fitsOne = premium || classic || contentH <= A4_CSS_H + slack;
+  const slack = classic ? 0 : 12;
+  const fitsOne = contentH <= A4_CSS_H + slack;
   const needed = fitsOne ? A4_CSS_H : contentH;
 
   sheet.style.minHeight = `${needed}px`;
@@ -450,68 +450,78 @@ function lockCaptureSheetHeight(host) {
 }
 
 /**
- * Express/classic: compress --space-fit (and padding if needed) so the whole CV
- * fits one A4 sheet — prevents recommendations from being clipped at the bottom.
+ * Every layout: fit the sheet to one A4 page at export width.
+ * The clone inherits the preview's proportional --cv-scale (sheet-width
+ * based), so reset to the user's chosen scale first, then step down
+ * spacing + type together to a readable floor (0.80). If content still
+ * does not fit, lockCaptureSheetHeight lets it flow to page 2 — text is
+ * never silently clipped.
  */
-function fitClassicCaptureToOnePage(host) {
+function fitCaptureToOnePage(host) {
   const sheet = host?.querySelector?.(".cv-print-sheet");
   if (!(sheet instanceof HTMLElement)) return;
-  if (!sheet.classList.contains("layout-classic")) return;
+  const MIN_FIT = 0.8;
+  const userScale =
+    parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--cv-scale")) || 1;
 
-  const MIN_FIT = 0.72;
   const measure = () => {
     sheet.style.height = "auto";
     sheet.style.minHeight = "0px";
     sheet.style.maxHeight = "none";
     sheet.style.overflow = "visible";
+    // Unlock columns so a tall sidebar/main is measured, not clipped.
+    sheet.querySelectorAll(".cv-sidebar, .cv-sidebar-inner, .cv-main").forEach((el) => {
+      if (!(el instanceof HTMLElement)) return;
+      el.style.height = "auto";
+      el.style.minHeight = "0px";
+      el.style.maxHeight = "none";
+      el.style.overflow = "visible";
+    });
     void sheet.offsetHeight;
-    return Math.max(
-      1,
-      Math.ceil(sheet.scrollHeight || 0),
-      Math.ceil(sheet.offsetHeight || 0),
-    );
+    let h = Math.max(1, Math.ceil(sheet.scrollHeight || 0), Math.ceil(sheet.offsetHeight || 0));
+    const sRect = sheet.getBoundingClientRect();
+    sheet.querySelectorAll(".cv-sidebar-inner, .cv-main, .cv-sidebar").forEach((el) => {
+      if (!(el instanceof HTMLElement)) return;
+      const r = el.getBoundingClientRect();
+      h = Math.max(h, Math.ceil(r.top - sRect.top + Math.max(el.scrollHeight || 0, r.height)));
+    });
+    return h;
+  };
+  const apply = (f) => {
+    sheet.style.setProperty("--cv-scale", String(userScale * f));
+    host.style.setProperty("--cv-scale", String(userScale * f));
+    const space = Math.max(0.7, Math.min(1, f));
+    sheet.style.setProperty("--space-fit", String(space));
+    host.style.setProperty("--space-fit", String(space));
   };
 
-  let fit = parseFloat(sheet.style.getPropertyValue("--space-fit") || "") || 1;
-  if (!Number.isFinite(fit) || fit <= 0) fit = 1;
-  fit = Math.min(1, Math.max(MIN_FIT, fit));
-  sheet.style.setProperty("--space-fit", String(fit));
-  host.style.setProperty("--space-fit", String(fit));
-
+  let fit = 1;
+  apply(1);
   let h = measure();
-  if (h <= A4_CSS_H) return;
-
-  // Binary search the largest space-fit that still fits one A4.
-  let lo = MIN_FIT;
-  let hi = fit;
-  let best = MIN_FIT;
-  for (let i = 0; i < 10; i++) {
-    const mid = (lo + hi) / 2;
-    sheet.style.setProperty("--space-fit", String(mid));
-    host.style.setProperty("--space-fit", String(mid));
-    h = measure();
-    if (h <= A4_CSS_H) {
-      best = mid;
-      lo = mid;
-    } else {
-      hi = mid;
+  if (h > A4_CSS_H) {
+    for (const step of [0.97, 0.94, 0.91, 0.88, 0.85, 0.82, MIN_FIT]) {
+      fit = step;
+      apply(fit);
+      h = measure();
+      if (h <= A4_CSS_H) break;
     }
   }
-  sheet.style.setProperty("--space-fit", String(best));
-  host.style.setProperty("--space-fit", String(best));
-  h = measure();
+  sheet.dataset.fitScale = String(fit);
+  sheet.dataset.contentH = String(h);
   if (h <= A4_CSS_H) return;
 
-  // Still over: tighten classic page padding (design stays the same, just denser).
-  const pads = [
-    [22, 36, 28],
-    [18, 32, 22],
-    [14, 28, 18],
-  ];
-  for (const [pt, px, pb] of pads) {
-    sheet.style.padding = `${pt}px ${px}px ${pb}px`;
-    h = measure();
-    if (h <= A4_CSS_H) return;
+  if (sheet.classList.contains("layout-classic")) {
+    const pads = [
+      [22, 36, 28],
+      [18, 32, 22],
+      [14, 28, 18],
+    ];
+    for (const [pt, px, pb] of pads) {
+      sheet.style.padding = `${pt}px ${px}px ${pb}px`;
+      h = measure();
+      sheet.dataset.contentH = String(h);
+      if (h <= A4_CSS_H) return;
+    }
   }
 }
 
@@ -1001,7 +1011,7 @@ function prepareCaptureClone(sourceId = "cv-target") {
   }
 
   prepareCaptureRoot(host, window);
-  fitClassicCaptureToOnePage(host);
+  fitCaptureToOnePage(host);
   lockCaptureSheetHeight(host);
   return host;
 }
@@ -1337,7 +1347,7 @@ async function captureToCanvas(el) {
 
   try {
     await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-    fitClassicCaptureToOnePage(el);
+    fitCaptureToOnePage(el);
     lockCaptureSheetHeight(el);
     let linkMeta = measureLinks(el);
     const sheet = el.querySelector?.(".cv-print-sheet");
@@ -1345,12 +1355,10 @@ async function captureToCanvas(el) {
     const lockedH =
       sheet instanceof HTMLElement ? Math.ceil(parseFloat(sheet.style.height) || sheet.offsetHeight || 0) : 0;
     const width = Math.max(A4_CSS_PX, Math.ceil(el.offsetWidth || el.scrollWidth || A4_CSS_PX));
-    const height = premium
-      ? A4_CSS_H
-      : Math.max(
-          A4_CSS_H,
-          lockedH || Math.ceil(el.offsetHeight || el.scrollHeight || 1),
-        );
+    const height = Math.max(
+      A4_CSS_H,
+      lockedH || Math.ceil(el.offsetHeight || el.scrollHeight || 1),
+    );
     // ~150–160 DPI is enough for crisp A4 resumes; higher scale makes export feel stuck.
     const mobile = isMobileUa();
     const scale = Math.min(mobile ? 1.15 : 1.5, MAX_CANVAS / width, MAX_CANVAS / height);
@@ -1413,14 +1421,9 @@ async function captureToCanvas(el) {
               }
             }
             prepareCaptureRoot(host, doc.defaultView);
+            fitCaptureToOnePage(host);
             lockCaptureSheetHeight(host);
             if (sheet instanceof HTMLElement && sheet.classList.contains("layout-premium")) {
-              sheet.style.height = A4_CSS_H + "px";
-              sheet.style.maxHeight = A4_CSS_H + "px";
-              sheet.style.overflow = "hidden";
-              host.style.height = A4_CSS_H + "px";
-              host.style.maxHeight = A4_CSS_H + "px";
-              host.style.overflow = "hidden";
               ensurePremiumSidebarFooter(sheet);
             }
             const cloned = measureLinks(host);
@@ -1501,7 +1504,7 @@ export async function exportHighResPdf(opts = {}) {
     if (free) addFreeLabel(host);
     await waitForCvFonts();
     await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-    fitClassicCaptureToOnePage(host);
+    fitCaptureToOnePage(host);
     lockCaptureSheetHeight(host);
 
     let captured;
@@ -1517,7 +1520,7 @@ export async function exportHighResPdf(opts = {}) {
       if (free) addFreeLabel(retryHost);
       await waitForCvFonts();
       await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-      fitClassicCaptureToOnePage(retryHost);
+      fitCaptureToOnePage(retryHost);
       lockCaptureSheetHeight(retryHost);
       captured = await withTimeout(captureToCanvas(retryHost), isMobileUa() ? 12000 : 15000, "pdf-export-timeout");
       host.replaceChildren(...retryHost.childNodes);

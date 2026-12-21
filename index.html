@@ -38,6 +38,7 @@
     <link rel="stylesheet" href="./v8.css?v=13">
     <link rel="stylesheet" href="./v10.css?v=14b">
     <link rel="stylesheet" href="./v18.css?v=18">
+    <link rel="stylesheet" href="./v20.css?v=20">
     <script>
         /* Early stub: works even when lib/*.js fail to load (404). */
         window.__qcClickAddJob = window.__qcClickAddJob || function (e) {
@@ -536,12 +537,12 @@
                 </div>
             </section>
 
-            <section class="home-section" aria-labelledby="home-faq"><h2 id="home-faq" data-i18n-ui="homeFaq">שאלות נפוצות</h2>
+            <section class="home-section" aria-labelledby="home-faq"><h2 id="home-faq" data-i18n-ui="homeFaq">שואלים אותנו הרבה</h2>
 <p><strong data-i18n-ui="faqSubQ">זה מנוי?</strong> <span data-i18n-ui="faqSubA">לא, אין מנוי. משלמים 10 ₪ פעם אחת, וזה פתוח ל-30 יום.</span></p><p><strong data-i18n-ui="faqFreeQ">אפשר חינם?</strong> <span data-i18n-ui="faqFreeA">כן. מורידים PDF חינם, עם תווית QuickCV על העמוד.</span></p>
 <p><strong data-i18n-ui="faqFailQ">מה אם הקובץ לא ירד?</strong> <span data-i18n-ui="faqFailA">כתבו לנו. נשלח את הקובץ שוב, ואם זה לא מסתדר — תקבלו החזר.</span></p>
 <p><strong data-i18n-ui="faqAtsQ">מתאים ל-ATS?</strong> <span data-i18n-ui="faqAtsA">המבנה פשוט וקריא, כך שמערכות הסינון (ATS) קוראות אותו בקלות. זה לא מבטיח שתתקבלו — אף אחד לא יכול להבטיח את זה.</span></p><p><strong data-i18n-ui="faqEditQ">אפשר לערוך אחרי?</strong> <span data-i18n-ui="faqEditA">כן, במשך 30 יום מהתשלום.</span></p><p><strong data-i18n-ui="faqSignupQ">צריך הרשמה?</strong> <span data-i18n-ui="faqSignupA">לא. מתחילים מיד, בלי שם משתמש וסיסמה.</span></p><p><strong data-i18n-ui="faqPaidQ">מה קורה אחרי תשלום?</strong> <span data-i18n-ui="faqPaidA">מופיע כפתור הורדה גדול. אפשר גם לערוך שוב, או לשלוח את הקובץ בוואטסאפ או במייל.</span></p></section>
 <footer class="home-footer">
-                <p id="home-footer-tag">QuickCV · בונה קורות חיים בעברית</p>
+                <p id="home-footer-tag">QuickCV · קורות חיים בעברית, בלי כאב ראש</p>
                 <p>
                     <a href="/templates/hi-tech/" data-i18n-footer-cat="tech">הייטק</a>
                     ·
@@ -693,7 +694,7 @@
             </div>
 
             <div id="phrases-panel" class="v4-panel"><h3>משפטים מוכנים לפי תחום</h3><p class="v4-tip">בחרו תחום ולחצו על משפט כדי להוסיף אותו לניסיון.</p><div class="phrase-field-wrap"><button type="button" id="phrase-field-trigger" class="v4-chip" aria-haspopup="listbox" aria-expanded="false"><span id="phrase-field-trigger-label">בחרו תחום</span></button><div id="phrase-field-menu" class="phrase-field-menu" role="listbox" hidden></div><select id="phrase-field" class="sr-only" aria-label="תחום"><option value="">בחרו תחום</option></select></div><div id="phrases-actions" hidden><div id="phrase-chips" class="v4-row"></div><div id="phrase-bullets"></div></div></div>
-            <div class="v4-panel" id="job-match-panel"><h3>התאמה למודעת דרושים</h3><p class="v4-tip">הדביקו מודעת דרושים ונראה מה כבר כתוב אצלכם ומה אולי חסר. תוסיפו רק מה שנכון לגביכם.</p><label class="sr-only" for="in-job-ad">מודעת דרושים</label><textarea id="in-job-ad" rows="4" placeholder="הדביקו כאן את מודעת הדרושים…" class="studio-field w-full bg-slate-900/60 border border-slate-600 p-2.5 text-sm rounded-lg text-white outline-none"></textarea><button type="button" id="btn-job-match" class="v4-chip" style="margin-top:.6rem">בדקו התאמה</button><div id="job-match-result" class="v4-tip" role="status" aria-live="polite" style="font-size:.9rem;line-height:1.7"></div></div>
+            <div class="v4-panel" id="job-match-panel"><h3>מתאים למשרה הזאת?</h3><p class="v4-tip">הדביקו מודעה אחת שאתם רוצים להגיש אליה, ונראה מה כבר כתוב אצלכם ומה כדאי לבדוק. האחוז הוא לפי הדרישות המרכזיות שזיהינו במודעה.</p><label class="sr-only" for="in-job-ad">מודעת דרושים</label><textarea id="in-job-ad" rows="4" placeholder="הדביקו כאן, למשל:&#10;תיאור התפקיד: …&#10;דרישות: ניסיון ב…, ידע ב…" class="studio-field w-full bg-slate-900/60 border border-slate-600 p-2.5 text-sm rounded-lg text-white outline-none"></textarea><button type="button" id="btn-job-match" class="v4-chip" style="margin-top:.6rem">בדקו התאמה</button><div id="job-match-result" class="v4-tip" role="status" aria-live="polite" style="font-size:.9rem;line-height:1.7"></div></div>
             <div class="v4-panel"><label class="v4-row" for="include-cover-letter"><input type="checkbox" id="include-cover-letter" onchange="onCoverLetterToggle()"><span><strong id="cl-toggle-title">מכתב מקדים</strong> · כלול ב-10 ₪</span></label><p class="v4-tip" id="cl-toggle-hint">נכין אותו מהפרטים שכתבתם. אפשר לערוך הכול.</p><div id="cover-letter-panel" hidden><label>חברה<input id="in-cl-company" class="studio-field w-full bg-slate-900/60 border border-slate-600 p-2.5 rounded-lg text-white" oninput="updateCV()"></label><label>נמען<input id="in-cl-recipient" class="studio-field w-full bg-slate-900/60 border border-slate-600 p-2.5 rounded-lg text-white" oninput="updateCV()"></label><label>משרה<input id="in-cl-role" class="studio-field w-full bg-slate-900/60 border border-slate-600 p-2.5 rounded-lg text-white" oninput="updateCV()"></label><label>גוף המכתב<textarea id="in-cl-body" rows="6" class="studio-field w-full bg-slate-900/60 border border-slate-600 p-2.5 rounded-lg text-white" oninput="onCoverLetterBodyInput()"></textarea></label><button type="button" id="btn-cl-generate" class="v4-chip" onclick="QCCoverLetter.fillGenerated(this)">הכינו מכתב מהפרטים שלי</button></div></div>
             <div id="details-panel" class="bg-slate-800 p-6 rounded-2xl border border-slate-700 space-y-4 shadow-xl">
                 <div class="flex items-center justify-between gap-2 flex-wrap">
@@ -1406,7 +1407,7 @@
     <script src="lib/security/sanitize.js"></script>
     <script src="lib/security/log.js"></script>
     <script src="lib/security/rateLimit.js"></script>
-    <script src="lib/siteI18n.js?v=17"></script>
+    <script src="lib/siteI18n.js?v=20"></script>
     <script src="lib/draft.js?v=v8"></script>
     <script src="lib/cvStrength.js?v=17"></script>
     <script src="lib/experienceEditor.js?v=17"></script>
@@ -1426,7 +1427,9 @@
     <script src="lib/samplePreview.js?v=accent-scope1"></script>
     <script type="module" src="./src/main.ts"></script>
     <script src="lib/v4.js?v=17" defer></script>
-    <script src="lib/v8.js?v=17" defer></script>
+    <script src="lib/v8.js?v=20" defer></script>
+    <script src="lib/v20-photo.js?v=20" defer></script>
+    <script src="lib/v20.js?v=20b" defer></script>
     <script>
         // addJobBoot.js owns the real click path; only install a fallback if missing.
         if (typeof window.__qcClickAddJob !== 'function') {

@@ -1,3 +1,7 @@
+*,*::before,*::after{box-sizing:border-box}
+img,video{max-width:100%}
+.hidden { display: none !important; }
+[hidden] { display: none !important; }
         :root {
             --brand: #2dd4bf;
             --accent: #4c4c4c;

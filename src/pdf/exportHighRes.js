@@ -1509,13 +1509,31 @@ async function captureToCanvas(el) {
   }
 }
 
-let exportJob = null;
+function stampFreeWatermark(host) {
+  const sheet = host.querySelector(".cv-print-sheet") || host.firstElementChild;
+  if (!(sheet instanceof HTMLElement)) return;
+  const english = sheet.classList.contains("cv-lang-en");
+  const mark = document.createElement("div");
+  mark.setAttribute("aria-hidden", "true");
+  mark.textContent = english
+    ? "Created with QuickCV · www.quickcv.co.il"
+    : "נוצר ב-QuickCV · www.quickcv.co.il";
+  mark.style.cssText =
+    "position:absolute;left:0;right:0;bottom:8px;z-index:6;text-align:center;font-size:10px;line-height:1.2;color:#64748b;pointer-events:none;";
+  if (getComputedStyle(sheet).position === "static") sheet.style.position = "relative";
+  sheet.appendChild(mark);
+}
 
-async function buildHighResPdf() {
-  document.getElementById("cv-preview-wrapper")?.classList.add("paid");
-  document.body.classList.add("paid");
-  document.documentElement.classList.add("qc-paid");
-  document.documentElement.classList.remove("qc-unpaid");
+let exportJob = null;
+let exportJobFree = false;
+
+async function buildHighResPdf(free = false) {
+  if (!free) {
+    document.getElementById("cv-preview-wrapper")?.classList.add("paid");
+    document.body.classList.add("paid");
+    document.documentElement.classList.add("qc-paid");
+    document.documentElement.classList.remove("qc-unpaid");
+  }
 
   const JsPDF = getJsPdfCtor();
   if (!JsPDF) {
@@ -1532,6 +1550,7 @@ async function buildHighResPdf() {
     setSpinner(false);
     throw new Error("missing cv-target");
   }
+  if (free) stampFreeWatermark(host);
 
   try {
     await waitForCvFonts();
@@ -1558,7 +1577,7 @@ async function buildHighResPdf() {
       marginMm,
     });
 
-    if (typeof window.QCCoverLetter?.enabled === "function" && window.QCCoverLetter.enabled()) {
+    if (!free && typeof window.QCCoverLetter?.enabled === "function" && window.QCCoverLetter.enabled()) {
       window.QCCoverLetter.render?.();
       const letterHost = prepareCaptureClone("cl-target");
       if (letterHost) {
@@ -1594,14 +1613,24 @@ async function buildHighResPdf() {
 }
 
 export async function exportHighResPdf(opts = {}) {
-  if (!isUnlocked()) {
+  const free = opts.free === true;
+  if (!free && !isUnlocked()) {
     throw new Error("payment required");
   }
   const download = opts.download !== false;
 
-  // Coalesce concurrent taps: wait for the in-flight capture instead of returning empty.
-  if (!exportJob) {
-    exportJob = buildHighResPdf().finally(() => {
+  // Coalesce concurrent taps of the same mode: wait for the in-flight capture instead of returning empty.
+  // A free watermarked job must not reuse a paid capture, and the reverse would skip the paywall.
+  if (exportJob && exportJobFree !== free) {
+    try {
+      await exportJob;
+    } catch {
+      /* previous job failed; start the requested mode */
+    }
+  }
+  if (!exportJob || exportJobFree !== free) {
+    exportJobFree = free;
+    exportJob = buildHighResPdf(free).finally(() => {
       exportJob = null;
     });
   }
@@ -1619,3 +1648,7 @@ window.QCHighResPdf = async function gatedHighResPdf() {
 };
 
 export { isAppleTouchDevice, isIOS, isMobileUa };
+
+window.QCFreePdfExport = function freeWatermarkedPdf() {
+  return exportHighResPdf({ free: true });
+};

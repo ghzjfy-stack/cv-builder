@@ -1,8 +1,8 @@
 export const UNLOCK_STORAGE_KEY = "quickcv.highResUnlocked";
 export const PAYMENT_TOKEN_KEY = "quickcv.paymentToken";
-/** 24-hour paid session expiry (epoch ms). */
+/** 30-day paid session expiry (epoch ms). */
 export const PAID_UNTIL_KEY = "quickcv_paid_until";
-export const PAID_SESSION_MS = 24 * 60 * 60 * 1000;
+export const PAID_SESSION_MS = 30 * 24 * 60 * 60 * 1000;
 export const WRONG_CODE_MSG = "קוד שגוי או שפג תוקפו. בדקו את ההודעה שקיבלתם לאחר התשלום.";
 
 let memoryUnlocked = false;
@@ -54,7 +54,7 @@ export function isUnlocked(): boolean {
   return getPaidUntil() > Date.now();
 }
 
-/** Alias for app state: paid within the 24h window. */
+/** Alias for app state: paid within the 30-day window. */
 export function isPaid(): boolean {
   return isUnlocked();
 }

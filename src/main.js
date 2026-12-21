@@ -394,7 +394,7 @@ function applyPackUi() {
   if (saveEl) {
     const saved = Math.round(CHECKOUT.compareAtIls - amount);
     saveEl.textContent =
-      selectedPack === "complete" ? "חבילה מלאה במחיר השקה" : `מחיר השקה — חיסכון של ${saved} ₪`;
+      selectedPack === "complete" ? "חבילה מלאה במחיר אחד, בלי מנוי" : `מחיר אחד, בלי מנוי — חיסכון של ${saved} ₪`;
   }
 }
 

@@ -170,6 +170,18 @@ export async function handlePayboxSessionRequest(req, res) {
     res.end();
     return;
   }
+  if (req.method === "GET") {
+    // Lets the checkout show card/PayBox buttons only when a hosted
+    // payment page is actually configured. No secrets are exposed.
+    json(res, 200, {
+      ok: true,
+      configured: {
+        paybox: Boolean(String(process.env.PAYBOX_PAY_URL || "").trim()),
+        card: Boolean(String(process.env.PAYBOX_CARD_URL || "").trim()),
+      },
+    });
+    return;
+  }
   if (req.method !== "POST") {
     json(res, 405, { ok: false, error: "Method not allowed" });
     return;

@@ -20,10 +20,8 @@ for (const name of ["_next", "sitemap.xml", "robots.txt"]) {
   }
 }
 
-// Prefer static public/sitemap.xml (canonical QuickCV homepage) over Next-generated export.
-const publicSitemap = join(publicDir, "sitemap.xml");
-if (existsSync(publicSitemap)) {
-  cpSync(publicSitemap, join(dist, "sitemap.xml"));
-}
+// Keep the Next-generated sitemap (homepage + /templates/ + every category).
+// The old static public/sitemap.xml listed only the homepage and hid all
+// template pages from search engines.
 
 console.log("Merged Next SEO pages into dist/templates");

@@ -38,6 +38,6 @@
   },
   "rewrites": [
     { "source": "/cv-templates/:path*", "destination": "/index.html" },
-    { "source": "/((?!api/).*)", "destination": "/index.html" }
+    { "source": "/((?!api/|vendor/|terms\\.html|refund\\.html|privacy\\.html|contact\\.html|favicon\\.svg|logo\\.svg|og\\.png|apple-touch-icon\\.png).*)", "destination": "/index.html" }
   ]
 }

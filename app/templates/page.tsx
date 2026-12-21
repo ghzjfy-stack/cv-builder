@@ -15,7 +15,9 @@ export const metadata: Metadata = {
     locale: "he_IL",
     siteName: SITE_NAME,
     type: "website",
+    images: [{ url: "/og.png", width: 1200, height: 630 }],
   },
+  twitter: { card: "summary_large_image", images: ["/og.png"] },
 };
 
 export default function TemplatesIndexPage() {
@@ -25,7 +27,7 @@ export default function TemplatesIndexPage() {
       <div className="seo-inner">
         <header className="seo-nav">
           <Link href="/" className="seo-brand">
-            <span className="seo-mark" aria-hidden="true">QC</span>
+            <img className="seo-mark" src="/logo.svg" alt="" width={40} height={40} />
             <span>
               <span className="seo-brand-name">QuickCV</span>
               <span className="seo-brand-sub">תבניות לפי תחום</span>

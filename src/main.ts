@@ -196,7 +196,7 @@ function showDownloadStep() {
   if (access) {
     access.textContent = qcT(
       "payAccessNotice",
-      "תודה! הרכישה מקנה לך גישה חופשית לעריכה והורדה של כל התבניות ל-24 השעות הקרובות.",
+      "תודה! הרכישה מקנה לך גישה חופשית לעריכה והורדה של כל התבניות ל-30 הימים הקרובים.",
     );
     access.classList.remove("hidden");
   }
@@ -224,6 +224,11 @@ let paidTimerId = 0;
 
 function formatPaidCountdown(ms) {
   const total = Math.max(0, Math.floor(ms / 1000));
+  const d = Math.floor(total / 86400);
+  if (d >= 1) {
+    const en = (window as Window & { QCCvLang?: string }).QCCvLang === "en";
+    return en ? `${d} day${d === 1 ? "" : "s"} left` : `נותרו ${d} ימים`;
+  }
   const h = Math.floor(total / 3600);
   const m = Math.floor((total % 3600) / 60);
   const s = total % 60;
@@ -327,7 +332,7 @@ function setPaidUi(paid) {
   syncPaidAccessChrome(Boolean(paid));
 }
 
-/** Swap price CTAs for free-download copy while the 24h session is live. */
+/** Swap price CTAs for free-download copy while the 30-day session is live. */
 function syncPaidAccessChrome(paid = isUnlocked()) {
   const en = (window as Window & { QCCvLang?: string }).QCCvLang === "en";
   const amount = displayAmountValue(CHECKOUT.amountIls);
@@ -336,8 +341,8 @@ function syncPaidAccessChrome(paid = isUnlocked()) {
     ? "Access active • Free download for every template"
     : "גישה פעילה • הורדה חופשית לכל התבניות";
   const paidPromo = en
-    ? "Access active — free edit & download for 24 hours"
-    : "גישה פעילה — עריכה והורדה חופשית ל-24 שעות";
+    ? "Access active — free edit & download for 30 days"
+    : "גישה פעילה — עריכה והורדה חופשית ל-30 יום";
   const unpaidDlPrefix = en ? "Download PDF · " : "הורד PDF ב-";
   const unpaidPayBefore = en ? "Pay " : "לשלם ";
   const unpaidPayAfter = en ? " ₪ & download" : " ₪ ולהוריד";
@@ -741,6 +746,7 @@ function setHostedPayStatus(_text) {
 }
 
 function applyPaidUnlock(token, message) {
+  try { window.dispatchEvent(new CustomEvent("qc:payment-success")); } catch { /* ignore */ }
   window.QCRateLimit?.reset();
   if (token) unlockWithPaymentToken(token);
   else unlock();
@@ -1350,7 +1356,7 @@ function assertCheckoutReady(): boolean {
 function openCheckoutModal() {
   // A paid session downloads even if the form was cleared in this tab.
   if (!isUnlocked() && !assertCheckoutReady()) return;
-  // Valid 24h paid session: show the post-pay success screen (download / WhatsApp), never Bit.
+  // Valid 30-day paid session: show the post-pay success screen (download / WhatsApp), never Bit.
   if (isUnlocked()) {
     setPaidUi(true);
     openModal();
@@ -1393,6 +1399,7 @@ function openCheckoutModal() {
     /* ignore */
   }
   applyPackUi();
+  void syncAltPayButtons();
   prefillCheckoutContact();
   showPayStep();
   showAutoVerifyStatus();
@@ -1406,6 +1413,67 @@ function openCheckoutModal() {
   const orderIdEl = document.getElementById("manual-order-id");
   if (orderIdEl) orderIdEl.textContent = "—";
   startCheckoutVerification();
+}
+
+
+/* Card / PayBox hosted checkout — buttons appear only when the server
+   reports a configured hosted payment page (PAYBOX_*_URL in Vercel). */
+const PAYBOX_SESSION_KEY = "quickcv.payboxSession";
+let payAltWired = false;
+
+async function checkPayboxSessionPaid() {
+  let sessionId = "";
+  try { sessionId = localStorage.getItem(PAYBOX_SESSION_KEY) || ""; } catch { /* ignore */ }
+  if (!sessionId || isUnlocked()) return;
+  try {
+    const res = await fetch(`/api/paybox-status?session=${encodeURIComponent(sessionId)}`);
+    const data = await res.json().catch(() => null);
+    if (data?.paid) {
+      try { localStorage.removeItem(PAYBOX_SESSION_KEY); } catch { /* ignore */ }
+      applyPaidUnlock(data.token || "", qcT("paySuccess", "התשלום אושר בהצלחה!"));
+    }
+  } catch { /* offline — retry on next modal open */ }
+}
+
+async function startHostedPay(method: "card" | "paybox") {
+  setFeedback(qcT("payOpening", "פותח תשלום מאובטח…"), true);
+  try {
+    const res = await fetch("/api/paybox-session", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ method, pack: "basic", contact: requireCheckoutPhone() }),
+    });
+    const data = await res.json().catch(() => null);
+    if (!data?.ok || !data.pay_url) throw new Error("no pay url");
+    try { localStorage.setItem(PAYBOX_SESSION_KEY, data.session_id); } catch { /* ignore */ }
+    window.location.href = data.pay_url;
+  } catch {
+    setFeedback(qcT("payAltFail", "התשלום בכרטיס/PayBox לא זמין כרגע. אפשר לשלם ב-Bit."), false);
+  }
+}
+
+async function syncAltPayButtons() {
+  const wrap = document.getElementById("pay-alt-methods");
+  if (!wrap) return;
+  if (!payAltWired) {
+    payAltWired = true;
+    document.getElementById("btn-pay-card")?.addEventListener("click", () => void startHostedPay("card"));
+    document.getElementById("btn-pay-paybox")?.addEventListener("click", () => void startHostedPay("paybox"));
+  }
+  void checkPayboxSessionPaid();
+  try {
+    const res = await fetch("/api/paybox-session");
+    const data = await res.json().catch(() => null);
+    const card = Boolean(data?.configured?.card);
+    const paybox = Boolean(data?.configured?.paybox);
+    const cardBtn = document.getElementById("btn-pay-card");
+    const payboxBtn = document.getElementById("btn-pay-paybox");
+    if (cardBtn) cardBtn.hidden = !card;
+    if (payboxBtn) payboxBtn.hidden = !paybox;
+    wrap.hidden = !(card || paybox);
+  } catch {
+    wrap.hidden = true;
+  }
 }
 
 function onDownloadPdfClick(e) {
@@ -1573,7 +1641,7 @@ function applyPackUi() {
   }
   applyMobilePayCopy();
   const saveEl = document.getElementById("pay-save-badge");
-  if (saveEl) saveEl.textContent = qcT("payLaunchBadge", "מחיר השקה — 10 ₪ בלבד");
+  if (saveEl) saveEl.textContent = qcT("payLaunchBadge", "מחיר אחד, בלי מנוי — 10 ₪ בלבד");
   const nameEl = document.getElementById("mvp-pack-name");
   if (nameEl) nameEl.textContent = CHECKOUT.packageName;
 }
@@ -1766,6 +1834,7 @@ function bind() {
     }, 400);
   });
   resumePendingManualOrderIfNeeded();
+  void checkPayboxSessionPaid();
   window.addEventListener("pageshow", () => {
     resumePendingManualOrderIfNeeded();
   });

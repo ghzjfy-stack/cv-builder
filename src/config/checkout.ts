@@ -1,7 +1,7 @@
 /** MVP: single PDF package at a flat 10 ₪. */
 export const CHECKOUT = {
   amountIls: 10,
-  compareAtIls: 49,
+  compareAtIls: 10,
   coverLetterBumpIls: 0,
   packCompleteIls: 10,
   whatsappNumber: "972543554888",

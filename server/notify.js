@@ -7,7 +7,7 @@ function messageBody(code) {
 }
 
 function siteUrl() {
-  return String(process.env.NEXT_PUBLIC_SITE_URL || "https://quickcv.app").replace(/\/$/, "");
+  return String(process.env.NEXT_PUBLIC_SITE_URL || "https://www.quickcv.co.il").replace(/\/$/, "");
 }
 
 function packLabel(pack) {
@@ -20,7 +20,7 @@ function packBenefits(pack) {
       "הורדת PDF באיכות גבוהה",
       "קובץ Word לעריכה",
       "מכתב מקדים",
-      "גישה לעריכה והורדה חוזרת ל־24 שעות",
+      "גישה לעריכה והורדה חוזרת ל־30 יום",
     ];
   }
   return ["הורדת PDF מוכן להגשה"];
@@ -72,7 +72,7 @@ async function sendWhatsApp(phone, code) {
 
 async function sendEmail(email, code) {
   const key = process.env.RESEND_API_KEY;
-  const from = process.env.RESEND_FROM || "QuickCV <noreply@quickcv.app>";
+  const from = process.env.RESEND_FROM || "QuickCV <noreply@www.quickcv.co.il>";
   if (!key || !email) return null;
 
   const res = await fetch("https://api.resend.com/emails", {
@@ -100,7 +100,7 @@ async function sendEmail(email, code) {
  */
 export async function sendPurchaseConfirmationEmail(input) {
   const key = process.env.RESEND_API_KEY;
-  const from = process.env.RESEND_FROM || "QuickCV <noreply@quickcv.app>";
+  const from = process.env.RESEND_FROM || "QuickCV <noreply@www.quickcv.co.il>";
   const email = normalizeContact(input.email);
   const code = String(input.code || "").trim();
   const pack = input.pack === "complete" ? "complete" : "basic";

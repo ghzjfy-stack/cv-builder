@@ -24,6 +24,9 @@ export const metadata: Metadata = {
   },
   description: "תבניות קורות חיים לפי תחום: מכירות, הייטק, סטודנטים ושירות לקוחות. עברית מלאה, מוכנות ל-ATS.",
   robots: { index: true, follow: true },
+  icons: { icon: "/favicon.svg", apple: "/apple-touch-icon.png" },
+  openGraph: { type: "website", locale: "he_IL", siteName: SITE_NAME, title: "QuickCV — קורות חיים בעברית תוך 10 דקות", description: "בונים ומורידים PDF חינם עם תווית. 10 ₪ לגרסה נקייה ל-30 יום, בלי מנוי.", url: SITE_URL, images: [{ url: "/og.png", width: 1200, height: 630 }] },
+  twitter: { card: "summary_large_image", images: ["/og.png"] },
 };
 
 export const viewport: Viewport = {

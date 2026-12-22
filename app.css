@@ -5727,6 +5727,7 @@ img,video{max-width:100%}
         #btn-mobile-continue.is-locked,
         .studio-pay.is-locked,
         #btn-download-pdf.is-locked,
+        .qc-pay-cta.is-locked,
         #btn-download-pdf-2.is-locked,
         #btn-download-pdf-mobile.is-locked,
         #btn-sample-pdf-download.is-locked {
@@ -5739,6 +5740,7 @@ img,video{max-width:100%}
         #btn-mobile-continue.is-locked:hover,
         .studio-pay.is-locked:hover,
         #btn-download-pdf.is-locked:hover,
+        .qc-pay-cta.is-locked:hover,
         #btn-download-pdf-2.is-locked:hover,
         #btn-download-pdf-mobile.is-locked:hover {
             transform: none;
@@ -9833,3 +9835,11 @@ img,video{max-width:100%}
  #payment-modal #btn-open-bit{background:#34d399;color:#052e16;min-height:3.4rem;font-size:1.05rem}
  #payment-modal #btn-pay-paybox-direct{min-height:3.4rem;font-size:1.05rem}
 }
+
+/* v53: pay button beside every free download */
+.qc-preview-download-row{display:grid;grid-template-columns:1fr 1.35fr;gap:.5rem}
+.qc-preview-free-btn{min-height:3rem;border:2px solid #34d399;color:#a7f3d0;background:transparent;font-weight:800;border-radius:1rem;padding:.7rem .5rem}
+.qc-preview-pay-btn{min-height:3rem;background:#10b981;color:#020617;font-weight:900;border-radius:1rem;padding:.7rem .5rem;box-shadow:0 8px 20px rgba(16,185,129,.25)}
+.qc-preview-pay-btn:hover{background:#34d399}
+.sample-pdf-free{min-height:2.75rem;border:2px solid #34d399;color:#a7f3d0;background:transparent;font-weight:800;border-radius:.9rem;padding:.55rem .9rem;white-space:nowrap}
+@media (max-width:480px){.qc-preview-download-row{grid-template-columns:1fr 1.25fr}.sample-pdf-free{padding:.5rem .55rem;font-size:.85rem}}

@@ -411,7 +411,7 @@ function syncPaidAccessChrome(paid = isUnlocked()) {
 
   const pricedHtml = `${unpaidDlPrefix}<span data-price>${amount}</span> ₪`;
 
-  ["btn-download-pdf", "btn-download-pdf-2"].forEach((payId) => {
+  ["btn-download-pdf", "btn-download-pdf-2", "btn-download-pdf-cl", "btn-download-pdf-preview", "btn-download-pdf-home", "btn-download-pdf-offer"].forEach((payId) => {
     const downloadCta = document.getElementById(payId);
     if (downloadCta) downloadCta.innerHTML = paid ? freeDl : pricedHtml;
   });
@@ -1817,13 +1817,15 @@ function bind() {
   styleCta(document.getElementById("btn-download-pdf"));
   styleCta(document.getElementById("btn-download-pdf-2"));
   styleCta(document.getElementById("btn-download-pdf-mobile"));
+  styleCta(document.getElementById("btn-download-pdf-cl"));
+  styleCta(document.getElementById("btn-download-pdf-preview"));
 
   document.addEventListener(
     "click",
     (e) => {
       const t = e.target;
       if (!(t instanceof Element)) return;
-      if (t.closest("#btn-download-pdf, #btn-download-pdf-2, #btn-download-pdf-mobile")) {
+      if (t.closest("#btn-download-pdf, #btn-download-pdf-2, #btn-download-pdf-mobile, #btn-download-pdf-cl, #btn-download-pdf-preview")) {
         e.preventDefault();
         e.stopPropagation();
         onDownloadPdfClick(e);

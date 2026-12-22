@@ -169,7 +169,7 @@ function setSpinner(on) {
 
   const label =
     window.QCCvLang === "en" ? "Preparing PDF…" : "מכין PDF…";
-  const btnIds = ["btn-download-cv-pdf", "btn-download-pdf", "btn-download-pdf-mobile", "btn-sample-pdf-download", "btn-download-free", "btn-download-free-2", "btn-download-free-mobile"];
+  const btnIds = ["btn-download-cv-pdf", "btn-download-pdf", "btn-download-pdf-mobile", "btn-sample-pdf-download", "btn-download-free", "btn-download-free-2", "btn-download-free-mobile", "btn-download-pdf-cl", "btn-download-pdf-preview", "btn-download-free-preview", "btn-sample-pdf-free"];
   btnIds.forEach((id) => {
     const btn = document.getElementById(id);
     if (!(btn instanceof HTMLElement)) return;

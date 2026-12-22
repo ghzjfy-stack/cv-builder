@@ -1,0 +1,143 @@
+name: Temporary deploy QuickCV v66
+on:
+  push:
+    branches: [main]
+    paths: [".github/workflows/deploy-v66.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Full replacement with v66 zip, preserving env and secrets
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ "$GITHUB_REF" != "refs/heads/main" ]; then echo "Only main is allowed"; exit 1; fi
+          ZIP="quickcv-fixed-v66.zip"
+          test -f "$ZIP"
+          echo "Zip contents:"
+          unzip -l "$ZIP" | head -n 250
+          EXTRACT="$(mktemp -d)"
+          unzip -q "$ZIP" -d "$EXTRACT"
+          EXTRACT="$EXTRACT" python3 - <<'PY'
+          import os, shutil, sys
+          from pathlib import Path
+          root = Path.cwd()
+          extract = Path(os.environ["EXTRACT"])
+          zip_name = "quickcv-fixed-v66.zip"
+          workflow_rel = Path(".github/workflows/deploy-v66.yml")
+          children = [p for p in extract.iterdir() if p.name not in ("__MACOSX", ".DS_Store")]
+          src = extract
+          if len(children) == 1 and children[0].is_dir() and ((children[0] / "index.html").exists() or (children[0] / "package.json").exists()):
+              src = children[0]
+              print("Unwrapped single top folder:", src.name)
+          if not (src / "index.html").exists():
+              print("ERROR: index.html missing in zip source", src)
+              print(sorted(p.name for p in src.iterdir()))
+              sys.exit(1)
+          index_text = (src / "index.html").read_text(errors="ignore")
+          markers = [n for n in ("DEPLOY-V66.txt", "v66.css") if (src / n).exists()]
+          if not markers and "v66" not in index_text:
+              print("ERROR: no v66 marker found; aborting before replacement")
+              print(sorted(p.name for p in src.iterdir()))
+              sys.exit(1)
+          print("v66 markers:", markers, "v66 in index.html:", "v66" in index_text)
+          preserve = Path(os.environ.get("RUNNER_TEMP", "/tmp")) / "qcv66-preserve"
+          if preserve.exists():
+              shutil.rmtree(preserve)
+          preserve.mkdir(parents=True)
+          preserved = []
+          for dirpath, dirnames, filenames in os.walk(root):
+              rel_dir = Path(dirpath).relative_to(root)
+              if ".git" in dirnames:
+                  dirnames.remove(".git")
+              if rel_dir == Path(".") and ".vercel" in dirnames:
+                  shutil.copytree(root / ".vercel", preserve / ".vercel")
+                  preserved.append(".vercel/")
+                  dirnames.remove(".vercel")
+              for name in filenames:
+                  if name == ".env" or (name.startswith(".env.") and name != ".env.example"):
+                      rel = rel_dir / name
+                      dest = preserve / rel
+                      dest.parent.mkdir(parents=True, exist_ok=True)
+                      shutil.copy2(root / rel, dest)
+                      preserved.append(str(rel))
+          print("Preserved env/secret paths (names only):", preserved if preserved else "none present in repo")
+          workflow_copy = preserve / "__deploy-v66.yml"
+          if (root / workflow_rel).exists():
+              shutil.copy2(root / workflow_rel, workflow_copy)
+          for child in list(root.iterdir()):
+              if child.name in (".git", zip_name):
+                  continue
+              if child.is_dir() and not child.is_symlink():
+                  shutil.rmtree(child)
+              else:
+                  child.unlink()
+          def ignore(dirpath, names):
+              ignored = []
+              for n in names:
+                  if n in (".git", "__MACOSX", ".DS_Store", "node_modules", zip_name):
+                      ignored.append(n)
+                  elif n == ".env" or (n.startswith(".env.") and n != ".env.example"):
+                      ignored.append(n)
+              return ignored
+          for child in src.iterdir():
+              if child.name in (".git", "__MACOSX", ".DS_Store", "node_modules", zip_name):
+                  continue
+              if child.name == ".env" or (child.name.startswith(".env.") and child.name != ".env.example"):
+                  print("Skipped env file from zip:", child.name)
+                  continue
+              dest = root / child.name
+              if child.is_dir() and not child.is_symlink():
+                  shutil.copytree(child, dest, ignore=ignore)
+              else:
+                  shutil.copy2(child, dest)
+          for item in preserve.iterdir():
+              if item.name == "__deploy-v66.yml":
+                  continue
+              dest = root / item.name
+              if item.is_dir():
+                  if dest.exists():
+                      shutil.rmtree(dest)
+                  shutil.copytree(item, dest)
+              else:
+                  dest.parent.mkdir(parents=True, exist_ok=True)
+                  shutil.copy2(item, dest)
+          for rel in preserved:
+              if rel.endswith("/"):
+                  continue
+              src_p = preserve / rel
+              dest = root / rel
+              dest.parent.mkdir(parents=True, exist_ok=True)
+              shutil.copy2(src_p, dest)
+          zip_path = root / zip_name
+          if zip_path.exists():
+              zip_path.unlink()
+          wf = root / workflow_rel
+          if wf.exists():
+              wf.unlink()
+          for d in (root / ".github/workflows", root / ".github"):
+              if d.exists() and not any(d.iterdir()):
+                  d.rmdir()
+          print("Root after replacement:")
+          for p in sorted(root.iterdir()):
+              print(" -", p.name)
+          marker = root / "DEPLOY-V66.txt"
+          if marker.exists():
+              print("DEPLOY-V66.txt:")
+              print(marker.read_text(errors="ignore")[:2000])
+          print("Zip exists:", zip_path.exists(), "Workflow exists:", wf.exists())
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          echo "Staged changes:"
+          git status --short
+          if git diff --cached --quiet; then echo "No changes to commit"; exit 1; fi
+          git commit -m "Deploy QuickCV v66 (temporary workflow removed)"
+          git push origin HEAD:main

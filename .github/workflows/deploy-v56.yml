@@ -1,0 +1,42 @@
+name: Deploy QuickCV v56
+on:
+  push:
+    paths: [".github/workflows/deploy-v56.yml"]
+permissions:
+  contents: write
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Replace repository with v56 zip
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -f quickcv-fixed-v56.zip
+          rm -rf /tmp/quickcv-v56 /tmp/keep-env
+          mkdir -p /tmp/quickcv-v56 /tmp/keep-env
+          find . -path ./.git -prune -o -type f \( -name '.env' -o -name '.env.*' \) ! -name '.env.example' -print0 | while IFS= read -r -d '' f; do mkdir -p "/tmp/keep-env/$(dirname "$f")"; cp -p "$f" "/tmp/keep-env/$f"; done
+          unzip -q quickcv-fixed-v56.zip -d /tmp/quickcv-v56
+          ROOT="$(find /tmp/quickcv-v56 -maxdepth 3 -name package.json -printf '%d %h\n' | sort -n | head -n 1 | cut -d' ' -f2-)"
+          test -n "$ROOT"
+          echo "Root: $ROOT"
+          find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          cp -a "$ROOT"/. .
+          find . -path ./.git -prune -o -type f \( -name '.env' -o -name '.env.*' \) ! -name '.env.example' -print0 | while IFS= read -r -d '' f; do rm -f "$f"; done
+          if find /tmp/keep-env -type f | grep -q .; then cp -a /tmp/keep-env/. .; fi
+          rm -f quickcv-fixed-v56.zip .github/workflows/deploy-v56.yml
+          rmdir .github/workflows .github 2>/dev/null || true
+          test -f public/version.json
+          cat public/version.json
+          grep -Eq '"version"[[:space:]]*:[[:space:]]*"v56"' public/version.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --name-only --diff-filter=A | grep -E '(^|/)\.env(\..*)?$' | grep -v '\.env\.example$' | while read -r f; do git restore --staged -- "$f"; rm -f "$f"; done || true
+          git status --short
+          git commit -m "Deploy QuickCV v56"
+          git push origin HEAD:main

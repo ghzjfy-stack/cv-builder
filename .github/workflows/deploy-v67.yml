@@ -1,0 +1,119 @@
+name: Deploy QuickCV v67
+"on":
+  push:
+    branches: [main]
+    paths: [".github/workflows/deploy-v67.yml"]
+permissions:
+  contents: write
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Replace site with v67 zip (preserve env/secrets)
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import pathlib, shutil, zipfile
+          root = pathlib.Path('.').resolve()
+          zip_path = root / 'quickcv-fixed-v67.zip'
+          workflow = root / '.github/workflows/deploy-v67.yml'
+          if not zip_path.exists():
+              raise SystemExit('quickcv-fixed-v67.zip not found')
+          extract = root / '__deploy_v67_extract'
+          preserve = root / '__deploy_v67_preserve'
+          for d in (extract, preserve):
+              if d.exists():
+                  shutil.rmtree(d)
+              d.mkdir()
+          with zipfile.ZipFile(zip_path) as z:
+              for m in z.infolist():
+                  target = (extract / m.filename).resolve()
+                  if extract.resolve() not in target.parents and target != extract.resolve():
+                      raise SystemExit(f'unsafe zip path: {m.filename}')
+              z.extractall(extract)
+          children = [p for p in extract.iterdir() if p.name != '__MACOSX']
+          src = extract
+          if len(children) == 1 and children[0].is_dir() and ((children[0] / 'index.html').exists() or (children[0] / 'DEPLOY-V67.txt').exists() or (children[0] / 'v67.css').exists()):
+              src = children[0]
+          markers = [src / 'DEPLOY-V67.txt', src / 'v67.css']
+          index = src / 'index.html'
+          if not any(m.exists() for m in markers) and not (index.exists() and 'v67' in index.read_text(errors='ignore').lower()):
+              raise SystemExit('v67 marker not found in zip; aborting before replacement')
+          def is_secret(p):
+              n = p.name.lower()
+              if n == '.vercel':
+                  return True
+              if n == '.env' or (n.startswith('.env.') and n not in {'.env.example', '.env.sample', '.env.template'}):
+                  return True
+              return 'secret' in n or 'credential' in n
+          candidates = []
+          for p in list(root.rglob('*')):
+              rel = p.relative_to(root)
+              if rel.parts[0] in {'.git', extract.name, preserve.name}:
+                  continue
+              if p == zip_path or p == workflow:
+                  continue
+              if is_secret(p):
+                  candidates.append(p)
+          for p in candidates:
+              rel = p.relative_to(root)
+              dest = preserve / rel
+              dest.parent.mkdir(parents=True, exist_ok=True)
+              if p.is_dir() and not p.is_symlink():
+                  if dest.exists():
+                      shutil.rmtree(dest)
+                  shutil.copytree(p, dest)
+              elif p.is_file() or p.is_symlink():
+                  if dest.is_dir() and not dest.is_symlink():
+                      shutil.rmtree(dest)
+                  shutil.copy2(p, dest, follow_symlinks=False)
+          print('preserved:', [str(p.relative_to(root)) for p in candidates])
+          for child in list(root.iterdir()):
+              if child.name in {'.git', extract.name, preserve.name}:
+                  continue
+              if child.is_dir() and not child.is_symlink():
+                  shutil.rmtree(child)
+              else:
+                  child.unlink()
+          for child in src.iterdir():
+              if child.name in {'__MACOSX', 'quickcv-fixed-v67.zip'}:
+                  continue
+              dest = root / child.name
+              if child.is_dir() and not child.is_symlink():
+                  shutil.copytree(child, dest, symlinks=True)
+              else:
+                  shutil.copy2(child, dest, follow_symlinks=False)
+          for p in list(preserve.rglob('*')):
+              if p.is_file() or p.is_symlink():
+                  rel = p.relative_to(preserve)
+                  dest = root / rel
+                  dest.parent.mkdir(parents=True, exist_ok=True)
+                  if dest.is_dir() and not dest.is_symlink():
+                      shutil.rmtree(dest)
+                  shutil.copy2(p, dest, follow_symlinks=False)
+          for p in (zip_path, workflow):
+              if p.exists():
+                  p.unlink()
+          shutil.rmtree(extract, ignore_errors=True)
+          shutil.rmtree(preserve, ignore_errors=True)
+          shutil.rmtree(root / '__MACOSX', ignore_errors=True)
+          if not any((root / m.name).exists() for m in markers):
+              raise SystemExit('v67 marker missing after replacement')
+          print('v67 replacement complete')
+          PY
+      - name: Commit v67 deployment
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git status --short
+          if git diff --cached --quiet; then
+            echo "No changes to commit"
+            exit 0
+          fi
+          git commit -m "Deploy QuickCV v67"
+          git push origin HEAD:main

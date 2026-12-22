@@ -99,12 +99,23 @@ export async function createManualOrderSession(input: {
   return data;
 }
 
+function checkoutPhoneForStatus(): string {
+  try {
+    const input = document.getElementById("checkout-contact") as HTMLInputElement | null;
+    const fromInput = String(input?.value || "").replace(/\D/g, "");
+    if (fromInput.length >= 9) return fromInput;
+    const state = JSON.parse(localStorage.getItem("quickcv.manualOrderState") || "null");
+    return String(state?.identity || "").split("|")[0].replace(/\D/g, "");
+  } catch { return ""; }
+}
+
 export async function fetchManualOrderStatus(orderId: string): Promise<ManualOrderStatusResponse> {
   const id = String(orderId || "").trim().toUpperCase();
   if (!id) return { ok: false, paid: false, error: FAIL_STATUS };
+  const phone = checkoutPhoneForStatus();
   const res = await fetch(`/api/order-status?order=${encodeURIComponent(id)}`, {
     method: "GET",
-    headers: { Accept: "application/json" },
+    headers: { Accept: "application/json", ...(phone ? { "x-qc-phone": phone } : {}) },
     cache: "no-store",
   });
   let data: ManualOrderStatusResponse | null = null;
@@ -175,9 +186,7 @@ export async function fetchCombinedOrderStatus(orderId: string): Promise<ManualO
     fetchSupabaseOrderStatus(id),
   ]);
   if (isManualOrderApproved(api, id)) return { ...api, paid: true, order_id: api.order_id || id };
-  if (supabase && isManualOrderApproved(supabase, id)) {
-    return { ...api, ...supabase, paid: true, token: api.token, order_id: id };
-  }
+  /* v88: direct Supabase status alone must not unlock; server token + phone verification required. */
   if (supabase?.status === "CANCELLED" || api.status === "CANCELLED") {
     return { ok: true, order_id: id, status: "CANCELLED", paid: false };
   }

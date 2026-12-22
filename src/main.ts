@@ -1014,11 +1014,18 @@ function flashCopyButton(btn) {
   }, 1600);
 }
 
+async function copyTextReliable(text) {
+  try { await navigator.clipboard.writeText(text); return true; } catch {}
+  try {
+    const ta=document.createElement("textarea"); ta.value=text; ta.style.position="fixed"; ta.style.opacity="0";
+    document.body.appendChild(ta); ta.focus(); ta.select(); const ok=document.execCommand("copy"); ta.remove(); return ok;
+  } catch { return false; }
+}
 function copyBitPhone(e) {
   e?.preventDefault?.();
   const btn = e?.currentTarget instanceof HTMLElement ? e.currentTarget : document.getElementById("btn-copy-bit-number");
   const done = () => flashCopyButton(btn);
-  void navigator.clipboard.writeText(CHECKOUT.bitPhoneCopy).then(done, done);
+  void copyTextReliable(CHECKOUT.bitPhoneCopy).then(done, done);
 }
 
 function copyPayboxNumber(e) {
@@ -1031,11 +1038,19 @@ function copyPayboxNumber(e) {
       setTimeout(() => { btn.textContent = qcT("payCopyNumber", "העתיקו מספר"); }, 1600);
     }
   };
-  void navigator.clipboard.writeText(CHECKOUT.bitPhoneCopy).then(done, done);
+  void copyTextReliable(CHECKOUT.bitPhoneCopy).then(done, done);
 }
 
 function openPayboxDirect(e) {
   e?.preventDefault?.();
+  /* v88: PayBox app-link can render a white page in in-app browsers when
+     opened with window.open. Reliable primary action is copy-number;
+     the native anchor below remains as an optional direct-link attempt. */
+  copyPayboxNumber(e);
+  void proceedToPayment("paybox", { started: true });
+  setFeedback(qcT("payNumberCopied", "המספר הועתק. פתחו PayBox, שלמו 10 ש״ח למספר הזה, וכתבו בהערה את קוד ההזמנה."), true);
+  document.getElementById("paybox-manual-hint")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  return;
   const link = String(CHECKOUT.payboxPayUrl || "").trim();
   if (link) {
     window.open(link, "_blank", "noopener");
@@ -1068,23 +1083,15 @@ function bindDeepLinkAnchor(id, url) {
 }
 
 function openBitApp(e) {
+  /* v88: Bit bridge with amount query showed Bank Hapoalim error on mobile.
+     Primary action is reliable copy-number; clean Bit link is secondary. */
+  e?.preventDefault?.();
   qcUserSaidPaid = true; (window as any).__qcUserSaidPaid = true;
   showAutoVerifyStatus(waitStatusText());
-  const url = bitAppOpenUrl(CHECKOUT.amountIls);
-  bindDeepLinkAnchor("btn-open-bit", url);
-  // Start order polling in parallel — do not await before opening Bit.
   void startCheckoutVerification(true);
-  const el = e?.currentTarget;
-  // Native <a> navigation is required for Bit Universal Links / App Links.
-  // preventDefault + location.href often opens Safari/Chrome instead of the Bit app.
-  if (el instanceof HTMLAnchorElement) {
-    el.href = url;
-    if (prefersSameTabCheckout()) el.removeAttribute("target");
-    else el.target = "_blank";
-    return;
-  }
-  e?.preventDefault?.();
-  openDeepLink(url);
+  copyBitPhone(e);
+  showPayFallbackToast(qcT("bitCopiedOpen", "המספר הועתק. פתחו Bit, שלמו 10 ש״ח וכתבו בהערה את קוד ההזמנה."));
+  setFeedback(qcT("bitCopiedOpen", "המספר הועתק. פתחו Bit, שלמו 10 ש״ח וכתבו בהערה את קוד ההזמנה."), true);
 }
 
 function readPersonalPhone() {
@@ -1765,7 +1772,7 @@ function applyPackUi() {
   bindDeepLinkAnchor("btn-open-bit", bitAppOpenUrl(amount));
   const bitBtn = document.getElementById("btn-open-bit");
   if (bitBtn) {
-    bitBtn.textContent = qcT("bitCta", "שלמו 10 ש״ח ב-Bit");
+    bitBtn.textContent = qcT("bitCta", "העתיקו מספר ל-Bit · 10 ש״ח");
   }
   enableBitButton();
   const qr = document.getElementById("bit-qr");
@@ -1788,7 +1795,7 @@ function fillCheckoutUi() {
   const payboxEl = document.getElementById("paybox-number");
   if (payboxEl) payboxEl.textContent = CHECKOUT.bitPhoneDisplay;
   const payboxHint = document.getElementById("paybox-manual-hint");
-  if (payboxHint && String(CHECKOUT.payboxPayUrl || "").trim()) payboxHint.hidden = true;
+  if (payboxHint) payboxHint.hidden = false;
   const launch = displayAmountValue(CHECKOUT.amountIls);
   document.querySelectorAll("[data-price]").forEach((el) => {
     el.textContent = launch;
@@ -1992,6 +1999,15 @@ function bind() {
   document.getElementById("btn-copy-paybox")?.addEventListener("click", copyPayboxNumber);
   document.getElementById("btn-copy-bit-number")?.addEventListener("click", copyBitPhone);
   document.getElementById("pay-help-wa")?.addEventListener("click", () => updatePayHelpWaLink());
+  document.addEventListener("click", (e) => {
+    if ((e.target as HTMLElement)?.closest?.("#pay-help-wa")) updatePayHelpWaLink();
+  }, true);
+  const waObserver = new MutationObserver(() => updatePayHelpWaLink());
+  ["manual-order-id", "paybox-order-code"].forEach((id) => {
+    const el = document.getElementById(id);
+    if (el) waObserver.observe(el, { childList: true, characterData: true, subtree: true });
+  });
+  updatePayHelpWaLink();
   document.getElementById("btn-copy-order-code")?.addEventListener("click", (e) => {
     e?.preventDefault?.();
     const code = document.getElementById("manual-order-id")?.textContent?.trim() || document.getElementById("paybox-order-code")?.textContent?.trim() || "";

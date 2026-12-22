@@ -11,7 +11,6 @@ import {
 } from "./manualOrders.js";
 import {
   getSupabaseOrder,
-  probeSupabaseOrder,
   isAccessExpired,
   isApprovedPaymentStatus,
   isDownloadAllowed,
@@ -20,6 +19,12 @@ import {
 } from "./supabaseOrders.js";
 
 const MAX_BYTES = 32 * 1024;
+function normPhone(raw){let d=String(raw||"").replace(/\D/g,""); if(d.startsWith("972")) d="0"+d.slice(3); return d;}
+function phoneMatches(req, order, row){
+  const given=normPhone(req.headers["x-qc-phone"]||"");
+  if(!given) return false;
+  return [order?.phone,order?.contact,row?.phone].some(v=>normPhone(v)===given);
+}
 
 function parseContact(raw) {
   const contact = String(raw || "").trim().slice(0, 120);
@@ -153,8 +158,8 @@ export async function handleOrderSessionRequest(req, res) {
       payment_method: order.payment_method,
       telegram_sent: Boolean(notify.sent),
       supabase_write: order.supabase_write || null,
-      paid: order.status === "PAID",
-      ...(order.status === "PAID" && order.unlock_token ? { token: order.unlock_token } : {}),
+      paid: order.status === "PAID" && normPhone(contacts.phone) === normPhone(order.phone || order.contact),
+      ...(order.status === "PAID" && order.unlock_token && normPhone(contacts.phone) && normPhone(contacts.phone)===normPhone(order.phone||order.contact) ? { token: order.unlock_token } : {}),
       storage: orderStorageMode(),
     });
   } catch (err) {
@@ -188,6 +193,10 @@ export async function handleOrderStatusRequest(req, res) {
     return;
   }
 
+  if (rateLimited(`order-status:${clientIp(req)}`, 90, 60 * 1000)) {
+    json(res, 429, { ok: false, error: "rate_limited" });
+    return;
+  }
   const url = new URL(req.url || "/", "http://localhost");
   const orderId = normalizeOrderId(url.searchParams.get("order") || url.searchParams.get("id"));
   if (!orderId) {
@@ -203,36 +212,9 @@ export async function handleOrderStatusRequest(req, res) {
   }
 
   let supabaseRow = null;
-  let supabaseDiag = { read: "not_configured", role: null };
   if (isSupabaseConfigured()) {
-    try {
-      const probe = await probeSupabaseOrder(orderId);
-      supabaseRow = probe.row;
-      supabaseDiag = {
-        read: probe.read,
-        role: probe.role,
-        http: probe.http ?? null,
-        code: probe.code || "",
-        error: probe.error || "",
-        host: probe.host || "",
-        key_kind: probe.key_kind || "",
-      };
-    } catch (err) {
-      supabaseDiag = { read: "error", role: null };
-      console.warn("[quickcv] supabase order-status read failed:", err?.message || err);
-    }
+    try { supabaseRow = await getSupabaseOrder(orderId); } catch { supabaseRow = null; }
   }
-  const diag = {
-    storage: orderStorageMode(),
-    order_found: Boolean(order),
-    supabase_read: supabaseDiag.read,
-    supabase_role: supabaseDiag.role,
-    supabase_http: supabaseDiag.http ?? null,
-    supabase_code: supabaseDiag.code || "",
-    supabase_error: supabaseDiag.error || "",
-    supabase_host: supabaseDiag.host || "",
-    supabase_key_kind: supabaseDiag.key_kind || "",
-  };
 
   if (isRejectedRow(supabaseRow) || order?.status === "CANCELLED") {
     json(res, 200, {
@@ -241,7 +223,6 @@ export async function handleOrderStatusRequest(req, res) {
       status: "CANCELLED",
       paid: false,
       confirm: "no",
-      diag,
     });
     return;
   }
@@ -253,7 +234,6 @@ export async function handleOrderStatusRequest(req, res) {
       status: "EXPIRED",
       paid: false,
       confirm: "yes",
-      diag,
     });
     return;
   }
@@ -274,21 +254,22 @@ export async function handleOrderStatusRequest(req, res) {
   const paid = Boolean((confirmedYes || kvPaid) && !supabaseBlocks);
 
   if (!order && !paid) {
-    json(res, 200, { ok: true, order_id: orderId, status: "PENDING", paid: false, confirm: "no", exists: Boolean(supabaseRow), diag });
+    json(res, 200, { ok: true, order_id: orderId, status: "PENDING", paid: false, confirm: "no", exists: Boolean(supabaseRow) });
     return;
   }
 
+  const verified = phoneMatches(req, order, supabaseRow);
+  const paidPublic = paid && verified;
   json(res, 200, {
     ok: true,
     order_id: order?.order_id || orderId,
-    status: publicOrderStatus(order, supabaseRow, paid),
-    paid,
-    confirm: paid ? "yes" : supabaseRow?.confirm || order?.confirm || "no",
+    status: paidPublic ? publicOrderStatus(order, supabaseRow, paid) : "PENDING",
+    paid: paidPublic,
+    confirm: paidPublic ? "yes" : "no",
     amount_ils: order?.amount_ils,
     pack: order?.pack,
-    ...(paid && order?.unlock_token ? { token: order.unlock_token } : {}),
+    ...(paid && order?.unlock_token && phoneMatches(req, order, supabaseRow) ? { token: order.unlock_token } : {}),
     exists: true,
-    diag,
   });
 }
 

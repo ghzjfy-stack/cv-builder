@@ -57,7 +57,7 @@ export function bitAmountQuery(total = CHECKOUT.amountIls) {
 
 export function bitSendPath(total = CHECKOUT.amountIls) {
   const me = String(CHECKOUT.bitMeUrl || "").replace(/^https?:\/\//, "").replace(/\/?$/, "");
-  if (me) return `${me}?${bitAmountQuery(total)}`;
+  if (me) return me;
   const phone = CHECKOUT.bitPhoneCopy;
   const query = [
     `phone=${encodeURIComponent(phone)}`,
@@ -70,7 +70,7 @@ export function bitSendPath(total = CHECKOUT.amountIls) {
 /** Safari-safe Bit https URL: personal payment page with 10 NIS pre-filled. */
 export function bitWebPayUrl(total = CHECKOUT.amountIls) {
   const me = String(CHECKOUT.bitMeUrl || "").replace(/\/?$/, "");
-  if (me) return `${me}?${bitAmountQuery(total)}`;
+  if (me) return me;
   return `https://${bitSendPath(total)}`;
 }
 

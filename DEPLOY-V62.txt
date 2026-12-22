@@ -1,3 +1,0 @@
-QuickCV v62
-EN match body+3 steps, result re-translates on language switch, A/B testing != automated/software testing, roadmap/user research/stakeholders counted, free button EN, aria EN/HE, price/sentence spacing incl. העתיקו את התיאור, access banner not cramped, sample 112% uniform, LinkedIn noa-cohen matching, date separator – uniform.
-Deploy: full replacement of ghzjfy-stack/cv-builder main, preserve .env/secrets, delete zip+workflow. Do not pay/approve test orders.

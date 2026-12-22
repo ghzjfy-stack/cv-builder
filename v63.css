@@ -1,0 +1,3 @@
+/* QuickCV v63: price amount keeps a visible gap */
+.home-price-amount .qc-price{display:inline-flex;gap:.28em;align-items:baseline;unicode-bidi:isolate;white-space:nowrap}
+.home-price-amount [data-price]{margin-inline:0}

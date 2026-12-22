@@ -1,0 +1,3 @@
+QuickCV v65
+Language switch without refresh runs full sweep immediately: hooks requestCvLang/__qcV19SwitchLang/setCvLang/QCV5SetLang/QCSiteI18n.apply + pointerdown/keydown on chips + html lang/dir observer + lang poll; sweep sync + rAF/60/200/600ms (job-match, aria, buttons, days chip). Spacing: the description / את התיאור / for 10 / period / comma / date ranges. Nav aria: footer תחומים/מידע (Fields/Info), no duplicate QuickCV landmarks. File input: native control hidden, Hebrew בחרו קובץ / לא נבחר קובץ UI. Version v65, cache-bust ?v=65.
+Deploy: full replacement of ghzjfy-stack/cv-builder main, preserve .env/secrets, delete zip+workflow. Do not pay/approve test orders.

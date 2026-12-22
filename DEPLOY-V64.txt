@@ -1,3 +1,0 @@
-QuickCV v64
-Final language/spacing sweep (lib/v64.js, runs last): HE aria/title/placeholder and job-match in Hebrew (no "copy the description"), EN summary/match/free-or-free buttons in English, text-layer spacing (for 10 NIS, space after . , :), date ranges keep " – " separator, bullets keep space after •. Version markers v64, cache-bust ?v=64.
-Deploy: full replacement of ghzjfy-stack/cv-builder main, preserve .env/secrets, delete zip+workflow. Do not pay/approve test orders.

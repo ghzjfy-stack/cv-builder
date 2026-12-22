@@ -1,0 +1,18 @@
+QuickCV v71
+Residual mixed-language cleanup (lib/v71.js runs last, after v70, with a
+body MutationObserver so late sweeps by earlier layers cannot re-mix):
+"נקי for 10 NIS" -> "נקי ב-10 ש״ח", "✓ נקי PDF" -> "✓ PDF נקי" (HE) /
+"✓ Clean PDF" (EN), "נקי cover letter", label-free/no label/with label,
+Free/Clean, NIS/ש״ח, for 30 days/ל-30 יום, FAQ and examples leftovers.
+Single preview: duplicated preview word removed even when split across
+spans ("התצוגה מקדימה המקדימה" -> "התצוגה המקדימה"); runtime duplicate
+preview ids/columns removed; exactly one visible document (CV or cover
+letter) with !important; empty/hidden page-2 hidden; print host never
+visible on screen (v71.css).
+Spacing HE/EN: for 10 NIS / 10 NIS / 10 ש״ח / the description /
+את התיאור / sentence punctuation / bullets / checks, including text
+split across sibling price spans ("label-free for" + 10 + "NIS").
+UI chrome only; CV preview content and user-typed fields untouched.
+Version v71, cache-bust ?v=71.
+Deploy: full replacement of ghzjfy-stack/cv-builder main, preserve
+.env/secrets, delete zip+workflow. Do not pay/approve test orders.

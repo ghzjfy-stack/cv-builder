@@ -26,9 +26,10 @@ jobs:
           rm -rf /tmp/quickcv-v88 /tmp/quickcv-preserve
           mkdir -p /tmp/quickcv-v88 /tmp/quickcv-preserve
           unzip -q quickcv-fixed-v88.zip -d /tmp/quickcv-v88
-          ROOT=$(find /tmp/quickcv-v88 -maxdepth 4 -name version.json -print | head -n 1 | xargs -r dirname)
+          if [ -f /tmp/quickcv-v88/version.json ] && [ -f /tmp/quickcv-v88/index.html ]; then ROOT=/tmp/quickcv-v88; else ROOT=$(find /tmp/quickcv-v88 -maxdepth 4 -name version.json ! -path '*/public/*' -print | head -n 1 | xargs -r dirname); fi
           test -n "$ROOT"
           echo "Package root: $ROOT"
+          ls -la "$ROOT" | head -n 50
           cat "$ROOT/version.json"
           grep -q 'v88' "$ROOT/version.json"
           test -f "$ROOT/index.html"

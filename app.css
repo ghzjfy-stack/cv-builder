@@ -9967,3 +9967,45 @@ html.qc-paid .studio-promo-bit{display:none}
 .accent-chip-name{font-size:.72rem!important;color:#cbd5e1!important}
 .accent-reset-btn{font-size:.82rem!important;padding:.45rem .9rem!important;border:1px solid rgba(125,211,199,.55)!important;border-radius:999px;background:rgba(20,184,166,.12)!important;text-decoration:none!important;min-height:2.4rem;align-items:center}
 .preview-accent-reset{align-self:center}
+
+/* ===== v56 fixes ===== */
+/* 1 pay steps: one set, whole pills, wrap cleanly */
+#payment-modal .pay-sub-mobile{display:none!important}
+#payment-modal #pay-subtitle{display:flex;flex-wrap:wrap;gap:.45rem;justify-content:center}
+#payment-modal .pay-steps{display:flex;flex-wrap:wrap;gap:.45rem;justify-content:center}
+#payment-modal .pay-step-pill{white-space:normal;text-align:center;max-width:100%}
+/* 2 QR scroll target offset inside modal */
+#payment-modal .pay-qr-wrap{scroll-margin-top:1rem}
+#payment-modal .pay-card{scroll-behavior:smooth}
+/* 4 lang chip full */
+.lang-chip-short{display:none!important}
+.lang-chip{white-space:nowrap}
+/* 5 steps open below sticky header/progress */
+#details-panel,#design-panel,#download-choice-panel,.v4-panel{scroll-margin-top:9.5rem}
+@media(max-width:767px){#details-panel,#design-panel,#download-choice-panel,.v4-panel{scroll-margin-top:8.5rem}}
+/* 6 empty preview: hide contact heading/rows/title placeholders when empty (JS adds qc-empty) */
+#cv-target.qc-empty .cv-contact-sidebar,#cv-target.qc-empty .cv-contact-header,#cv-target.qc-empty #out-title{display:none!important}
+#cv-target .cv-contact-row.qc-row-empty{display:none!important}
+#out-phone,#out-phone-side{filter:none!important;opacity:1!important}
+/* 7 price card full */
+@media(min-width:768px){.home-price{grid-template-columns:1fr 1fr!important;align-items:stretch}
+.home-price-side{display:flex;flex-direction:column;justify-content:center;height:100%}}
+/* 10 template hover below title, EN names left, accent labels spaced, days chip contrast */
+.template-card{position:relative}
+.template-card-hover{inset:auto 0 0 0!important;top:auto!important;height:auto;padding:.5rem}
+html[lang="en"] .template-card-title,html[lang="en"] .template-card-sub{text-align:left!important;direction:ltr}
+.preview-accent-strip{gap:.9rem!important;flex-wrap:wrap}
+.preview-accent-item{gap:.35rem}
+.studio-promo .qc-days-chip,#studio-timer-chip,.qc-days-left{background:#065f46!important;color:#fff!important;font-weight:800;padding:.2rem .6rem;border-radius:999px}
+/* 11 cover letter preview no huge white space */
+#cover-letter-preview,.cl-preview{max-height:none}
+.cl-sheet,.cover-letter-sheet{min-height:0!important;padding-bottom:1.5rem!important}
+/* 12 mobile: shekel, carousel, photo row above dock, dock consistent */
+@media(max-width:767px){
+ [data-price]{unicode-bidi:isolate}
+ .template-grid,.canva-grid{scroll-padding-inline:1rem;padding-inline:.25rem}
+ .template-card{scroll-snap-align:start}
+ #details-panel{padding-bottom:6.5rem}
+ .photo-upload-row{position:relative;z-index:1;margin-bottom:1rem}
+ #studio-mobile-dock{padding-bottom:env(safe-area-inset-bottom)}
+}

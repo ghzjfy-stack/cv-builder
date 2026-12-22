@@ -821,7 +821,7 @@ async function proceedToPayment(method = "bit", opts = {}) {
       }
     }
     setFeedback("", false);
-    setTransferWaiting(true, existingId || "…", opts.started ? waitStatusText() : payStartText(), Boolean(opts.started));
+    setTransferWaiting(true, existingId || (qcT("payOrderLoading","טוען קוד…")), opts.started ? waitStatusText() : payStartText(), Boolean(opts.started));
     showWaitStep();
     let created;
     try {

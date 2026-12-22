@@ -22,7 +22,7 @@
        every lib file. Even if deploy merges old lib files, EN works; even if
        setCvLang is missing, chrome/dir/chips switch and typed fields survive.
        No confirm, no reset, ever. */
-    window.QC_VERSION='v53';
+    window.QC_VERSION='v56';
     (function(){
       if(window.__qcV19LangBound)return; window.__qcV19LangBound=true;
       var SEL='#details-panel input,#details-panel textarea,#in-name,#in-title,#in-phone,#in-email,#in-location,#in-linkedin,#in-summary,#in-experience,#in-education,#in-military,#in-skills,#in-languages,#in-references';
@@ -61,7 +61,7 @@
     </script>
     <script>if(new URLSearchParams(location.search).has('preset')){var m=document.createElement('meta');m.name='robots';m.content='noindex,follow';document.head.appendChild(m);}</script>
     <!-- TODO(owner): add GA4 ID when created; Search Console verified outside page. -->
-<script src="./lib/analytics.js?v=55" defer></script>
+<script src="./lib/analytics.js?v=56" defer></script>
     <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","name":"QuickCV","url":"https://www.quickcv.co.il/","inLanguage":"he-IL"},{"@type":"SoftwareApplication","name":"QuickCV","applicationCategory":"BusinessApplication","operatingSystem":"Web","url":"https://www.quickcv.co.il/","description":"בונה קורות חיים בעברית: PDF חינם עם תווית, או 10 ₪ לגרסה נקייה ל-30 יום.","offers":{"@type":"Offer","price":"10","priceCurrency":"ILS"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"זה מנוי?","acceptedAnswer":{"@type":"Answer","text":"לא, אין מנוי. משלמים 10 ₪ פעם אחת, וזה פתוח ל-30 יום."}},{"@type":"Question","name":"אפשר חינם?","acceptedAnswer":{"@type":"Answer","text":"כן. מורידים PDF חינם, עם תווית QuickCV על העמוד."}},{"@type":"Question","name":"מה אם הקובץ לא ירד?","acceptedAnswer":{"@type":"Answer","text":"כתבו לנו. נשלח את הקובץ שוב, ואם זה לא מסתדר — תקבלו החזר."}},{"@type":"Question","name":"מתאים ל-ATS?","acceptedAnswer":{"@type":"Answer","text":"המבנה נקי וקריא לאדם. ה-PDF הוא תמונה, לכן להגשה במערכת סינון מומלץ Word. בלי הבטחת קבלה לעבודה."}}]}]}</script>
 
     <script src="https://cdn.tailwindcss.com/3.4.17"></script>
@@ -85,17 +85,17 @@
     <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Alef:wght@400;700&family=Assistant:wght@400;600;700&family=Frank+Ruhl+Libre:wght@400;700&family=Heebo:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=Lato:wght@400;700&family=Playfair+Display:wght@500;600;700&family=Rubik:wght@400;500;600;700&family=Secular+One&family=Varela+Round&display=swap">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alef:wght@400;700&family=Assistant:wght@400;600;700&family=Frank+Ruhl+Libre:wght@400;700&family=Heebo:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=Lato:wght@400;700&family=Playfair+Display:wght@500;600;700&family=Rubik:wght@400;500;600;700&family=Secular+One&family=Varela+Round&display=swap" media="print" onload="this.media='all'">
     <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alef:wght@400;700&family=Assistant:wght@400;600;700&family=Frank+Ruhl+Libre:wght@400;700&family=Heebo:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=Lato:wght@400;700&family=Playfair+Display:wght@500;600;700&family=Rubik:wght@400;500;600;700&family=Secular+One&family=Varela+Round&display=swap"></noscript>
-    <link rel="stylesheet" href="./azure-layout.css?v=55">
-    <link rel="stylesheet" href="./template-skins.css?v=55">
-    <link rel="stylesheet" href="./app.css?v=55">
-    <link rel="stylesheet" href="./cobalt-layout.css?v=55">
-    <link rel="stylesheet" href="./cro.css?v=55">
-<link rel="stylesheet" href="./marketing.css?v=55">
-    <link rel="stylesheet" href="./v4.css?v=55">
-    <link rel="stylesheet" href="./v8.css?v=55">
-    <link rel="stylesheet" href="./v10.css?v=55">
-    <link rel="stylesheet" href="./v18.css?v=55">
-    <link rel="stylesheet" href="./v20.css?v=55">
+    <link rel="stylesheet" href="./azure-layout.css?v=56">
+    <link rel="stylesheet" href="./template-skins.css?v=56">
+    <link rel="stylesheet" href="./app.css?v=56">
+    <link rel="stylesheet" href="./cobalt-layout.css?v=56">
+    <link rel="stylesheet" href="./cro.css?v=56">
+<link rel="stylesheet" href="./marketing.css?v=56">
+    <link rel="stylesheet" href="./v4.css?v=56">
+    <link rel="stylesheet" href="./v8.css?v=56">
+    <link rel="stylesheet" href="./v10.css?v=56">
+    <link rel="stylesheet" href="./v18.css?v=56">
+    <link rel="stylesheet" href="./v20.css?v=56">
     <script>
         /* Early stub: works even when lib/*.js fail to load (404). */
         window.__qcClickAddJob = window.__qcClickAddJob || function (e) {
@@ -234,8 +234,8 @@
                 </button>
                 <div class="home-nav-actions shrink-0">
                     <div class="lang-switch shrink-0" id="home-lang-switch" role="group" aria-label="שפת האתר">
-                        <button type="button" id="home-lang-he" data-lang="he" onclick="requestCvLang('he')" class="lang-chip" aria-pressed="true"><span class="lang-chip-full">עברית</span><span class="lang-chip-short" aria-hidden="true">עב</span></button>
-                        <button type="button" id="home-lang-en" data-lang="en" onclick="requestCvLang('en')" class="lang-chip" aria-pressed="false"><span class="lang-chip-full">English</span><span class="lang-chip-short" aria-hidden="true">EN</span></button>
+                        <button type="button" id="home-lang-he" data-lang="he" onclick="requestCvLang('he')" class="lang-chip" aria-pressed="true"><span class="lang-chip-full">עברית</span></button>
+                        <button type="button" id="home-lang-en" data-lang="en" onclick="requestCvLang('en')" class="lang-chip" aria-pressed="false"><span class="lang-chip-full">English</span></button>
                     </div>
                     <button type="button" class="home-link hidden sm:inline-flex js-nav-examples" onclick="openExamplesModal()">דוגמאות</button>
                     <button type="button" class="home-nav-cta shrink-0" onclick="showStudio()">
@@ -593,6 +593,8 @@
                             <li>✓ PDF נקי בלי תווית + Word/PNG</li>
                             <li>✓ מכתב מקדים נקי</li>
                             <li>✓ עריכה והורדות ל-30 יום · בלי מנוי</li>
+                            <li>✓ כל התבניות והצבעים</li>
+                            <li>✓ בדיקת קורות חיים קיימים</li>
                         </ul>
                     </div>
                 </div>
@@ -651,8 +653,8 @@
                 </button>
                 <div class="home-nav-actions shrink-0">
                     <div class="lang-switch shrink-0" role="group" aria-label="שפת האתר">
-                        <button type="button" id="seo-lang-he" data-lang="he" onclick="requestCvLang('he')" class="lang-chip" aria-pressed="true"><span class="lang-chip-full">עברית</span><span class="lang-chip-short" aria-hidden="true">עב</span></button>
-                        <button type="button" id="seo-lang-en" data-lang="en" onclick="requestCvLang('en')" class="lang-chip" aria-pressed="false"><span class="lang-chip-full">English</span><span class="lang-chip-short" aria-hidden="true">EN</span></button>
+                        <button type="button" id="seo-lang-he" data-lang="he" onclick="requestCvLang('he')" class="lang-chip" aria-pressed="true"><span class="lang-chip-full">עברית</span></button>
+                        <button type="button" id="seo-lang-en" data-lang="en" onclick="requestCvLang('en')" class="lang-chip" aria-pressed="false"><span class="lang-chip-full">English</span></button>
                     </div>
                     <a class="home-link hidden sm:inline-flex" href="/cv-templates/tech" data-seo-landing data-i18n-footer-cat="tech">הייטק</a>
                     <a class="home-link hidden sm:inline-flex" href="/cv-templates/sales" data-seo-landing data-i18n-footer-cat="sales">מכירות</a>
@@ -735,8 +737,8 @@
 
             <div class="flex items-center gap-1.5 sm:gap-2 shrink-0 min-w-0">
                 <div class="lang-switch shrink-0" role="group" aria-label="שפת קורות החיים">
-                    <button type="button" id="cv-lang-he" data-lang="he" onclick="requestCvLang('he')" class="lang-chip" aria-pressed="true"><span class="lang-chip-full">עברית</span><span class="lang-chip-short" aria-hidden="true">עב</span></button>
-                    <button type="button" id="cv-lang-en" data-lang="en" onclick="requestCvLang('en')" class="lang-chip" aria-pressed="false"><span class="lang-chip-full">English</span><span class="lang-chip-short" aria-hidden="true">EN</span></button>
+                    <button type="button" id="cv-lang-he" data-lang="he" onclick="requestCvLang('he')" class="lang-chip" aria-pressed="true"><span class="lang-chip-full">עברית</span></button>
+                    <button type="button" id="cv-lang-en" data-lang="en" onclick="requestCvLang('en')" class="lang-chip" aria-pressed="false"><span class="lang-chip-full">English</span></button>
                 </div>
                 <button type="button" onclick="openExamplesModal()" class="hidden sm:inline-flex text-xs font-semibold border border-slate-700 hover:border-slate-500 bg-slate-900 px-3 py-2 rounded-xl min-h-11 js-nav-examples">
                     דוגמאות
@@ -1369,7 +1371,6 @@
                     <h3 id="pay-title">גרסה נקייה · 10 ₪ ל-30 יום</h3>
                     <p id="pay-subtitle">
                         <span class="pay-sub-desktop pay-steps" id="pay-sub-desktop"><span class="pay-step-pill">1 · שלמו ב-Bit או ב-PayBox</span><span class="pay-step-pill">2 · לחצו ״שילמתי״</span></span>
-                        <span class="pay-sub-mobile pay-steps" id="pay-sub-mobile" aria-hidden="true"><span class="pay-step-pill">1 · שלמו ב-Bit או ב-PayBox</span><span class="pay-step-pill">2 · לחצו ״שילמתי״</span></span>
                     </p>
                 </div>
 
@@ -1499,33 +1500,33 @@
         </div>
     </div>
 
-    <script src="lib/security/hash.js?v=55"></script>
-    <script src="lib/security/sanitize.js?v=55"></script>
-    <script src="lib/security/log.js?v=55"></script>
-    <script src="lib/security/rateLimit.js?v=55"></script>
-    <script src="lib/siteI18n.js?v=55"></script>
-    <script src="lib/draft.js?v=55"></script>
-    <script src="lib/cvStrength.js?v=55"></script>
-    <script src="lib/experienceEditor.js?v=55"></script>
-    <script src="lib/addJobBoot.js?v=55"></script>
-    <script src="lib/entryEditor.js?v=55"></script>
-    <script src="lib/phrases.js?v=55"></script>
-    <script src="lib/templates.js?v=55"></script>
-    <script src="lib/templateThumbs.js?v=55"></script>
-    <script src="lib/premiumExecutive.js?v=55"></script>
-    <script src="lib/export.js?v=55"></script>
-    <script src="lib/coverLetter.js?v=55"></script>
-    <script src="lib/seoLandings.js?v=55"></script>
-    <script src="lib/seoPresets.js?v=55"></script>
-    <script src="lib/spellcheck.js?v=55"></script>
-    <script src="lib/pageFit.js?v=55"></script>
-    <script src="lib/modalFocus.js?v=55"></script>
-    <script src="lib/handoff.js?v=55"></script>
-    <script src="lib/samplePreview.js?v=55"></script>
+    <script src="lib/security/hash.js?v=56"></script>
+    <script src="lib/security/sanitize.js?v=56"></script>
+    <script src="lib/security/log.js?v=56"></script>
+    <script src="lib/security/rateLimit.js?v=56"></script>
+    <script src="lib/siteI18n.js?v=56"></script>
+    <script src="lib/draft.js?v=56"></script>
+    <script src="lib/cvStrength.js?v=56"></script>
+    <script src="lib/experienceEditor.js?v=56"></script>
+    <script src="lib/addJobBoot.js?v=56"></script>
+    <script src="lib/entryEditor.js?v=56"></script>
+    <script src="lib/phrases.js?v=56"></script>
+    <script src="lib/templates.js?v=56"></script>
+    <script src="lib/templateThumbs.js?v=56"></script>
+    <script src="lib/premiumExecutive.js?v=56"></script>
+    <script src="lib/export.js?v=56"></script>
+    <script src="lib/coverLetter.js?v=56"></script>
+    <script src="lib/seoLandings.js?v=56"></script>
+    <script src="lib/seoPresets.js?v=56"></script>
+    <script src="lib/spellcheck.js?v=56"></script>
+    <script src="lib/pageFit.js?v=56"></script>
+    <script src="lib/modalFocus.js?v=56"></script>
+    <script src="lib/handoff.js?v=56"></script>
+    <script src="lib/samplePreview.js?v=56"></script>
     <script type="module" src="./src/main.ts"></script>
-<script src="lib/v4.js?v=55" defer></script>
-<script src="lib/v8.js?v=55" defer></script>
-<script src="lib/v18.js?v=55" defer></script>
+<script src="lib/v4.js?v=56" defer></script>
+<script src="lib/v8.js?v=56" defer></script>
+<script src="lib/v18.js?v=56" defer></script>
 <script>/* v44 inlined: EN safety + deploy proof (no lib dependency) */
 /* QuickCV v44: deploy proof + EN safety net.
    Proof that the full v43 replacement is live (not a merge):
@@ -2178,7 +2179,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
                 phrasesSkills: '+ הוסיפו כישורים שמתאימים לתחום',
                 roleTitleHint: '',
                 strengthTitle: 'כמה הקורות חיים מוכנים',
-                strengthTipDefault: 'עוד קצת וזה מוכן. הצעד הבא:',
+                strengthTipDefault: 'עוד קצת וזה מוכן. הצעד הבא: ',
                 strengthDone: 'יפה, זה זה מוכן לשליחה.',
                 previewOpen: 'תצוגה',
                 previewClose: 'חזרה לעריכה',
@@ -7788,5 +7789,161 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
         });
     })();
     </script>
+<script>
+/* v56: language sweep, QR scroll, order-code cache, empty preview, step scroll */
+(function(){
+"use strict";
+function lang(){return window.QCCvLang==='en'?'en':'he';}
+var MAP={
+'דוגמאות':'Examples','צרו קורות חיים':'Create a CV','צור קו״ח':'Create CV','הורידו דוגמה חינם':'Download a free sample',
+'נקי בלי תווית ·':'Clean, no label ·','חינם עם תווית • נקי ב-10 ₪ ל-30 יום • בלי מנוי':'Free with label • Clean for 10 ₪ / 30 days • No subscription',
+'הייטק':'Tech','מכירות':'Sales','סטודנטים':'Students','שירות לקוחות':'Customer service','יצירת קשר':'Contact','תל אביב':'Tel Aviv',
+'כישורים':'Skills','ניהול צוותים':'Team management','Excel מתקדם':'Advanced Excel','משא ומתן':'Negotiation','שפות':'Languages',
+'עברית · שפת אם':'Hebrew · Native','אנגלית · שוטפת':'English · Fluent','נועה כהן':'Noa Cohen','מנהלת מכירות ארצית':'National Sales Manager',
+'תקציר':'Summary','ניסיון תעסוקתי':'Work experience','2019 – היום':'2019 – Present','אלפא בע״מ':'Alpha Ltd.',
+'הובלתי צוות של 12 והגדלתי את היעדים ב-35%':'Led a team of 12 and grew targets by 35%',
+'בניתי תהליך מכירה ושמרתי על הלקוחות המרכזיים':'Built a sales process and kept key clients',
+'ניהלתי את משפך המכירות ועקבתי אחרי הלידים ב-CRM':'Managed the sales funnel and tracked leads in CRM',
+'נציגת מכירות פנים':'Inside Sales Rep','שורליין בע״מ':'Shoreline Ltd.','סגרתי עסקאות וטיפלתי בלקוחות גדולים':'Closed deals and handled large clients',
+'118% מהיעד השנתי, שלוש שנים ברצף':'118% of annual target, three years running','השכלה':'Education','B.A. כלכלה':'B.A. Economics',
+'· אוניברסיטת תל אביב · 2012 – 2016':'· Tel Aviv University · 2012 – 2016','רואים הכול לפני שמשלמים':'See everything before you pay',
+'דוגמאות מוכנות להתחלה':'Ready-made examples to start','בחרו תחום, תראו דוגמה מוכנה, ואז החליפו לפרטים שלכם.':'Pick a field, see a ready example, then replace it with your details.',
+'מפתח/ת Full-Stack':'Full-Stack Developer','פרויקטים ותוצאות במספרים.':'Projects and results in numbers.','נועה כהן · Full-Stack':'Noa Cohen · Full-Stack',
+'בניתי מערכת ב-React ו-Node ל-40 אלף משתמשים':'Built a React + Node system for 40K users','קיצרתי זמן טעינה ב-45%':'Cut load time by 45%',
+'ערכו את הדוגמה ←':'Edit this example →','מנהל/ת מכירות':'Sales Manager','יעדים, CRM ותוצאות במספרים.':'Targets, CRM and results in numbers.',
+'נועה כהן · מנהלת מכירות':'Noa Cohen · Sales Manager','הובלתי צוות של 12 והגדלתי יעדים ב-35%':'Led a team of 12 and grew targets by 35%',
+'שיפרתי שימור לקוחות מ-81% ל-92%':'Improved client retention from 81% to 92%','CRM · משא ומתן · Excel · תחזיות':'CRM · Negotiation · Excel · Forecasting',
+'ללא ניסיון':'No experience','בוגר/ת וסטודנט/ית':'Graduate / Student','גם בלי ניסיון בעבודה.':'Even with no work experience.',
+'נועה כהן · בוגרת מנהל עסקים':'Noa Cohen · Business graduate','פרויקט גמר: תוכנית שיווק עם מחקר ותקציב':'Final project: marketing plan with research and budget',
+'הכשרתי 30 חיילים במחזור הדרכה':'Trained 30 soldiers in a training cycle','Excel · מצגות · עבודת צוות · אנגלית':'Excel · Presentations · Teamwork · English',
+'לפני ואחרי':'Before and after','אותו ניסיון. ככה זה נראה מסודר':'Same experience. This is how it looks tidy',
+'במקום עמוד Word צפוף שקשה לקרוא — עמוד נקי ומסודר, שהמגייס מבין במבט אחד.':'Instead of a cramped Word page — a clean page a recruiter gets at a glance.',
+'לפני (Word)':'Before (Word)','קורות חיים':'Resume','נועה כהן מנהלת מכירות':'Noa Cohen, Sales Manager','טלפון: 050-0000000 אימייל:':'Phone: 050-0000000 Email:',
+'תואר ראשון בכלכלה אוניברסיטת תל אביב 2012-2016 כולל סמינריון ועבודה בצוותים.':'B.A. Economics, Tel Aviv University 2012-2016, including a seminar and team work.',
+'כישורים:':'Skills:','Excel מתקדם Word CRM ניהול צוותים עברית שפת אם אנגלית טובה יודעת לעבוד תחת לחץ.':'Advanced Excel, Word, CRM, team management, native Hebrew, good English, works under pressure.',
+'שירות צבאי':'Military service','מלא. רישיון נהיגה. המלצות אפשר לפנות למנהל הישיר בטלפון או במייל בכל שעה.':'Full service. Driving licence. References: contact my direct manager by phone or email anytime.',
+'עוד פרטים: זמינה למשרה מלאה מיידית מוכנה לנסיעות פגישות וגם עבודה מהבית לפי הצורך.':'More: available for a full-time role immediately, ready for travel, meetings and working from home as needed.',
+'מול':'vs','אחרי (QuickCV)':'After (QuickCV)','050-0000000 · noa.cohen@email.com · תל אביב':'050-0000000 · noa.cohen@email.com · Tel Aviv',
+'מנהלת מכירות עם 6 שנות ניסיון. הובלתי צוותים, טיפלתי בלקוחות גדולים והגדלתי את המכירות.':'Sales manager with 6 years of experience. Led teams, handled large clients and grew sales.',
+'קיצרתי את זמן הטיפול בליד מ-48 ל-6 שעות':'Cut lead handling time from 48 to 6 hours','פתחתי יותר מ-40 לקוחות עסקיים חדשים':'Opened 40+ new business clients',
+'הישג נבחר':'Selected achievement','השקתי סקירת לקוחות רבעונית שהגדילה הזמנות חוזרות ונתנה להנהלה תמונה ברורה.':'Launched a quarterly client review that grew repeat orders and gave management a clear picture.',
+'תחזיות':'Forecasting','לקוחות מרכזיים':'Key clients','עברית — שפת אם · אנגלית — שליטה גבוהה':'Hebrew — Native · English — Fluent',
+'תבניות ועיצובים':'Templates and designs','מבנה נקי וקריא':'Clean, readable structure','משפטים מוכנים':'Ready-made sentences','נשמר לבד':'Saved automatically',
+'PDF מוכן לשלוח':'PDF ready to send','לפי תפקיד':'By role','כל התחומים':'All fields','מה מקבלים ב-10 ₪':'What you get for 10 ₪',
+'גרסה נקייה בלי תווית, עם Word ומכתב מקדים.':'A clean version with no label, plus Word and a cover letter.',
+'משלמים ב-Bit או PayBox, פעם אחת ל-30 יום.':'Pay with Bit or PayBox, once for 30 days.',
+'אחרי אישור ההורדה נפתחת לבד, בדרך כלל תוך דקות.':'After approval the download opens by itself, usually within minutes.',
+'מתחילים חינם עם תווית.':'Start free with the label.','✓ PDF נקי בלי תווית + Word/PNG':'✓ Clean PDF, no label + Word/PNG',
+'✓ מכתב מקדים נקי':'✓ Clean cover letter','✓ עריכה והורדות ל-30 יום · בלי מנוי':'✓ Editing and downloads for 30 days · No subscription',
+'✓ כל התבניות והצבעים':'✓ All templates and colours','✓ בדיקת קורות חיים קיימים':'✓ Existing-CV check','מה כלול':'What is included',
+'שואלים אותנו הרבה':'Frequently asked','זה מנוי?':'Is it a subscription?','לא, אין מנוי. משלמים 10 ₪ פעם אחת, וזה פתוח ל-30 יום.':'No subscription. Pay 10 ₪ once and it stays open for 30 days.',
+'אפשר חינם?':'Can I use it free?','כן. מורידים PDF חינם, עם תווית QuickCV על העמוד.':'Yes. Download a free PDF with a QuickCV label on the page.',
+'מה אם הקובץ לא ירד?':'What if the file does not download?','כתבו לנו. נשלח את הקובץ שוב, ואם זה לא מסתדר — תקבלו החזר.':'Message us. We will resend the file, and if it still fails you get a refund.',
+'מתאים ל-ATS?':'Is it ATS-friendly?','אפשר לערוך אחרי?':'Can I edit afterwards?','צריך הרשמה?':'Do I need to register?',
+'לא. מתחילים מיד, בלי שם משתמש וסיסמה.':'No. Start right away, no username or password.','מה קורה אחרי תשלום?':'What happens after payment?',
+'קורות חיים בעברית, בלי כאב ראש':'Resumes without the headache','צריכים עזרה? כתבו לנו בוואטסאפ':'Need help? Message us on WhatsApp',
+'תחומים':'Fields','קורות חיים לדוגמה':'Sample resume','מידע':'Info','תקנון':'Terms','פרטיות':'Privacy','החזר':'Refunds','צור קשר':'Contact',
+'קורות חיים ללא ניסיון':'Resume with no experience','ללא ניסיון':'No experience','תבניות':'Templates',
+'בחרו תבנית':'Choose a template','בחרו עיצוב לקורות החיים':'Choose a design for your resume',
+'משפטים מוכנים לפי תחום':'Ready sentences by field','בחרו תחום ולחצו על משפט כדי להוסיף אותו לניסיון.':'Pick a field and tap a sentence to add it to your experience.',
+'בחרו תחום':'Pick a field','מתאים למשרה הזאת?':'Does it match this job?','מודעת דרושים':'Job posting','בדקו התאמה':'Check match',
+'מכתב מקדים':'Cover letter','· כלול גם בחינם עם תווית,':'· included free with the label,','בלי תווית':'no label',
+'נכין אותו מהפרטים שכתבתם. אפשר לערוך הכול.':'We draft it from your details. Everything is editable.',
+'חברה':'Company','נמען':'Recipient','משרה':'Role','גוף המכתב':'Letter body','הכינו מכתב מהפרטים שלי':'Draft a letter from my details',
+'עם תווית, ב-10 ₪ בלי תווית':'with label, label-free for 10 ₪','כלול גם בחינם עם תווית, ב-10 ₪ בלי תווית':'included free with the label, label-free for 10 ₪',
+'הצעד הבא:':'Next step:','הצעד הבא: כתבו':'Next step: write','Templates':'Templates'
+};
+var SUB=[['הצעד הבא:','Next step: '],['העתיקו את התיאור','copy the description'],['עם תווית, ב-10 ₪ בלי תווית','with label, label-free for 10 ₪'],['קורות חיים','resume'],['חינם','free'],['נקי','clean']];
+var orig=new WeakMap();
+function excluded(el){return !el||el.closest('#cv-preview-stack,#cv-target,input,textarea,script,style,select,[contenteditable="true"]');}
+function sweep(){
+ var L=lang();
+ document.querySelectorAll('body *').forEach(function(el){
+  if(el.children.length||excluded(el))return;
+  var t=el.textContent; if(!t||!t.trim())return;
+  if(!orig.has(el))orig.set(el,t);
+  var o=orig.get(el), key=o.trim();
+  if(L==='en'){
+    if(MAP[key]){var nv=o.replace(key,MAP[key]);if(el.textContent!==nv)el.textContent=nv;return;}
+    if(/[\u0590-\u05ff]/.test(t)){var v=t;SUB.forEach(function(p){v=v.split(p[0]).join(p[1]);});if(v!==t)el.textContent=v;}
+  }else{
+    if(el.textContent!==o && /[\u0590-\u05ff]/.test(o))el.textContent=o;
+  }
+ });
+ // placeholders / aria
+ document.querySelectorAll('[placeholder]').forEach(function(el){
+   if(excluded(el)&&el.tagName!=='TEXTAREA'&&el.tagName!=='INPUT')return;
+   if(!el.dataset.qcPh)el.dataset.qcPh=el.getAttribute('placeholder')||'';
+   var ph=el.dataset.qcPh;
+   if(L==='en'&&/[\u0590-\u05ff]/.test(ph)){
+     el.setAttribute('placeholder',ph.replace('הדביקו כאן, למשל:','Paste here, e.g.:').replace('תיאור התפקיד: …','Role description: …').replace('דרישות: ניסיון ב…, ידע ב…','Requirements: experience in…, knowledge of…').replace(/[\u0590-\u05ff]+/g,'').replace(/\s+/g,' ').trim()||'Paste the job description here');
+   }else el.setAttribute('placeholder',ph);
+ });
+}
+var sweepTimer=null;
+function sweepSoon(){clearTimeout(sweepTimer);sweepTimer=setTimeout(sweep,80);}
+/* QR: scroll into view on mobile */
+document.addEventListener('click',function(e){
+ var b=e.target.closest&&e.target.closest('#btn-show-qr'); if(!b)return;
+ setTimeout(function(){
+   var m=document.getElementById('payment-modal');
+   if(m&&m.classList.contains('show-qr')){
+     var qr=m.querySelector('.pay-qr-wrap');
+     if(qr)qr.scrollIntoView({behavior:'smooth',block:'center'});
+   }
+ },60);
+},true);
+/* order code cache: never bare ellipsis */
+function cacheCode(){
+ ['manual-order-id','paybox-order-code'].forEach(function(id){
+  var el=document.getElementById(id); if(!el)return;
+  var v=(el.textContent||'').trim();
+  if(/^CV-\d+$/i.test(v)){try{sessionStorage.setItem('qc-last-order-code',v);}catch(e){}}
+  else if(v==='…'||v==='...'||v==='—'){
+    var c='';try{c=sessionStorage.getItem('qc-last-order-code')||'';}catch(e){}
+    el.textContent=c||(lang()==='en'?'Loading code…':'טוען קוד…');
+  }
+ });
+}
+/* empty preview */
+function emptyPreview(){
+ var t=document.getElementById('cv-target'); if(!t)return;
+ var name=(document.getElementById('out-name')||{}).textContent||'';
+ var title=(document.getElementById('out-title')||{}).textContent||'';
+ var phone=(document.getElementById('out-phone')||{}).textContent||'';
+ var email=(document.getElementById('out-email')||{}).textContent||'';
+ var isSample=/ישראל ישראלי|Israel Israeli|שם מלא|Full name/.test(name);
+ t.classList.toggle('qc-empty',isSample&&!phone.trim()&&!email.trim());
+ if(/^(תפקיד|Job title|JOB TITLE)$/i.test(title.trim())){var ot=document.getElementById('out-title');if(ot)ot.style.display='none';}
+ document.querySelectorAll('#cv-target .cv-contact-row').forEach(function(r){
+   var txt=r.textContent.replace(/[^\p{L}\p{N}@+]/gu,'').trim();
+   r.classList.toggle('qc-row-empty',!txt);
+ });
+}
+/* step scroll to top below header */
+document.addEventListener('click',function(e){
+ var b=e.target.closest&&e.target.closest('[onclick*="goStep"],#btn-mobile-continue');
+ if(!b)return;
+ setTimeout(function(){
+   var panel=document.querySelector('#details-panel:not([hidden]),#design-panel:not([hidden]),#download-choice-panel:not([hidden])');
+   if(panel)panel.scrollIntoView({behavior:'smooth',block:'start'});
+ },120);
+},true);
+/* spacing + cover body + education range tidy in preview text */
+function tidy(){
+ document.querySelectorAll('#job-match-result,.qc-match-next').forEach(function(el){
+   el.innerHTML=el.innerHTML.replace('הצעד הבא:</b>','הצעד הבא:</b> ').replace('Next step:</b>','Next step:</b> ');
+ });
+ var body=document.getElementById('in-cl-body');
+ if(body&&lang()==='he'&&/^\s*\./m.test(body.value))body.value=body.value.replace(/^\s*\.\s*/gm,'');
+}
+function run(){sweep();cacheCode();emptyPreview();tidy();}
+document.addEventListener('DOMContentLoaded',function(){run();[300,900,2000].forEach(function(d){setTimeout(run,d);});});
+new MutationObserver(function(){sweepSoon();cacheCode();emptyPreview();}).observe(document.documentElement,{childList:true,subtree:true,characterData:true});
+document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('.lang-chip'))[0,200,600].forEach(function(d){setTimeout(run,d);});},true);
+window.QCV56={sweep:sweep,run:run};
+})();
+</script>
+
 </body>
 </html>

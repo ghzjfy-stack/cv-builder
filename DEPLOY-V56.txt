@@ -1,0 +1,14 @@
+QuickCV v56: residual v55 live visual/language fixes (no price/payment-logic/secrets change).
+1 Pay modal: single set of 2 whole step pills (duplicate mobile set removed).
+2 Mobile Show QR scrolls QR into view; order code cached, never bare ellipsis (loading label).
+3 EN sweep: home/CTA/examples/FAQ/footer/pricing included/studio/phrase bank/job-ad; HE restores originals; language re-applied after refresh/mutations, CV user text untouched.
+4 Lang toggle full "עברית"/"English" on mobile.
+5 Step 2/3 scroll-margin below sticky header/progress.
+6 Empty preview: no CONTACT/title placeholder/dashed rows; phone never blurred.
+7 Desktop price card 50/50 filled (all templates + existing-CV check added).
+8 Spacing: next-step colon, copy-the-description, cover-letter price line; HE letter body leading periods stripped.
+9 Experience/education parser extracts date range from full string; existing drafts migrated in normalize().
+10 Template hover below title, EN names left-aligned, accent labels spaced, days chip contrast.
+11 Cover preview no huge white space; EN sweep covers letter UI.
+12 Mobile shekel isolation, template carousel snap/padding, photo row above dock, dock safe-area.
+Deploy: full replacement except .env/secrets, main, ghzjfy only. Verify /version.json=v56. Do not pay.

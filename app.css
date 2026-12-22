@@ -9843,3 +9843,64 @@ img,video{max-width:100%}
 .qc-preview-pay-btn:hover{background:#34d399}
 .sample-pdf-free{min-height:2.75rem;border:2px solid #34d399;color:#a7f3d0;background:transparent;font-weight:800;border-radius:.9rem;padding:.55rem .9rem;white-space:nowrap}
 @media (max-width:480px){.qc-preview-download-row{grid-template-columns:1fr 1.25fr}.sample-pdf-free{padding:.5rem .55rem;font-size:.85rem}}
+
+/* v54 visual defect fixes */
+.qc-nowrap{white-space:nowrap}
+.qc-example-note{margin:.35rem 0 0;padding:.45rem .7rem;border-radius:.7rem;background:rgba(245,158,11,.14);border:1px solid rgba(245,158,11,.45);color:#fcd34d;font-size:.78rem;font-weight:700;line-height:1.5}
+.qc-example-note[hidden]{display:none!important}
+.studio-field.qc-field-example{border-color:#f59e0b!important;border-style:dashed!important;background:rgba(245,158,11,.08)!important;box-shadow:none!important}
+#download-choice-panel{display:none}
+body.qc-studio-step-3 #download-choice-panel{display:block}
+html.qc-narrow #download-choice-panel{order:0!important}
+html.qc-narrow body.on-studio.qc-studio-step-3 #templates-panel,
+html.qc-narrow body.on-studio.qc-studio-step-3 #design-panel,
+html.qc-narrow body.on-studio.qc-studio-step-3 #details-panel,
+html.qc-narrow body.on-studio.qc-studio-step-3 #phrases-panel,
+html.qc-narrow body.on-studio.qc-studio-step-3 #job-match-panel{display:none!important}
+/* hero badge below sheet, never over name */
+.home-paper{margin-bottom:1.35rem}
+.home-paper-badge{top:auto!important;bottom:-1rem;inset-inline-start:.6rem;margin-top:0;max-width:calc(100% - 1.2rem);white-space:normal;text-align:center;transform:none}
+/* cover-letter checkbox hugs title */
+.qc-cl-toggle{display:flex!important;flex-wrap:nowrap!important;align-items:flex-start!important;gap:.55rem!important;cursor:pointer}
+.qc-cl-toggle input[type=checkbox]{flex:0 0 auto;width:1.25rem;height:1.25rem;margin-top:.1rem;accent-color:#10b981}
+.qc-cl-toggle-text{line-height:1.55;min-width:0}
+/* doc tabs always visible */
+.preview-toolbar .doc-switch{display:flex!important;flex:0 1 auto}
+.preview-toolbar .doc-switch button{white-space:nowrap;padding-inline:.7rem}
+/* order code one line, colon stays with label */
+.qc-order-code-line{display:flex;align-items:center;justify-content:center;gap:.45rem;flex-wrap:nowrap;white-space:nowrap}
+#manual-order-label{white-space:nowrap}
+#manual-order-id,#paybox-order-code{white-space:nowrap;unicode-bidi:isolate}
+#payment-modal.show-qr .v4-pay-summary{display:none}
+#payment-modal.show-qr .pay-card{overflow-y:hidden}
+#payment-modal.show-qr .pay-qr-wrap img{width:104px;height:104px}
+#payment-modal.show-qr .pay-step-simple,#payment-modal.show-qr .pay-bit-block{gap:.4rem}
+#payment-modal.show-qr #paybox-manual-hint{font-size:.68rem}
+/* progress RTL: fill from inline-start */
+.v4-progress{direction:inherit}
+.v4-progress i{margin-inline-start:0}
+html[dir=rtl] .v4-progress i{float:right}
+html[dir=ltr] .v4-progress i{float:left}
+/* template enlarge/badges no overlap */
+.template-card .v8-preview-btn{top:.35rem;inset-inline-end:.35rem;z-index:6}
+.template-card .tpl-badge{max-width:55%}
+@media(max-width:1023px){
+ /* dock readable, labels may wrap to 2 lines */
+ #studio-mobile-dock .studio-mobile-nav-inner>button{font-size:clamp(.7rem,3vw,.85rem);white-space:normal;line-height:1.2;padding:.45rem .15rem;min-height:3.3rem}
+ #studio-mobile-dock .studio-mobile-nav-inner>button>span{white-space:normal;text-align:center}
+ /* de-duplicate clean CTAs on narrow: dock carries free+clean */
+ #studio-pay-cta{display:none!important}
+ .qc-preview-download-row{display:none!important}
+ /* mobile preview compact bar */
+ #preview-column.mobile-preview-open{padding-top:max(.4rem,env(safe-area-inset-top,0px));padding-bottom:calc(5.2rem + env(safe-area-inset-bottom,0px));gap:.45rem}
+ #preview-column.mobile-preview-open .preview-toolbar{flex-wrap:nowrap;margin:0;padding:.15rem 0 .35rem;gap:.4rem}
+ #preview-column.mobile-preview-open .preview-toolbar-start{display:none!important}
+ #preview-column.mobile-preview-open .doc-switch{flex:1 1 auto}
+ #preview-column.mobile-preview-open .doc-switch button{min-height:2.6rem;font-size:.82rem}
+ #preview-column.mobile-preview-open .preview-close-top{flex:0 0 auto;min-height:2.6rem;padding:.35rem .7rem}
+ #preview-column.mobile-preview-open #btn-preview-close-bottom{display:none!important}
+ #preview-column.mobile-preview-open .v4-zoom{justify-content:center}
+ #preview-column.mobile-preview-open .v4-zoom button{min-width:2.6rem;min-height:2.6rem}
+ #preview-column.mobile-preview-open .preview-accent-strip{justify-content:center;padding-bottom:.15rem}
+ #preview-column.mobile-preview-open #preview-example-note{font-size:.72rem!important;padding:.4rem .6rem!important}
+}

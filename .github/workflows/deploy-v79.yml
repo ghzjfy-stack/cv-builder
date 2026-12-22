@@ -32,28 +32,20 @@ jobs:
           rm -rf /tmp/quickcv-v79 /tmp/quickcv-preserve
           mkdir -p /tmp/quickcv-v79 /tmp/quickcv-preserve
           unzip -q quickcv-fixed-v79.zip -d /tmp/quickcv-v79
-          echo "=== package top level ==="
-          ls -la /tmp/quickcv-v79
-          echo "=== version.json candidates ==="
-          find /tmp/quickcv-v79 -maxdepth 4 -name version.json -print
-          echo "=== index/vercel/orders candidates ==="
-          find /tmp/quickcv-v79 -maxdepth 4 \( -name index.html -o -name vercel.json -o -path '*/api/orders.*' \) -print
           root="/tmp/quickcv-v79"
           if [ ! -f "$root/version.json" ]; then
             candidate="$(find "$root" -mindepth 2 -maxdepth 4 -name version.json -print -quit)"
             if [ -z "$candidate" ]; then echo NO_VERSION_JSON; exit 1; fi
             root="$(dirname "$candidate")"
           fi
-          echo "PACKAGE_ROOT=$root"
           echo "PACKAGE_ROOT=$root" >> "$GITHUB_ENV"
-          echo "=== version.json ==="
           cat "$root/version.json"; echo
-          ls -la "$root"
-          ls -la "$root/api" 2>/dev/null || echo NO_API_DIR
           grep -q 'v79' "$root/version.json" || { echo VERSION_NOT_V79; exit 1; }
           test -f "$root/index.html" || { echo NO_INDEX; exit 1; }
           test -f "$root/vercel.json" || { echo NO_VERCEL; exit 1; }
-          test -f "$root/api/orders.js" || { echo NO_API_ORDERS_JS; exit 1; }
+          test -f "$root/api/order-session.js" || { echo NO_ORDER_SESSION; exit 1; }
+          test -f "$root/api/order-status.js" || { echo NO_ORDER_STATUS; exit 1; }
+          if grep -R -q 'api/orders' "$root/index.html" "$root/app.js" "$root/src" "$root/vercel.json" 2>/dev/null; then echo FRONTEND_REFERENCES_REMOVED_API_ORDERS; grep -R -n 'api/orders' "$root/index.html" "$root/app.js" "$root/src" "$root/vercel.json" 2>/dev/null | head -20; exit 1; fi
           for p in .env .env.local .env.production .env.development; do
             if [ -f "$p" ]; then cp -a "$p" "/tmp/quickcv-preserve/$p"; fi
           done

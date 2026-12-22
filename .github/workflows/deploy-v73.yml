@@ -1,0 +1,102 @@
+name: Deploy QuickCV v73 (temporary)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/deploy-v73.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: deploy-quickcv-v73
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Replace repository with v73 archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          ZIP="quickcv-fixed-v73.zip"
+          WORKFLOW=".github/workflows/deploy-v73.yml"
+          test -f "$ZIP"
+          sha256sum "$ZIP"
+          unzip -tq "$ZIP"
+          rm -rf /tmp/quickcv-v73 /tmp/quickcv-env-backup
+          mkdir -p /tmp/quickcv-v73 /tmp/quickcv-env-backup
+          unzip -q "$ZIP" -d /tmp/quickcv-v73
+          MARKER="$(find /tmp/quickcv-v73 -maxdepth 3 -type f -name 'DEPLOY-V73.txt' | sort | head -n 1)"
+          if [ -z "$MARKER" ]; then
+            echo "::error::DEPLOY-V73.txt was not found in the archive; nothing was replaced."
+            find /tmp/quickcv-v73 -maxdepth 2 -print | sort | head -n 100
+            exit 1
+          fi
+          SRC="$(dirname "$MARKER")"
+          echo "Archive root: $SRC"
+          cat "$MARKER"
+          grep -qi 'v73' "$MARKER"
+          test -f "$SRC/package.json"
+          python3 -m json.tool "$SRC/package.json" > /dev/null
+          test -f "$SRC/index.html"
+          test -d "$SRC/src"
+          for p in .env .env.local .env.production .env.development .env.test .github .vercel node_modules dist .next; do
+            if [ -e "$SRC/$p" ]; then
+              echo "::warning::Archive contains $p; this path is preserved or excluded and will not be copied."
+            fi
+          done
+          for f in .env .env.local .env.production .env.development .env.test; do
+            if [ -f "$f" ]; then
+              cp -p "$f" "/tmp/quickcv-env-backup/$f"
+              echo "Preserving existing $f"
+            fi
+          done
+          rsync -a --delete \
+            --exclude='.git/' \
+            --exclude='.github/' \
+            --exclude='.vercel/' \
+            --exclude="$ZIP" \
+            --exclude='/.env' \
+            --exclude='/.env.local' \
+            --exclude='/.env.production' \
+            --exclude='/.env.development' \
+            --exclude='/.env.test' \
+            --exclude='/node_modules/' \
+            --exclude='/dist/' \
+            --exclude='/.next/' \
+            "$SRC"/ ./
+          for f in .env .env.local .env.production .env.development .env.test; do
+            if [ -f "/tmp/quickcv-env-backup/$f" ]; then
+              cp -p "/tmp/quickcv-env-backup/$f" "$f"
+            fi
+          done
+          rm -f "$ZIP" "$WORKFLOW"
+          rmdir .github/workflows .github 2>/dev/null || true
+          test -f DEPLOY-V73.txt
+          test ! -e "$ZIP"
+          test ! -e "$WORKFLOW"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          echo "Staged changes:"
+          git diff --cached --name-status
+          if git diff --cached --name-only | grep -E '^(\.env|\.env\.local|\.env\.production|\.env\.development|\.env\.test)$'; then
+            echo "::error::A preserved env file would change; aborting before commit."
+            exit 1
+          fi
+          if git diff --cached --quiet; then
+            echo "::error::No changes to commit."
+            exit 1
+          fi
+          git commit -m "Deploy QuickCV v73"
+          git push origin HEAD:main

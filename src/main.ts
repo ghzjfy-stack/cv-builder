@@ -422,8 +422,8 @@ function syncPaidAccessChrome(paid = isUnlocked()) {
     mobileLabel.innerHTML = paid
       ? freeDl
       : en
-        ? `Clean <span data-price>${amount}</span>₪`
-        : `נקי <span data-price>${amount}</span>₪`;
+        ? `Clean <span data-price>${amount}</span> ₪`
+        : `נקי <span data-price>${amount}</span> ₪`;
     mobileLabel.setAttribute("dir", en ? "ltr" : "rtl");
   }
 
@@ -561,8 +561,9 @@ function setTransferWaiting(on, orderId, statusText, waiting = false) {
   if (panel && orderId && orderId !== "…") {
     panel.classList.remove("hidden");
     panel.removeAttribute("aria-hidden");
-  } else {
-    panel?.classList.add("hidden");
+  } else if (panel) {
+    panel.classList.remove("hidden");
+    panel.removeAttribute("aria-hidden");
   }
   if (idEl && orderId) idEl.textContent = orderId;
   const codeEl = document.getElementById("paybox-order-code");
@@ -695,7 +696,18 @@ function applyMobilePayCopy() {
   desk?.setAttribute("aria-hidden", mobile ? "true" : "false");
   mob?.setAttribute("aria-hidden", mobile ? "false" : "true");
   const qrWrap = document.querySelector(".pay-qr-wrap");
-  if (qrWrap instanceof HTMLElement) qrWrap.hidden = mobile || isUnlocked();
+  if (qrWrap instanceof HTMLElement) {
+    const rootEl = modal();
+    if (rootEl && rootEl.dataset.qrUser !== "1") rootEl.classList.toggle("show-qr", !mobile && !isUnlocked());
+    qrWrap.hidden = isUnlocked() || !rootEl?.classList.contains("show-qr");
+    const qrBtn = document.getElementById("btn-show-qr");
+    if (qrBtn) {
+      const on = !!rootEl?.classList.contains("show-qr");
+      const en = (window as Window & { QCCvLang?: string }).QCCvLang === "en";
+      qrBtn.setAttribute("aria-expanded", on ? "true" : "false");
+      qrBtn.textContent = on ? (en ? "Hide QR" : "הסתרת QR") : (en ? "Show QR" : "הצגת QR");
+    }
+  }
   const bit = document.getElementById("btn-open-bit");
   if (bit instanceof HTMLElement) {
     const showBit = mobile && !isUnlocked();
@@ -1195,6 +1207,17 @@ function pdfErrorMessage(err: unknown): string {
     : "לא הצלחנו ליצור את ה-PDF. נסו שוב — אם זה חוזר, כתבו לנו בוואטסאפ ונשלח את הקובץ.";
 }
 
+function showFreeDownloadToast() {
+  const en = (window as Window & { QCCvLang?: string }).QCCvLang === "en";
+  let el = document.getElementById("qc-toast");
+  if (!el) { el = document.createElement("div"); el.id = "qc-toast"; el.setAttribute("role", "status"); el.setAttribute("aria-live", "polite"); document.body.appendChild(el); }
+  el.textContent = en ? "✓ Free PDF downloaded — with the QuickCV label." : "✓ ה-PDF החינמי ירד — עם תווית QuickCV.";
+  el.className = "qc-toast show";
+  window.setTimeout(() => { if (el) el.className = "qc-toast"; }, 4500);
+  const status = document.getElementById("download-status");
+  if (status) status.textContent = el.textContent;
+}
+
 async function downloadFreePdfFlow() {
   if ((window as any).QCPlaceholderWarn && !(window as any).QCPlaceholderWarn()) return;
   const btn = document.getElementById("btn-download-free"); const btnM = document.getElementById("btn-download-free-mobile"); const btn2 = document.getElementById("btn-download-free-2");
@@ -1211,6 +1234,7 @@ async function downloadFreePdfFlow() {
     try { window.QCTrack?.("download_free_pdf"); } catch {}
     if (isMobileClient()) { openPdfReadySheet(); return; }
     await savePdfFileOnly(pendingPdf.blob, pendingPdf.filename);
+    showFreeDownloadToast();
   } catch (err) {
     if (err?.message !== "pdf-cancelled") showDownloadFeedback(pdfErrorMessage(err));
   } finally {
@@ -1866,8 +1890,14 @@ function bind() {
   document.getElementById("btn-copy-bit-number")?.addEventListener("click", copyPayboxNumber);
   document.getElementById("btn-show-qr")?.addEventListener("click", (e) => {
     const modalEl = document.getElementById("payment-modal");
+    if (modalEl) modalEl.dataset.qrUser = "1";
     const on = modalEl?.classList.toggle("show-qr");
-    (e.currentTarget as HTMLElement)?.setAttribute("aria-expanded", on ? "true" : "false");
+    const btn = e.currentTarget as HTMLElement;
+    btn?.setAttribute("aria-expanded", on ? "true" : "false");
+    const en = (window as Window & { QCCvLang?: string }).QCCvLang === "en";
+    if (btn) btn.textContent = on ? (en ? "Hide QR" : "הסתרת QR") : (en ? "Show QR" : "הצגת QR");
+    const wrap = document.querySelector(".pay-qr-wrap");
+    if (wrap instanceof HTMLElement) wrap.hidden = !on;
   });
   document.getElementById("btn-copy-order-code")?.addEventListener("click", (e) => {
     e?.preventDefault?.();

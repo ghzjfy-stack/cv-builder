@@ -9904,3 +9904,66 @@ html[dir=ltr] .v4-progress i{float:left}
  #preview-column.mobile-preview-open .preview-accent-strip{justify-content:center;padding-bottom:.15rem}
  #preview-column.mobile-preview-open #preview-example-note{font-size:.72rem!important;padding:.4rem .6rem!important}
 }
+
+/* v55 residual visual fixes */
+/* 1 price spacing */
+.qc-pay-cta-home [data-price],.home-price-amount [data-price]{margin-inline:.15em}
+/* 2 pay steps pills, QR toggle desktop, order code, copy number visible */
+#payment-modal .pay-steps{display:flex;flex-wrap:wrap;gap:.45rem;justify-content:center}
+#payment-modal .pay-step-pill{display:inline-flex;align-items:center;padding:.32rem .75rem;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);font-size:.82rem;font-weight:800;color:#e2e8f0;white-space:nowrap}
+#payment-modal .pay-show-qr{display:block;margin:0 auto;padding:.4rem 1.1rem;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:transparent;color:#e2e8f0;font-size:.8rem;font-weight:800;cursor:pointer}
+#payment-modal .pay-qr-wrap .pay-copy-code{display:block;margin:.45rem auto 0;color:#0f172a;background:#e2e8f0;border-color:#94a3b8}
+#payment-modal #manual-order-panel{display:block}
+#payment-modal .qc-order-code-line{font-size:.85rem!important}
+/* 3 template badge readable, not clipped */
+.tpl-badge{font-size:.72rem!important;padding:.22rem .55rem!important;max-width:calc(100% - .9rem)!important;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.25!important;text-align:center}
+@media(max-width:1023px){#templates-panel .tpl-badge{font-size:.68rem!important;padding:.18rem .45rem!important}}
+.template-card[aria-pressed="true"]::after{font-size:.72rem;padding:.22rem .55rem}
+/* 6 placeholder not a filled value, neutral req mark */
+#in-email::placeholder,#in-phone::placeholder{color:#7c8aa0!important;opacity:.75;font-style:italic;font-weight:500}
+.qc-req-mark.is-neutral{color:#94a3b8!important}
+/* 7 step 3 below sticky header */
+#download-choice-panel{scroll-margin-top:9.5rem}
+@media(max-width:1023px){#download-choice-panel{scroll-margin-top:8rem}}
+/* 8 empty preview: no skeleton/dashed confusion, phone never blurred */
+.cv-skel,.cv-sec-skel .cv-skel{display:none!important}
+#out-phone,#out-phone-side{filter:none!important;opacity:1!important}
+/* 10 paid banner no overlap */
+html.qc-paid .studio-promo-inner{flex-wrap:wrap;row-gap:.35rem}
+html.qc-paid .studio-promo-bit{display:none}
+.qc-hourglass-chip{flex:0 1 auto;max-width:100%}
+.qc-hourglass-chip-text{flex-direction:row!important;align-items:center;gap:.45rem!important;flex-wrap:wrap}
+.qc-hourglass-chip-text span{font-size:.78rem!important;text-transform:none!important;letter-spacing:0}
+.qc-hourglass-chip-text strong{font-size:.85rem;white-space:nowrap}
+@media(max-width:1023px){
+ .studio-promo-inner{flex-wrap:wrap!important}
+ html.qc-paid .studio-promo-title{flex:1 1 100%;order:2}
+ html.qc-paid #studio-session-timer{order:1;margin-inline:auto}
+}
+/* 11 EN bullets in HE template: bullet start, period end (per-line dir wins) */
+#cv-target .cv-job-list li[dir="ltr"],#cv-target-page2 .cv-job-list li[dir="ltr"],#qc-print-host .cv-job-list li[dir="ltr"],
+#cv-target .cv-edu-list li[dir="ltr"],#qc-print-host .cv-edu-list li[dir="ltr"]{direction:ltr!important;text-align:left!important;unicode-bidi:isolate}
+#cv-target .cv-job-list li[dir="rtl"],#cv-target-page2 .cv-job-list li[dir="rtl"],#qc-print-host .cv-job-list li[dir="rtl"]{direction:rtl!important;text-align:right!important;unicode-bidi:isolate}
+.cv-job-date{direction:ltr!important;unicode-bidi:isolate;white-space:nowrap}
+/* 12 home price balanced + template cards equal */
+.home-price{grid-template-columns:1.15fr .85fr!important;align-items:center}
+.home-price-side{background:rgba(255,255,255,.65);border:1px solid #bbf7d0;border-radius:1rem;padding:1.1rem 1.2rem}
+.home-price-amount{font-size:2.2rem;font-weight:900;color:#047857;margin:0 0 .5rem;line-height:1.1}
+.home-price-list{list-style:none;margin:0;padding:0;display:grid;gap:.45rem;font-weight:700;color:#0f172a;font-size:.92rem;line-height:1.5}
+@media(max-width:767px){.home-price{grid-template-columns:1fr!important}}
+.home-layouts{align-items:stretch}
+.home-layout{display:flex!important;flex-direction:column;height:100%}
+.home-layout-frame{flex:0 0 auto}
+.home-layout p,.home-layout>span:last-child{margin-top:auto}
+.template-grid{align-items:stretch}
+.template-card{display:flex;flex-direction:column;height:100%}
+.template-card-meta{flex:1 1 auto}
+.template-card-title{min-height:2.2em}
+.template-card-sub{min-height:2.6em}
+/* 14 accent dots with visible labels, readable reset */
+.preview-accent-strip{align-items:flex-start;flex-wrap:wrap;overflow-x:visible}
+.preview-accent-item{display:inline-flex;flex-direction:column;align-items:center;gap:.18rem;flex:0 0 auto}
+.preview-accent-name{font-size:.68rem;font-weight:800;color:#cbd5e1;line-height:1.15;white-space:nowrap}
+.accent-chip-name{font-size:.72rem!important;color:#cbd5e1!important}
+.accent-reset-btn{font-size:.82rem!important;padding:.45rem .9rem!important;border:1px solid rgba(125,211,199,.55)!important;border-radius:999px;background:rgba(20,184,166,.12)!important;text-decoration:none!important;min-height:2.4rem;align-items:center}
+.preview-accent-reset{align-self:center}

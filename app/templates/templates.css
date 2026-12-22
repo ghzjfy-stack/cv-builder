@@ -424,3 +424,6 @@ img.seo-mark { background: transparent; border-radius: 0.65rem; }
 .seo-footer-links a{color:inherit}
 html[dir="ltr"] .seo-body{text-align:left}
 @media (max-width:639px){.qc-lang-toggle a{padding:.3rem .5rem;font-size:.75rem}.seo-nav-actions{gap:.35rem}}
+
+html[data-qc-lang="en"] [data-lang-block="he"]{display:none!important}
+html[data-qc-lang="he"] [data-lang-block="en"]{display:none!important}

@@ -38,6 +38,14 @@
   },
   "rewrites": [
     {
+      "source": "/en",
+      "destination": "/index.html?lang=en"
+    },
+    {
+      "source": "/en/",
+      "destination": "/index.html?lang=en"
+    },
+    {
       "source": "/cv-no-experience",
       "destination": "/cv-no-experience.html"
     },

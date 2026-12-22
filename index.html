@@ -1,11 +1,12 @@
 <!DOCTYPE html>
-<html lang="he" dir="rtl" class="qc-unpaid spacing-normal" data-cv-density="regular" data-qc-version="v79">
+<html lang="he" dir="rtl" class="qc-unpaid spacing-normal" data-cv-density="regular" data-qc-version="v80">
 <head>
     <meta charset="UTF-8">
     <script>/* v66: saved language before first paint — no flash. Body stays
        hidden only while pending; hard reveal cap 2500ms, final layer reveals after sweep. */
     (function(){try{
       var q=new URLSearchParams(location.search).get('lang');
+      if(q!=='en'&&q!=='he'&&/^\/en\/?$/.test(location.pathname))q='en';
       var saved=q||localStorage.getItem('qc-lang');
       if(saved==='en'||saved==='he'){
         window.QCCvLang=saved;
@@ -33,13 +34,13 @@
     <meta property="og:title" content="QuickCV | קורות חיים בעברית ב-3 דקות"><meta property="og:description" content="מתחילים חינם, בלי הרשמה. מורידים קובץ עם תווית, או גרסה נקייה בעשרה שקלים לשלושים יום, בלי מנוי.">
     <meta property="og:url" content="https://www.quickcv.co.il/"><meta property="og:image" content="https://www.quickcv.co.il/og-v50.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:alt" content="QuickCV, קורות חיים בעברית בשלוש דקות">
     <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="QuickCV | קורות חיים בעברית ב-3 דקות"><meta name="twitter:description" content="מתחילים חינם, בלי הרשמה. מורידים קובץ עם תווית, או גרסה נקייה בעשרה שקלים לשלושים יום, בלי מנוי."><meta name="twitter:image" content="https://www.quickcv.co.il/og-v50.jpg">
-    <meta name="qc-version" content="v79">
+    <meta name="qc-version" content="v80">
     <script>
     /* QuickCV v43: EN/HE switch lives in index.html itself, registered before
        every lib file. Even if deploy merges old lib files, EN works; even if
        setCvLang is missing, chrome/dir/chips switch and typed fields survive.
        No confirm, no reset, ever. */
-    window.QC_VERSION='v79';
+    window.QC_VERSION='v80';
     (function(){
       if(window.__qcV19LangBound)return; window.__qcV19LangBound=true;
       var SEL='#details-panel input,#details-panel textarea,#in-name,#in-title,#in-phone,#in-email,#in-location,#in-linkedin,#in-summary,#in-experience,#in-education,#in-military,#in-skills,#in-languages,#in-references';
@@ -70,7 +71,7 @@
       var tries=0;
       var iv=setInterval(function(){
         tries++;
-        var saved=null;try{var ql=new URLSearchParams(location.search).get('lang');saved=(ql==='en'||ql==='he')?ql:localStorage.getItem('qc-lang');if(ql==='en'||ql==='he')localStorage.setItem('qc-lang',ql);}catch(e){}
+        var saved=null;try{var ql=new URLSearchParams(location.search).get('lang');if(ql!=='en'&&ql!=='he'&&/^\/en\/?$/.test(location.pathname))ql='en';saved=(ql==='en'||ql==='he')?ql:localStorage.getItem('qc-lang');if(ql==='en'||ql==='he')localStorage.setItem('qc-lang',ql);}catch(e){}
         if((saved==='en'||saved==='he')&&window.QCCvLang!==saved&&typeof window.setCvLang==='function'){switchLang(saved);clearInterval(iv);}
         else if(tries>20)clearInterval(iv);
       },150);
@@ -80,20 +81,20 @@
     <!-- TODO(owner): add GA4 ID when created; Search Console verified outside page. -->
 <script>/* stale-client self-heal: cached HTML from an older version
    reloads once to the server version (cache-bust), keeping lang/view. */
-(function(){try{var EMBEDDED='v79';
+(function(){try{var EMBEDDED='v80';
 fetch('/version.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(d){
  if(d&&d.version&&d.version!==EMBEDDED&&!sessionStorage.getItem('qc-reloaded-'+d.version)){
   sessionStorage.setItem('qc-reloaded-'+d.version,'1');
   var u=new URL(location.href);u.searchParams.set('v',d.version.replace(/\D/g,''));location.replace(u.toString());}
 }).catch(function(){});}catch(e){}})();</script>
-<script src="./lib/analytics.js?v=79" defer></script>
+<script src="/lib/analytics.js?v=80" defer></script>
     <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","name":"QuickCV","url":"https://www.quickcv.co.il/","inLanguage":"he-IL"},{"@type":"SoftwareApplication","name":"QuickCV","applicationCategory":"BusinessApplication","operatingSystem":"Web","url":"https://www.quickcv.co.il/","description":"בונה קורות חיים בעברית: PDF חינם עם תווית, או 10 ש״ח לגרסה נקייה ל-30 יום.","offers":{"@type":"Offer","price":"10","priceCurrency":"ILS"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"זה מנוי?","acceptedAnswer":{"@type":"Answer","text":"לא, אין מנוי. משלמים 10 ש״ח פעם אחת, וזה פתוח ל-30 יום."}},{"@type":"Question","name":"אפשר חינם?","acceptedAnswer":{"@type":"Answer","text":"כן. מורידים PDF חינם, עם תווית QuickCV על העמוד."}},{"@type":"Question","name":"מה אם הקובץ לא ירד?","acceptedAnswer":{"@type":"Answer","text":"כתבו לנו. נשלח את הקובץ שוב, ואם זה לא מסתדר — תקבלו החזר."}},{"@type":"Question","name":"מתאים ל-ATS?","acceptedAnswer":{"@type":"Answer","text":"המבנה נקי וקריא לאדם. ה-PDF הוא תמונה, לכן להגשה במערכת סינון מומלץ Word. בלי הבטחת קבלה לעבודה."}}]}]}</script>
 
-    <script src="/vendor/tailwind-3.4.17.js?v=79"></script>
+    <script src="/vendor/tailwind-3.4.17.js?v=80"></script>
     <script>
     /* PDF/zip libs load lazily on first download/import click, not on page load. */
     window.QCLoadVendor=function(){if(window.__qcVendorP)return window.__qcVendorP;
-      var files=['/vendor/html2canvas.min.js?v=79','/vendor/jspdf.umd.min.js?v=79','/vendor/jszip.min.js?v=79','/vendor/html2pdf.bundle.min.js?v=79'];
+      var files=['/vendor/html2canvas.min.js?v=80','/vendor/jspdf.umd.min.js?v=80','/vendor/jszip.min.js?v=80','/vendor/html2pdf.bundle.min.js?v=80'];
       window.__qcVendorP=files.reduce(function(chain,src){return chain.then(function(){
         return new Promise(function(res,rej){var sc=document.createElement('script');sc.src=src;sc.onload=res;sc.onerror=function(){sc.remove();rej(new Error('vendor load failed: '+src));};document.head.appendChild(sc);});
       });},Promise.resolve()).then(function(){
@@ -110,32 +111,32 @@ fetch('/version.json',{cache:'no-store'}).then(function(r){return r.json()}).the
     <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Alef:wght@400;700&family=Assistant:wght@400;600;700&family=Frank+Ruhl+Libre:wght@400;700&family=Heebo:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=Lato:wght@400;700&family=Playfair+Display:wght@500;600;700&family=Rubik:wght@400;500;600;700&family=Secular+One&family=Varela+Round&display=swap">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alef:wght@400;700&family=Assistant:wght@400;600;700&family=Frank+Ruhl+Libre:wght@400;700&family=Heebo:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=Lato:wght@400;700&family=Playfair+Display:wght@500;600;700&family=Rubik:wght@400;500;600;700&family=Secular+One&family=Varela+Round&display=swap" media="print" onload="this.media='all'">
     <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alef:wght@400;700&family=Assistant:wght@400;600;700&family=Frank+Ruhl+Libre:wght@400;700&family=Heebo:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=Lato:wght@400;700&family=Playfair+Display:wght@500;600;700&family=Rubik:wght@400;500;600;700&family=Secular+One&family=Varela+Round&display=swap"></noscript>
-    <link rel="stylesheet" href="./azure-layout.css?v=79">
-    <link rel="stylesheet" href="./template-skins.css?v=79">
-    <link rel="stylesheet" href="./app.css?v=79">
-    <link rel="stylesheet" href="./cobalt-layout.css?v=79">
-    <link rel="stylesheet" href="./cro.css?v=79">
-<link rel="stylesheet" href="./marketing.css?v=79">
-    <link rel="stylesheet" href="./v4.css?v=79">
-    <link rel="stylesheet" href="./v8.css?v=79">
-    <link rel="stylesheet" href="./v10.css?v=79">
-    <link rel="stylesheet" href="./v18.css?v=79">
-    <link rel="stylesheet" href="./v20.css?v=79">
-    <link rel="stylesheet" href="./v60.css?v=79">
-    <link rel="stylesheet" href="./v61.css?v=79">
-    <link rel="stylesheet" href="./v62.css?v=79">
-    <link rel="stylesheet" href="./v63.css?v=79">
-    <link rel="stylesheet" href="./v64.css?v=79">
-    <link rel="stylesheet" href="./v65.css?v=79">
-    <link rel="stylesheet" href="./v66.css?v=79">
-    <link rel="stylesheet" href="./v69.css?v=79">
-    <link rel="stylesheet" href="./v70.css?v=79">
-    <link rel="stylesheet" href="./v71.css?v=79">
-    <link rel="stylesheet" href="./v72.css?v=79">
-    <link rel="stylesheet" href="./v73.css?v=79">
-    <link rel="stylesheet" href="./v74.css?v=79">
-    <link rel="stylesheet" href="./v77.css?v=79">
-    <link rel="stylesheet" href="./v79.css?v=79">
+    <link rel="stylesheet" href="/azure-layout.css?v=80">
+    <link rel="stylesheet" href="/template-skins.css?v=80">
+    <link rel="stylesheet" href="/app.css?v=80">
+    <link rel="stylesheet" href="/cobalt-layout.css?v=80">
+    <link rel="stylesheet" href="/cro.css?v=80">
+<link rel="stylesheet" href="/marketing.css?v=80">
+    <link rel="stylesheet" href="/v4.css?v=80">
+    <link rel="stylesheet" href="/v8.css?v=80">
+    <link rel="stylesheet" href="/v10.css?v=80">
+    <link rel="stylesheet" href="/v18.css?v=80">
+    <link rel="stylesheet" href="/v20.css?v=80">
+    <link rel="stylesheet" href="/v60.css?v=80">
+    <link rel="stylesheet" href="/v61.css?v=80">
+    <link rel="stylesheet" href="/v62.css?v=80">
+    <link rel="stylesheet" href="/v63.css?v=80">
+    <link rel="stylesheet" href="/v64.css?v=80">
+    <link rel="stylesheet" href="/v65.css?v=80">
+    <link rel="stylesheet" href="/v66.css?v=80">
+    <link rel="stylesheet" href="/v69.css?v=80">
+    <link rel="stylesheet" href="/v70.css?v=80">
+    <link rel="stylesheet" href="/v71.css?v=80">
+    <link rel="stylesheet" href="/v72.css?v=80">
+    <link rel="stylesheet" href="/v73.css?v=80">
+    <link rel="stylesheet" href="/v74.css?v=80">
+    <link rel="stylesheet" href="/v77.css?v=80">
+    <link rel="stylesheet" href="/v80.css?v=80">
     <script>
         /* Early stub: works even when lib/*.js fail to load (404). */
         window.__qcClickAddJob = window.__qcClickAddJob || function (e) {
@@ -315,8 +316,8 @@ fetch('/version.json',{cache:'no-store'}).then(function(r){return r.json()}).the
                             <aside class="home-cv-side">
                                 <div class="home-cv-mark">נ״כ</div>
                                 <p class="home-cv-side-h">יצירת קשר</p>
-                                <p class="home-cv-side-p">050-0000000</p>
-                                <p class="home-cv-side-p">noa.cohen@email.com</p>
+                                <p class="home-cv-side-p">[הטלפון שלך]</p>
+                                <p class="home-cv-side-p">[האימייל שלך]</p>
                                 <p class="home-cv-side-p">תל אביב</p>
                                 <p class="home-cv-side-h">כישורים</p>
                                 <ul class="home-cv-tags">
@@ -368,8 +369,8 @@ fetch('/version.json',{cache:'no-store'}).then(function(r){return r.json()}).the
                             <aside class="home-cv-side">
                                 <div class="home-cv-mark">NC</div>
                                 <p class="home-cv-side-h">Contact</p>
-                                <p class="home-cv-side-p">050-0000000</p>
-                                <p class="home-cv-side-p">noa.cohen@email.com</p>
+                                <p class="home-cv-side-p">[Your phone]</p>
+                                <p class="home-cv-side-p">[Your email]</p>
                                 <p class="home-cv-side-p">Tel Aviv</p>
                                 <p class="home-cv-side-h">Skills</p>
                                 <ul class="home-cv-tags">
@@ -468,7 +469,7 @@ fetch('/version.json',{cache:'no-store'}).then(function(r){return r.json()}).the
                         <div class="ba-doc ba-word i18n-he" aria-hidden="true" dir="rtl">
                             <p class="ba-w-doc-title">קורות חיים</p>
                             <p class="ba-w-name">נועה כהן מנהלת מכירות</p>
-                            <p class="ba-w-meta">טלפון: 050-0000000 אימייל: <span class="ba-w-link">noa.cohen@email.com</span> תל אביב <span class="ba-w-link">linkedin.com/in/noa-cohen</span></p>
+                            <p class="ba-w-meta">טלפון: [הטלפון שלך] אימייל: <span class="ba-w-link">[האימייל שלך]</span> תל אביב <span class="ba-w-link">[לינקדאין שלך]</span></p>
                             <p class="ba-w-block"><span class="ba-w-h">ניסיון תעסוקתי</span> 2019-היום מנהלת מכירות ארצית אלפא בע"מ אחראית על צוות של 12, יעדים, לקוחות גדולים וגם אדמיניסטרציה שוטפת כולל דוחות אקסל פגישות וטלפונים בלי הפסקה הגדלתי מחזור ב-35% בערך.</p>
                             <p class="ba-w-block">2016-2019 נציגת מכירות פנים שורליין בע"מ מכירות בטלפון CRM דוחות וטיפול בפניות. עבודה מול לקוחות קטנים וגדולים.</p>
                             <p class="ba-w-block"><span class="ba-w-h">השכלה</span> תואר ראשון בכלכלה אוניברסיטת תל אביב 2012-2016 כולל סמינריון ועבודה בצוותים.</p>
@@ -479,7 +480,7 @@ fetch('/version.json',{cache:'no-store'}).then(function(r){return r.json()}).the
                         <div class="ba-doc ba-word i18n-en" aria-hidden="true" dir="ltr">
                             <p class="ba-w-doc-title">Resume</p>
                             <p class="ba-w-name">Noa Cohen Sales Manager</p>
-                            <p class="ba-w-meta">Phone: 050-0000000 Email: <span class="ba-w-link">noa.cohen@email.com</span> Tel Aviv <span class="ba-w-link">linkedin.com/in/noa-cohen</span></p>
+                            <p class="ba-w-meta">Phone: [Your phone] Email: <span class="ba-w-link">[Your email]</span> Tel Aviv <span class="ba-w-link">[Your LinkedIn]</span></p>
                             <p class="ba-w-block"><span class="ba-w-h">Experience</span> 2019-Present National Sales Manager Alpha Ltd responsible for a team of 12, targets, key accounts plus ongoing admin including Excel reports meetings and constant calls grew revenue about 35%.</p>
                             <p class="ba-w-block">2016-2019 Inside sales Shoreline Ltd phone sales CRM reports and tickets. Worked with small and large clients.</p>
                             <p class="ba-w-block"><span class="ba-w-h">Education</span> BA Economics Tel Aviv University 2012-2016 including seminar and teamwork.</p>
@@ -495,7 +496,7 @@ fetch('/version.json',{cache:'no-store'}).then(function(r){return r.json()}).the
                             <p class="ba-pro-name">נועה כהן</p>
                             <p class="ba-pro-role">מנהלת מכירות ארצית</p>
                             <div class="ba-pro-rule"></div>
-                            <p class="ba-pro-contact">050-0000000 · noa.cohen@email.com · תל אביב</p>
+                            <p class="ba-pro-contact">[הטלפון שלך] · [האימייל שלך] · תל אביב</p>
                             <p class="ba-pro-h">תקציר</p>
                             <p class="ba-pro-p">מנהלת מכירות עם 6 שנות ניסיון. הובלתי צוותים, טיפלתי בלקוחות גדולים והגדלתי את המכירות.</p>
                             <p class="ba-pro-h">ניסיון תעסוקתי</p>
@@ -531,7 +532,7 @@ fetch('/version.json',{cache:'no-store'}).then(function(r){return r.json()}).the
                             <p class="ba-pro-name">Noa Cohen</p>
                             <p class="ba-pro-role">National Sales Manager</p>
                             <div class="ba-pro-rule"></div>
-                            <p class="ba-pro-contact">050-0000000 · noa.cohen@email.com · Tel Aviv</p>
+                            <p class="ba-pro-contact">[Your phone] · [Your email] · Tel Aviv</p>
                             <p class="ba-pro-h">Summary</p>
                             <p class="ba-pro-p">Sales manager with 6 years of experience leading teams, managing strategic accounts and growing revenue with measurable results.</p>
                             <p class="ba-pro-h">Experience</p>
@@ -851,7 +852,7 @@ fetch('/version.json',{cache:'no-store'}).then(function(r){return r.json()}).the
                         </div>
                         <div>
                             <label class="block text-xs text-white mb-1" for="in-email" id="label-email">אימייל <span class="qc-req-mark" data-req-for="in-email" aria-hidden="true">*</span></label>
-                            <input type="email" id="in-email" name="email" autocomplete="email" aria-required="true" aria-describedby="required-legend" value="" placeholder="לדוגמה: noa.cohen@email.com" oninput="updateCV()" class="w-full studio-field bg-slate-900/60 border border-slate-600 p-2.5 text-sm rounded-lg text-white outline-none min-h-11">
+                            <input type="email" id="in-email" name="email" autocomplete="email" aria-required="true" aria-describedby="required-legend" value="" placeholder="לדוגמה: name@example.com" oninput="updateCV()" class="w-full studio-field bg-slate-900/60 border border-slate-600 p-2.5 text-sm rounded-lg text-white outline-none min-h-11">
                         </div>
                         <div>
                             <label class="block text-xs text-white mb-1" for="in-location" id="label-location">עיר מגורים</label>
@@ -1540,7 +1541,7 @@ fetch('/version.json',{cache:'no-store'}).then(function(r){return r.json()}).the
             <button type="button" id="btn-pdf-ready-close" class="w-full min-h-11 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm">סגור</button>
         </div>
     </div>
-    <script src="lib/core.js?v=79"></script>
+    <script src="/lib/core.js?v=80"></script>
 <script type="module" src="./src/main.ts"></script>
 <script>/* v44 inlined: EN safety + deploy proof (no lib dependency) */
 /* QuickCV v44: deploy proof + EN safety net.
@@ -1551,8 +1552,8 @@ fetch('/version.json',{cache:'no-store'}).then(function(r){return r.json()}).the
    If any of these is missing, the deploy merged old files. */
 (function () {
   'use strict';
-  window.QC_VERSION = 'v79';
-  if (document.documentElement) document.documentElement.setAttribute('data-qc-version', 'v79');
+  window.QC_VERSION = 'v80';
+  if (document.documentElement) document.documentElement.setAttribute('data-qc-version', 'v80');
 
   function stamp() {
     var tag = document.getElementById('home-footer-tag');
@@ -2134,10 +2135,10 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
             he: {
                 'in-name': 'נועה כהן',
                 'in-title': 'מנהלת מכירות אזורית',
-                'in-phone': '050-0000000',
-                'in-email': 'noa.cohen@email.com',
+                'in-phone': '[הטלפון שלך]',
+                'in-email': '[האימייל שלך]',
                 'in-location': 'תל אביב',
-                'in-linkedin': 'linkedin.com/in/noa-cohen',
+                'in-linkedin': '[לינקדאין שלך]',
                 'in-summary': 'מנהל מוצר. הובלתי מפת דרכים, השקתי פיצ׳רים ועבדתי צמוד עם פיתוח, עיצוב ומכירות.',
                 'in-experience': '2021 – נוכחי | מנהל מוצר\nורדה קומרס\n• הובלתי את מפת הדרכים והשקתי פיצ׳רים שהגדילו את השימוש ב-35%.\n• עבדתי צמוד עם פיתוח ומכירות, מהרעיון ועד ההשקה.\n\n2018 – 2021 | מנהל פרויקטים\nשורליין לעסקים\n• ניהלתי תקציבים ועקבתי אחרי אבני הדרך.\n• בניתי דוחות להנהלה וקיצרתי את זמן האישורים ב-30%.',
                 'in-education': '2015 - 2018 | תואר ראשון במנהל עסקים\nאוניברסיטת תל אביב\n\n2019 | קורס ניהול מוצר',
@@ -2151,10 +2152,10 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
             en: {
                 'in-name': 'Noa Cohen',
                 'in-title': 'Regional Sales Manager',
-                'in-phone': '050-0000000',
-                'in-email': 'noa.cohen@email.com',
+                'in-phone': '[Your phone]',
+                'in-email': '[Your email]',
                 'in-location': 'Tel Aviv',
-                'in-linkedin': 'linkedin.com/in/noa-cohen',
+                'in-linkedin': '[Your LinkedIn]',
                 'in-summary': 'Product manager. I led the roadmap, shipped features, and worked closely with engineering, design and sales.',
                 'in-experience': '2021 – Present | Product Manager\nVerde Commerce\n• Led the roadmap and shipped features that grew usage by 35%.\n• Worked closely with engineering and sales, from idea to launch.\n\n2018 – 2021 | Project Coordinator\nShoreline B2B\n• Managed budgets and tracked milestones.\n• Built reports for management and cut approval time by 30%.',
                 'in-education': '2015 - 2018 | BA in Business Administration\nTel Aviv University\n\n2019 | Product Management Course',
@@ -2847,7 +2848,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
                 el.textContent = key === 'custom' ? (pack.customAccent || (lang === 'en' ? 'Custom' : 'צבע משלי')) : ((ACCENT_CHIP_I18N[lang] || {})[key] || el.textContent);
             });
             const emailInput = document.getElementById('in-email');
-            if (emailInput) emailInput.placeholder = lang === 'en' ? 'e.g. noa.cohen@email.com' : 'לדוגמה: noa.cohen@email.com';
+            if (emailInput) emailInput.placeholder = lang === 'en' ? 'e.g. name@example.com' : 'לדוגמה: name@example.com';
             if (typeof syncAccentResetControl === 'function') syncAccentResetControl();
             setLabel('tip-skills', pack.tipSkills);
             setLabel('handoff-banner-title', pack.handoffBanner);
@@ -7805,7 +7806,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
             var el=document.getElementById(id); if(!el||el.__qc54)return; el.__qc54=true;
             el.addEventListener('focus',function(){
                 var v=String(el.value||'').trim().toLowerCase();
-                if(v==='israel@example.com'||v==='israel.israeli@example.com'||v==='noa.cohen@email.com'||v==='נועה כהן'||v==='noa cohen'||v==='050-0000000'||v==='ישראל ישראלי'||v==='israel israeli'){
+                if(v==='israel@example.com'||v==='israel.israeli@example.com'||v==='noa.cohen@email.com'||v==='נועה כהן'||v==='noa cohen'||v==='050-0000000'||v==='[הטלפון שלך]'||v==='[Your phone]'||v==='[האימייל שלך]'||v==='[Your email]'||v==='[לינקדאין שלך]'||v==='[Your LinkedIn]'||v==='ישראל ישראלי'||v==='israel israeli'){
                     try{el.select();}catch(e){}
                 }
             });
@@ -7845,12 +7846,12 @@ var MAP={
 'הכשרתי 30 חיילים במחזור הדרכה':'Trained 30 soldiers in a training cycle','Excel · מצגות · עבודת צוות · אנגלית':'Excel · Presentations · Teamwork · English',
 'לפני ואחרי':'Before and after','אותו ניסיון. ככה זה נראה מסודר':'Same experience. This is how it looks tidy',
 'במקום עמוד Word צפוף שקשה לקרוא — עמוד נקי ומסודר, שהמגייס מבין במבט אחד.':'Instead of a cramped Word page — a clean page a recruiter gets at a glance.',
-'לפני (Word)':'Before (Word)','קורות חיים':'Resume','נועה כהן מנהלת מכירות':'Noa Cohen, Sales Manager','טלפון: 050-0000000 אימייל:':'Phone: 050-0000000 Email:',
+'לפני (Word)':'Before (Word)','קורות חיים':'Resume','נועה כהן מנהלת מכירות':'Noa Cohen, Sales Manager','טלפון: [הטלפון שלך] אימייל:':'Phone: [Your phone] Email:',
 'תואר ראשון בכלכלה אוניברסיטת תל אביב 2012-2016 כולל סמינריון ועבודה בצוותים.':'B.A. Economics, Tel Aviv University 2012-2016, including a seminar and team work.',
 'כישורים:':'Skills:','Excel מתקדם Word CRM ניהול צוותים עברית שפת אם אנגלית טובה יודעת לעבוד תחת לחץ.':'Advanced Excel, Word, CRM, team management, native Hebrew, good English, works under pressure.',
 'שירות צבאי':'Military service','מלא. רישיון נהיגה. המלצות אפשר לפנות למנהל הישיר בטלפון או במייל בכל שעה.':'Full service. Driving licence. References: contact my direct manager by phone or email anytime.',
 'עוד פרטים: זמינה למשרה מלאה מיידית מוכנה לנסיעות פגישות וגם עבודה מהבית לפי הצורך.':'More: available for a full-time role immediately, ready for travel, meetings and working from home as needed.',
-'מול':'vs','אחרי (QuickCV)':'After (QuickCV)','050-0000000 · noa.cohen@email.com · תל אביב':'050-0000000 · noa.cohen@email.com · Tel Aviv',
+'מול':'vs','אחרי (QuickCV)':'After (QuickCV)','[הטלפון שלך] · [האימייל שלך] · תל אביב':'[Your phone] · [Your email] · Tel Aviv',
 'מנהלת מכירות עם 6 שנות ניסיון. הובלתי צוותים, טיפלתי בלקוחות גדולים והגדלתי את המכירות.':'Sales manager with 6 years of experience. Led teams, handled large clients and grew sales.',
 'קיצרתי את זמן הטיפול בליד מ-48 ל-6 שעות':'Cut lead handling time from 48 to 6 hours','פתחתי יותר מ-40 לקוחות עסקיים חדשים':'Opened 40+ new business clients',
 'הישג נבחר':'Selected achievement','השקתי סקירת לקוחות רבעונית שהגדילה הזמנות חוזרות ונתנה להנהלה תמונה ברורה.':'Launched a quarterly client review that grew repeat orders and gave management a clear picture.',
@@ -8019,8 +8020,9 @@ new MutationObserver(soon).observe(document.documentElement,{childList:true,subt
 window.QCV57={run:leafSweep};
 })();
 </script>
-<script src="lib/app-layers.js?v=79" defer></script>
-    <script src="lib/studioExtras.js?v=79" defer></script>
-    <script src="lib/v79.js?v=79" defer></script>
+<script src="/lib/app-layers.js?v=80" defer></script>
+    <script src="/lib/studioExtras.js?v=80" defer></script>
+    <script src="/lib/v79.js?v=80" defer></script>
+    <script src="/lib/v80.js?v=80" defer></script>
 </body>
 </html>

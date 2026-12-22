@@ -427,3 +427,12 @@ html[dir="ltr"] .seo-body{text-align:left}
 
 html[data-qc-lang="en"] [data-lang-block="he"]{display:none!important}
 html[data-qc-lang="he"] [data-lang-block="en"]{display:none!important}
+
+/* v81: EN blocks must paint before deferred secondaryI18n removes
+   [hidden] — otherwise EN category pages flash blank. */
+html[data-qc-lang="en"] main[data-lang-block="en"],
+html[data-qc-lang="en"] section[data-lang-block="en"],
+html[data-qc-lang="en"] div[data-lang-block="en"],
+html[data-qc-lang="en"] p[data-lang-block="en"]{display:block!important}
+html[data-qc-lang="en"] span[data-lang-block="en"],
+html[data-qc-lang="en"] a[data-lang-block="en"]{display:inline!important}

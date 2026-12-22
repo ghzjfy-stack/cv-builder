@@ -1,0 +1,49 @@
+name: Deploy QuickCV v60
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/deploy-v60.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: deploy-v60
+  cancel-in-progress: false
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Replace repository with v60 package
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -f quickcv-fixed-v60.zip
+          rm -rf /tmp/quickcv-v60 /tmp/preserve
+          mkdir -p /tmp/quickcv-v60 /tmp/preserve
+          unzip -q quickcv-fixed-v60.zip -d /tmp/quickcv-v60
+          if [ -f /tmp/quickcv-v60/package.json ]; then SRC=/tmp/quickcv-v60; else SRC=$(find /tmp/quickcv-v60 -mindepth 2 -maxdepth 2 -name package.json -printf '%h\n' | head -n 1); fi
+          test -n "$SRC"
+          test -f "$SRC/package.json"
+          grep -Eq '"version"[[:space:]]*:[[:space:]]*"v60"' "$SRC/public/version.json"
+          find . -mindepth 1 -maxdepth 1 \( -name '.env*' ! -name '.env.example' -o -iname '*secret*' \) -exec cp -a {} /tmp/preserve/ \;
+          find . -mindepth 1 -maxdepth 1 ! -name '.git' -exec rm -rf {} +
+          cp -a "$SRC"/. .
+          find . -mindepth 1 -maxdepth 1 \( -name '.env*' ! -name '.env.example' -o -iname '*secret*' \) -exec rm -rf {} +
+          if [ -n "$(find /tmp/preserve -mindepth 1 -maxdepth 1 -print -quit)" ]; then cp -a /tmp/preserve/. .; fi
+          rm -f quickcv-fixed-v60.zip .github/workflows/deploy-v60.yml
+          rmdir .github/workflows .github 2>/dev/null || true
+      - name: Commit deployment
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git commit -m 'Deploy QuickCV v60'
+          git push origin HEAD:main

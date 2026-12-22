@@ -1,0 +1,66 @@
+name: Deploy QuickCV v77
+
+"on":
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/deploy-v77.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: quickcv-v77-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.repository == 'ghzjfy-stack/cv-builder' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Replace repository with v77 package
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -f quickcv-fixed-v77.zip
+          rm -rf /tmp/quickcv-v77 /tmp/quickcv-preserved
+          mkdir -p /tmp/quickcv-v77 /tmp/quickcv-preserved
+          unzip -q quickcv-fixed-v77.zip -d /tmp/quickcv-v77
+          if [ ! -f /tmp/quickcv-v77/package.json ] && [ "$(find /tmp/quickcv-v77 -mindepth 1 -maxdepth 1 -type d | wc -l)" -eq 1 ]; then
+            inner="$(find /tmp/quickcv-v77 -mindepth 1 -maxdepth 1 -type d)"
+            shopt -s dotglob nullglob
+            mv "$inner"/* /tmp/quickcv-v77/
+            rmdir "$inner"
+          fi
+          test -f /tmp/quickcv-v77/package.json
+          test -f /tmp/quickcv-v77/version.json
+          grep -Eq '77' /tmp/quickcv-v77/version.json
+          test "$(find /tmp/quickcv-v77 -type f | wc -l)" -gt 20
+          while IFS= read -r -d '' f; do
+            rel="${f#./}"
+            mkdir -p "/tmp/quickcv-preserved/$(dirname "$rel")"
+            cp -p "$f" "/tmp/quickcv-preserved/$rel"
+          done < <(find . -path ./.git -prune -o -type f \( -name '.env' -o -name '.env.*' \) ! -name '.env.example' -print0)
+          find /tmp/quickcv-v77 -type f \( -name '.env' -o -name '.env.*' \) ! -name '.env.example' -delete
+          rm -f /tmp/quickcv-v77/quickcv-fixed-v77.zip
+          find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          cp -a /tmp/quickcv-v77/. .
+          if [ -n "$(find /tmp/quickcv-preserved -type f -print -quit)" ]; then
+            cp -a /tmp/quickcv-preserved/. .
+          fi
+          test ! -e quickcv-fixed-v77.zip
+          test ! -e .github/workflows/deploy-v77.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No changes to deploy"
+            exit 0
+          fi
+          git commit -m "Deploy QuickCV v77 full replacement"
+          git push origin HEAD:main

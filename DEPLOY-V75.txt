@@ -1,5 +1,0 @@
-QuickCV v75
-- Fix duplicated "התצוגה מקדימה המקדימה": lib/v75.js final layer
-  normalises all variants in one node or split across spans/blocks
-  (v70/v71 only handled single node / <=3-child elements), with
-  MutationObserver for late sweeps. UI chrome only.

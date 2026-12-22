@@ -1,0 +1,90 @@
+name: Deploy QuickCV v71 temporary
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: deploy-quickcv-v71-main
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out main only
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Replace main contents with v71 zip
+        shell: bash
+        run: |
+          set -euo pipefail
+          ZIP="quickcv-fixed-v71.zip"
+          test -f "$ZIP"
+          rm -rf /tmp/qcv71 /tmp/qcv-preserve
+          mkdir -p /tmp/qcv71/extract /tmp/qcv-preserve
+          unzip -q "$ZIP" -d /tmp/qcv71/extract
+          SRC="/tmp/qcv71/extract"
+          if [ ! -f "$SRC/index.html" ] && [ ! -f "$SRC/package.json" ]; then
+            COUNT=$(find "$SRC" -mindepth 1 -maxdepth 1 -type d | wc -l)
+            FILES=$(find "$SRC" -mindepth 1 -maxdepth 1 -type f | wc -l)
+            if [ "$COUNT" -eq 1 ] && [ "$FILES" -eq 0 ]; then
+              SRC=$(find "$SRC" -mindepth 1 -maxdepth 1 -type d)
+            fi
+          fi
+          echo "Source root: $SRC"
+          ls -la "$SRC"
+          test -f "$SRC/index.html"
+          if [ -f "$SRC/DEPLOY-V71.txt" ]; then
+            echo "--- DEPLOY-V71.txt ---"
+            cat "$SRC/DEPLOY-V71.txt"
+          elif grep -Rqi "v71" "$SRC/index.html" "$SRC/assets" 2>/dev/null; then
+            echo "v71 marker found in site files"
+          else
+            echo "ERROR: v71 marker not found; aborting before replacement"
+            exit 1
+          fi
+          for f in .env .env.*; do
+            [ -f "$f" ] || continue
+            case "$f" in
+              .env.example|.env.sample|.env.template) echo "Not preserving template $f" ;;
+              *) cp -p "$f" "/tmp/qcv-preserve/$f"; echo "Preserved $f" ;;
+            esac
+          done
+          rm -rf "$SRC/.git"
+          rm -f "$SRC/quickcv-fixed-v71.zip" "$SRC/.github/workflows/deploy-v71.yml"
+          for f in "$SRC"/.env "$SRC"/.env.*; do
+            [ -f "$f" ] || continue
+            case "$f" in
+              */.env.example|*/.env.sample|*/.env.template) ;;
+              *) echo "Excluding real env file from zip: $f"; rm -f "$f" ;;
+            esac
+          done
+          find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          cp -a "$SRC"/. .
+          for f in /tmp/qcv-preserve/.env /tmp/qcv-preserve/.env.*; do
+            [ -f "$f" ] || continue
+            cp -p "$f" "./$(basename "$f")"
+            echo "Restored preserved $(basename "$f")"
+          done
+          rm -f quickcv-fixed-v71.zip .github/workflows/deploy-v71.yml
+          rmdir .github/workflows .github 2>/dev/null || true
+          test ! -e quickcv-fixed-v71.zip
+          test ! -e .github/workflows/deploy-v71.yml
+          echo "--- New root ---"
+          ls -la
+          grep -Rqi "v71" index.html assets DEPLOY-V71.txt 2>/dev/null && echo "v71 verified in new tree"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git status --short
+          if git diff --cached --quiet; then
+            echo "No changes to commit"
+            exit 1
+          fi
+          git commit -m "Deploy QuickCV v71 full replacement preserve env secrets"
+          git push origin HEAD:main

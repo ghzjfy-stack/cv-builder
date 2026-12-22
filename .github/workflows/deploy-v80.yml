@@ -1,0 +1,80 @@
+name: Deploy QuickCV v80 (temporary)
+
+on:
+  push:
+    paths:
+      - '.github/workflows/deploy-v80.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: deploy-quickcv-v80
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Validate zip and preserve secrets
+        shell: bash
+        run: |
+          set -uo pipefail
+          test -f quickcv-fixed-v80.zip || { echo MISSING_ZIP; exit 1; }
+          unzip -tq quickcv-fixed-v80.zip || { echo BAD_ZIP; exit 1; }
+          rm -rf /tmp/quickcv-v80 /tmp/quickcv-preserve
+          mkdir -p /tmp/quickcv-v80 /tmp/quickcv-preserve
+          unzip -q quickcv-fixed-v80.zip -d /tmp/quickcv-v80
+          root="/tmp/quickcv-v80"
+          if [ ! -f "$root/version.json" ]; then
+            candidate="$(find "$root" -mindepth 2 -maxdepth 4 -name version.json -print -quit)"
+            if [ -z "$candidate" ]; then echo NO_VERSION_JSON; ls -la "$root"; exit 1; fi
+            root="$(dirname "$candidate")"
+          fi
+          echo "PACKAGE_ROOT=$root" >> "$GITHUB_ENV"
+          cat "$root/version.json"; echo
+          ls -la "$root/api" 2>/dev/null || echo NO_API_DIR
+          grep -q 'v80' "$root/version.json" || { echo VERSION_NOT_V80; exit 1; }
+          test -f "$root/index.html" || { echo NO_INDEX; exit 1; }
+          test -f "$root/vercel.json" || { echo NO_VERCEL; exit 1; }
+          test -f "$root/api/order-session.js" || { echo NO_ORDER_SESSION; exit 1; }
+          test -f "$root/api/order-status.js" || { echo NO_ORDER_STATUS; exit 1; }
+          if grep -R -q 'api/orders' "$root/index.html" "$root/app.js" "$root/src" "$root/vercel.json" 2>/dev/null; then echo FRONTEND_REFERENCES_REMOVED_API_ORDERS; grep -R -n 'api/orders' "$root/index.html" "$root/app.js" "$root/src" "$root/vercel.json" 2>/dev/null | head -20; exit 1; fi
+          for p in .env .env.local .env.production .env.development; do
+            if [ -f "$p" ]; then cp -a "$p" "/tmp/quickcv-preserve/$p"; fi
+          done
+
+      - name: Full replacement
+        shell: bash
+        run: |
+          set -euo pipefail
+          find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          cp -a "$PACKAGE_ROOT"/. .
+          rm -f quickcv-fixed-v80.zip
+          rm -f .github/workflows/deploy-v80.yml
+          rmdir .github/workflows 2>/dev/null || true
+          rmdir .github 2>/dev/null || true
+          for p in .env .env.local .env.production .env.development; do
+            if [ -f "/tmp/quickcv-preserve/$p" ]; then cp -a "/tmp/quickcv-preserve/$p" "$p"; fi
+          done
+          grep -q 'v80' version.json
+          test ! -e quickcv-fixed-v80.zip
+          test ! -e .github/workflows/deploy-v80.yml
+
+      - name: Commit deployment
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then echo "No changes"; exit 1; fi
+          git commit -m "Deploy QuickCV v80 full replacement (preserve .env/secrets; remove zip and temporary workflow)"
+          git push origin HEAD:main

@@ -68,14 +68,14 @@ fetch('/version.json',{cache:'no-store'}).then(function(r){return r.json()}).the
   sessionStorage.setItem('qc-reloaded-'+d.version,'1');
   var u=new URL(location.href);u.searchParams.set('v',d.version.replace(/\D/g,''));location.replace(u.toString());}
 }).catch(function(){});}catch(e){}})();</script>
-<script src="./lib/analytics.js?v=59" defer></script>
+<script src="./lib/analytics.js?v=60" defer></script>
     <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","name":"QuickCV","url":"https://www.quickcv.co.il/","inLanguage":"he-IL"},{"@type":"SoftwareApplication","name":"QuickCV","applicationCategory":"BusinessApplication","operatingSystem":"Web","url":"https://www.quickcv.co.il/","description":"בונה קורות חיים בעברית: PDF חינם עם תווית, או 10 ש״ח לגרסה נקייה ל-30 יום.","offers":{"@type":"Offer","price":"10","priceCurrency":"ILS"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"זה מנוי?","acceptedAnswer":{"@type":"Answer","text":"לא, אין מנוי. משלמים 10 ש״ח פעם אחת, וזה פתוח ל-30 יום."}},{"@type":"Question","name":"אפשר חינם?","acceptedAnswer":{"@type":"Answer","text":"כן. מורידים PDF חינם, עם תווית QuickCV על העמוד."}},{"@type":"Question","name":"מה אם הקובץ לא ירד?","acceptedAnswer":{"@type":"Answer","text":"כתבו לנו. נשלח את הקובץ שוב, ואם זה לא מסתדר — תקבלו החזר."}},{"@type":"Question","name":"מתאים ל-ATS?","acceptedAnswer":{"@type":"Answer","text":"המבנה נקי וקריא לאדם. ה-PDF הוא תמונה, לכן להגשה במערכת סינון מומלץ Word. בלי הבטחת קבלה לעבודה."}}]}]}</script>
 
     <script src="https://cdn.tailwindcss.com/3.4.17"></script>
     <script>
     /* PDF/zip libs load lazily on first download/import click, not on page load. */
     window.QCLoadVendor=function(){if(window.__qcVendorP)return window.__qcVendorP;
-      var files=['/vendor/html2canvas.min.js?v=59','/vendor/jspdf.umd.min.js?v=59','/vendor/jszip.min.js?v=59','/vendor/html2pdf.bundle.min.js?v=59'];
+      var files=['/vendor/html2canvas.min.js?v=60','/vendor/jspdf.umd.min.js?v=60','/vendor/jszip.min.js?v=60','/vendor/html2pdf.bundle.min.js?v=60'];
       window.__qcVendorP=files.reduce(function(chain,src){return chain.then(function(){
         return new Promise(function(res,rej){var sc=document.createElement('script');sc.src=src;sc.onload=res;sc.onerror=function(){sc.remove();rej(new Error('vendor load failed: '+src));};document.head.appendChild(sc);});
       });},Promise.resolve()).then(function(){
@@ -92,17 +92,18 @@ fetch('/version.json',{cache:'no-store'}).then(function(r){return r.json()}).the
     <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Alef:wght@400;700&family=Assistant:wght@400;600;700&family=Frank+Ruhl+Libre:wght@400;700&family=Heebo:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=Lato:wght@400;700&family=Playfair+Display:wght@500;600;700&family=Rubik:wght@400;500;600;700&family=Secular+One&family=Varela+Round&display=swap">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alef:wght@400;700&family=Assistant:wght@400;600;700&family=Frank+Ruhl+Libre:wght@400;700&family=Heebo:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=Lato:wght@400;700&family=Playfair+Display:wght@500;600;700&family=Rubik:wght@400;500;600;700&family=Secular+One&family=Varela+Round&display=swap" media="print" onload="this.media='all'">
     <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alef:wght@400;700&family=Assistant:wght@400;600;700&family=Frank+Ruhl+Libre:wght@400;700&family=Heebo:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=Lato:wght@400;700&family=Playfair+Display:wght@500;600;700&family=Rubik:wght@400;500;600;700&family=Secular+One&family=Varela+Round&display=swap"></noscript>
-    <link rel="stylesheet" href="./azure-layout.css?v=59">
-    <link rel="stylesheet" href="./template-skins.css?v=59">
-    <link rel="stylesheet" href="./app.css?v=59">
-    <link rel="stylesheet" href="./cobalt-layout.css?v=59">
-    <link rel="stylesheet" href="./cro.css?v=59">
-<link rel="stylesheet" href="./marketing.css?v=59">
-    <link rel="stylesheet" href="./v4.css?v=59">
-    <link rel="stylesheet" href="./v8.css?v=59">
-    <link rel="stylesheet" href="./v10.css?v=59">
-    <link rel="stylesheet" href="./v18.css?v=59">
-    <link rel="stylesheet" href="./v20.css?v=59">
+    <link rel="stylesheet" href="./azure-layout.css?v=60">
+    <link rel="stylesheet" href="./template-skins.css?v=60">
+    <link rel="stylesheet" href="./app.css?v=60">
+    <link rel="stylesheet" href="./cobalt-layout.css?v=60">
+    <link rel="stylesheet" href="./cro.css?v=60">
+<link rel="stylesheet" href="./marketing.css?v=60">
+    <link rel="stylesheet" href="./v4.css?v=60">
+    <link rel="stylesheet" href="./v8.css?v=60">
+    <link rel="stylesheet" href="./v10.css?v=60">
+    <link rel="stylesheet" href="./v18.css?v=60">
+    <link rel="stylesheet" href="./v20.css?v=60">
+    <link rel="stylesheet" href="./v60.css?v=60">
     <script>
         /* Early stub: works even when lib/*.js fail to load (404). */
         window.__qcClickAddJob = window.__qcClickAddJob || function (e) {
@@ -1507,33 +1508,33 @@ fetch('/version.json',{cache:'no-store'}).then(function(r){return r.json()}).the
         </div>
     </div>
 
-    <script src="lib/security/hash.js?v=59"></script>
-    <script src="lib/security/sanitize.js?v=59"></script>
-    <script src="lib/security/log.js?v=59"></script>
-    <script src="lib/security/rateLimit.js?v=59"></script>
-    <script src="lib/siteI18n.js?v=59"></script>
-    <script src="lib/draft.js?v=59"></script>
-    <script src="lib/cvStrength.js?v=59"></script>
-    <script src="lib/experienceEditor.js?v=59"></script>
-    <script src="lib/addJobBoot.js?v=59"></script>
-    <script src="lib/entryEditor.js?v=59"></script>
-    <script src="lib/phrases.js?v=59"></script>
-    <script src="lib/templates.js?v=59"></script>
-    <script src="lib/templateThumbs.js?v=59"></script>
-    <script src="lib/premiumExecutive.js?v=59"></script>
-    <script src="lib/export.js?v=59"></script>
-    <script src="lib/coverLetter.js?v=59"></script>
-    <script src="lib/seoLandings.js?v=59"></script>
-    <script src="lib/seoPresets.js?v=59"></script>
-    <script src="lib/spellcheck.js?v=59"></script>
-    <script src="lib/pageFit.js?v=59"></script>
-    <script src="lib/modalFocus.js?v=59"></script>
-    <script src="lib/handoff.js?v=59"></script>
-    <script src="lib/samplePreview.js?v=59"></script>
+    <script src="lib/security/hash.js?v=60"></script>
+    <script src="lib/security/sanitize.js?v=60"></script>
+    <script src="lib/security/log.js?v=60"></script>
+    <script src="lib/security/rateLimit.js?v=60"></script>
+    <script src="lib/siteI18n.js?v=60"></script>
+    <script src="lib/draft.js?v=60"></script>
+    <script src="lib/cvStrength.js?v=60"></script>
+    <script src="lib/experienceEditor.js?v=60"></script>
+    <script src="lib/addJobBoot.js?v=60"></script>
+    <script src="lib/entryEditor.js?v=60"></script>
+    <script src="lib/phrases.js?v=60"></script>
+    <script src="lib/templates.js?v=60"></script>
+    <script src="lib/templateThumbs.js?v=60"></script>
+    <script src="lib/premiumExecutive.js?v=60"></script>
+    <script src="lib/export.js?v=60"></script>
+    <script src="lib/coverLetter.js?v=60"></script>
+    <script src="lib/seoLandings.js?v=60"></script>
+    <script src="lib/seoPresets.js?v=60"></script>
+    <script src="lib/spellcheck.js?v=60"></script>
+    <script src="lib/pageFit.js?v=60"></script>
+    <script src="lib/modalFocus.js?v=60"></script>
+    <script src="lib/handoff.js?v=60"></script>
+    <script src="lib/samplePreview.js?v=60"></script>
     <script type="module" src="./src/main.ts"></script>
-<script src="lib/v4.js?v=59" defer></script>
-<script src="lib/v8.js?v=59" defer></script>
-<script src="lib/v18.js?v=59" defer></script>
+<script src="lib/v4.js?v=60" defer></script>
+<script src="lib/v8.js?v=60" defer></script>
+<script src="lib/v18.js?v=60" defer></script>
 <script>/* v44 inlined: EN safety + deploy proof (no lib dependency) */
 /* QuickCV v44: deploy proof + EN safety net.
    Proof that the full v43 replacement is live (not a merge):
@@ -2314,7 +2315,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
                 phrasesReplace: 'Replace with the example experience',
                 phrasesSkills: '+ Add skills that fit this field',
                 roleTitleHint: '',
-                strengthTitle: 'How ready is it',
+                strengthTitle: 'How ready is it?',
                 strengthTipDefault: 'Almost there. Next step:',
                 strengthDone: 'Nice — this is ready to send.',
                 previewOpen: 'Preview',
@@ -8002,5 +8003,6 @@ window.QCV57={run:leafSweep};
 })();
 </script>
 
+<script src="lib/v60.js?v=60" defer></script>
 </body>
 </html>

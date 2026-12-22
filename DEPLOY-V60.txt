@@ -1,0 +1,3 @@
+QuickCV v60
+EN completeness, spacing, military empty hidden, A4 preview fit, sticky header, template badges/thumbs, consistent example identity, FAQ/footer, details step top.
+Full replace except .env/secrets. Verify /version.json=v60.

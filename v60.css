@@ -1,0 +1,30 @@
+/* QuickCV v60 visual fixes */
+html,body{overflow-x:clip}
+.home-view,.home-inner{overflow:visible!important}
+.home-nav{position:sticky!important;top:0!important;z-index:80!important;background:rgba(255,255,255,.96)!important;backdrop-filter:blur(10px);box-shadow:0 1px 0 #e2e8f0}
+#studio-view header,.studio-header{position:sticky;top:0;z-index:70}
+.qc-price,[data-price]{white-space:nowrap}
+button .qc-nowrap{white-space:nowrap}
+/* Preview: full A4 visible, no clipping, ATS badge clear */
+#preview-column{overflow:visible}
+#cv-preview-stack{transform-origin:top center!important;max-width:100%;margin-inline:auto}
+#cv-preview-wrapper{overflow:visible!important;max-width:100%}
+#cv-target{min-height:auto!important}
+.ats-badge{position:relative!important;z-index:2;display:inline-flex;margin:.35rem 0;clear:both}
+#templates-panel .ats-badge,#download-choice-panel .ats-badge{margin-bottom:.6rem}
+/* Template badges consistent, thumbs full & readable */
+.template-card .tpl-badge{position:absolute;top:.45rem;inset-inline-start:.45rem;z-index:5;font-size:.72rem!important;font-weight:700;padding:.24rem .55rem!important;border-radius:999px;max-width:calc(100% - 5.5rem)!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis;line-height:1.3!important}
+.template-card .v8-preview-btn{top:.45rem;inset-inline-end:.45rem}
+.template-thumb.tpl-mini{aspect-ratio:210/297;overflow:hidden;background:#fff}
+.template-thumb.tpl-mini svg,.template-thumb.tpl-mini img{width:100%!important;height:100%!important;object-fit:contain!important;display:block}
+.template-card-meta{min-height:4.6em}
+/* FAQ balanced, footer no empty middle */
+.home-faq-list{display:grid;grid-template-columns:1fr;gap:.7rem;align-items:start}
+@media(min-width:900px){.home-faq-list{grid-template-columns:1fr 1fr}}
+.home-faq-item{height:auto}
+.home-footer-main{display:grid!important;grid-template-columns:1.4fr 1fr 1fr;gap:2rem;align-items:start}
+@media(max-width:700px){.home-footer-main{grid-template-columns:1fr 1fr}.home-footer-brand{grid-column:1/-1}}
+.home-footer-bottom{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center}
+/* Form labels */
+.exp-block label,.entry-block label{line-height:1.4}
+input::placeholder,textarea::placeholder{opacity:.75}

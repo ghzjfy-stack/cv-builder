@@ -1,3 +1,0 @@
-QuickCV v59
-Fixes: sheet sections flow (no space-between clipping), experience visible, military not cut (rail pad shrunk, pageFit min scale .66 + true measure), pricing desktop 2 columns, template badge capped/hidden when selected, price text 10 ש״ח HE / 10 NIS EN everywhere in UI, consistent Noa Cohen sample identity, title under name, formatted phone, contact icons before text, example/step cards distributed, template thumbs portrait meet + saturated, footer balanced, FAQ 2 columns, score row uncrowded EN "How ready is it", paid banner no upsell, no leading dot, sticky home header, strong cache-bust ?v=59 + no-store HTML + stale-client self-heal reload.
-Deploy: full replace except .env/secrets. Verify /version.json = v59. Do not pay in QA.

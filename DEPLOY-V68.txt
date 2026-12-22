@@ -1,7 +1,0 @@
-QuickCV v68
-Language replacement order fixed: full sentences/phrases (longest first)
-before partial words Field/resume/free/clean, in v56/v64/v67 and in a
-new final single-queue pass (lib/v68.js) that also reconstructs mixed
-strings left by earlier layers. EN clean on every load and switch.
-Version v68, cache-bust ?v=68.
-Deploy: full replacement of ghzjfy-stack/cv-builder main, preserve .env/secrets, delete zip+workflow. Do not pay/approve test orders.

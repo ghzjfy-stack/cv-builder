@@ -1,0 +1,7 @@
+/* QuickCV v69 — exactly one preview document visible at a time. */
+body:not(.qc-doc-letter) #cl-preview-wrapper { display: none !important; }
+body.qc-doc-letter #cv-preview-stack,
+body.qc-doc-letter #cv-preview-wrapper,
+body.qc-doc-letter #cv-preview-page-2 { display: none !important; }
+body.qc-doc-letter #cl-preview-wrapper { display: block !important; }
+#cv-preview-page-2[hidden] { display: none !important; }

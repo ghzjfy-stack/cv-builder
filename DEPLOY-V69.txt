@@ -1,0 +1,11 @@
+QuickCV v69
+Readiness panel re-renders in the new language on switch, no refresh:
+title, % complete, saved, readability label, checks, next-step tip,
+role-example row + chips, weak-text hint, panel dir (lib/v4.js update
+exposed as QCV4Update; lib/v69.js hooks setCvLang/requestCvLang/
+__qcV19SwitchLang/QCV5SetLang + html lang observer + chip taps).
+Duplicate preview fixed: exactly one preview column/stack/wrapper and
+one visible document (CV or cover letter) at a time; page-2 stays
+hidden when hidden (lib/v69.js dedupe + v69.css !important rules).
+Version v69, cache-bust ?v=69.
+Deploy: full replacement of ghzjfy-stack/cv-builder main, preserve .env/secrets, delete zip+workflow. Do not pay/approve test orders.

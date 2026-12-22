@@ -1,0 +1,29 @@
+/* QuickCV v77 — Hebrew header logo: the Latin "QuickCV" name sits
+   in an RTL flex header and carried Tailwind .truncate, so in HE
+   (especially narrow) it could clip/reorder while EN looked fine.
+   Isolate the name LTR, never truncate, mark never squeezed;
+   nav actions shrink instead. */
+.home-brand-name, .studio-brand-name, .home-brand-lockup {
+  direction: ltr !important;
+  unicode-bidi: isolate !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+  white-space: nowrap !important;
+  flex: 0 0 auto !important;
+}
+.home-brand, .studio-brand { flex: 0 0 auto !important; overflow: visible !important; }
+img.home-mark, img.studio-mark, .home-footer-logo img {
+  flex: 0 0 auto !important;
+  object-fit: contain !important;
+}
+html[lang="he"] .home-nav-actions { flex: 1 1 auto !important; min-width: 0; }
+@media (max-width: 430px) {
+  html[lang="he"] .home-brand-name { font-size: .95rem !important; }
+  html[lang="he"] .home-nav { gap: .35rem !important; }
+  html[lang="he"] .home-nav .lang-chip { padding: .25rem .35rem !important; }
+  html[lang="he"] .home-nav-cta { padding: .35rem .5rem !important; }
+}
+@media (max-width: 380px) {
+  .home-brand-name { display: block !important; font-size: .9rem !important; }
+  img.home-mark { width: 1.75rem !important; height: 1.75rem !important; }
+}

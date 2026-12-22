@@ -55,7 +55,8 @@ let activeManualOrderId = "";
 let checkoutInflight = null;
 let checkoutPhoneTimer = 0;
 
-const WAIT_STATUS = "ממתין לאישור תשלום... (ההורדה תתחיל אוטומטית)";
+const WAIT_STATUS = "בודקים את התשלום, רגע…";
+let qcUserSaidPaid = false;
 
 function qcT(key: string, fallback = ""): string {
   try {
@@ -81,7 +82,7 @@ function waitStatusText(): string {
 /* Shown before payment starts; waiting copy only after the user actually
    opens Bit / says they paid in PayBox / returns with a pending order. */
 function payStartText(): string {
-  return qcT("payStart", "שלמו ב-Bit או ב-PayBox — אחרי שהתשלום יאושר, ההורדה תתחיל לבד.");
+  return qcT("payStart", "אחרי התשלום לחצו ״שילמתי״ — ההורדה תיפתח אחרי אישור.");
 }
 
 function normalizeStoredOrderId(value) {
@@ -368,7 +369,7 @@ function setFeedback(text, ok) {
   const el = feedback();
   if (!el) return;
   el.textContent = text;
-  el.className = `text-sm min-h-5 text-center font-semibold ${ok ? "text-emerald-300" : "text-rose-400"}`;
+  el.className = `text-xs min-h-5 text-center font-semibold ${ok ? "text-emerald-300" : "text-amber-200/90"}`;
 }
 
 function setPaidUi(paid) {
@@ -609,13 +610,22 @@ async function startManualOrderPolling(orderId, options = {}) {
       persistManualOrderId("");
       setTransferWaiting(false);
       showPayStep();
+      if (!qcUserSaidPaid) {
+        // Before the user says they paid: calm guidance only, no
+        // "haven't seen payment" and no retry button.
+        const st = document.getElementById("manual-order-status");
+        if (st) st.textContent = payStartText();
+        setFeedback("", false);
+        document.getElementById("btn-pay-retry")?.setAttribute("hidden", "");
+        return;
+      }
       document.querySelector("#payment-modal .pay-wait-spinner")?.setAttribute("hidden", "");
       const statusEl = document.getElementById("manual-order-status");
-      if (statusEl) statusEl.textContent = qcT("orderRejected", "לא מצאנו תשלום להזמנה הזו, לכן ההורדה הנקייה לא נפתחה.");
-      setFeedback(qcT("orderRejectedFb", "אם כבר שילמתם ב-Bit, בדקו שהסכום 10 ₪ נשלח למספר הנכון — ואז לחצו נסו שוב. לא חויבתם כאן באתר."), false);
+      if (statusEl) statusEl.textContent = qcT("orderRejected", "עדיין לא מצאנו את התשלום. אם שילמתם עכשיו, חכו רגע ולחצו ״בדקו שוב״, או כתבו לנו בוואטסאפ עם קוד ההזמנה.");
+      setFeedback(qcT("orderRejectedFb", "בדקו ש-10 ₪ נשלחו למספר הנכון. באתר עצמו לא חויבתם."), false);
       const retry = document.getElementById("btn-pay-retry");
       if (retry) {
-        retry.textContent = qcT("payRetry", "נסו שוב — פתיחת הזמנה חדשה");
+        retry.textContent = qcT("payRetry", "בדקו שוב");
         retry.removeAttribute("hidden");
         retry.onclick = () => { retry.setAttribute("hidden", ""); document.querySelector("#payment-modal .pay-wait-spinner")?.removeAttribute("hidden"); void proceedToPayment(); };
         retry.focus();
@@ -988,6 +998,8 @@ function openPayboxDirect(e) {
 
 function payboxPaid(e) {
   e?.preventDefault?.();
+  qcUserSaidPaid = true; (window as any).__qcUserSaidPaid = true;
+  showAutoVerifyStatus(waitStatusText());
   void proceedToPayment("paybox", { started: true });
 }
 
@@ -1003,6 +1015,7 @@ function bindDeepLinkAnchor(id, url) {
 }
 
 function openBitApp(e) {
+  qcUserSaidPaid = true; (window as any).__qcUserSaidPaid = true;
   showAutoVerifyStatus(waitStatusText());
   const url = bitAppOpenUrl(CHECKOUT.amountIls);
   bindDeepLinkAnchor("btn-open-bit", url);
@@ -1848,6 +1861,19 @@ function bind() {
   document.getElementById("btn-open-bit")?.addEventListener("click", openBitApp);
   document.getElementById("btn-copy-bit")?.addEventListener("click", copyBitPhone);
   document.getElementById("btn-copy-paybox")?.addEventListener("click", copyPayboxNumber);
+  document.getElementById("btn-copy-bit-number")?.addEventListener("click", copyPayboxNumber);
+  document.getElementById("btn-show-qr")?.addEventListener("click", (e) => {
+    const modalEl = document.getElementById("payment-modal");
+    const on = modalEl?.classList.toggle("show-qr");
+    (e.currentTarget as HTMLElement)?.setAttribute("aria-expanded", on ? "true" : "false");
+  });
+  document.getElementById("btn-copy-order-code")?.addEventListener("click", (e) => {
+    e?.preventDefault?.();
+    const code = document.getElementById("manual-order-id")?.textContent?.trim() || document.getElementById("paybox-order-code")?.textContent?.trim() || "";
+    const btn = document.getElementById("btn-copy-order-code");
+    const done = () => { if (btn) { btn.textContent = qcT("payCopied", "הועתק"); setTimeout(() => { btn.textContent = qcT("payCopyCode", "העתיקו קוד"); }, 1600); } };
+    if (code && code !== "—") void navigator.clipboard.writeText(code).then(done, done);
+  });
   document.getElementById("btn-pay-paybox-direct")?.addEventListener("click", openPayboxDirect);
   document.getElementById("btn-paybox-paid")?.addEventListener("click", payboxPaid);
   document.getElementById("btn-send-pdf-whatsapp")?.addEventListener("click", sendPdfToWhatsApp);

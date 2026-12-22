@@ -9807,3 +9807,29 @@ img,video{max-width:100%}
         #qc-print-host .cv-print-sheet.layout-charcoal.qc-no-photo .cv-sidebar-inner {
             padding-top: 1.6rem !important;
         }
+
+/* v52 payment modal polish: one screen, clear hierarchy */
+#payment-modal .pay-card{max-width:25rem;padding:1.6rem 1.1rem 1rem;max-height:min(94vh,94dvh);overflow-y:auto}
+#payment-modal .pay-step-simple{gap:.55rem}
+#payment-modal #pay-title{font-size:1.25rem}
+#payment-modal #pay-subtitle{font-size:.85rem}
+#payment-modal .v4-pay-summary{margin:0;padding:.55rem .8rem;line-height:1.55;font-size:.82rem;text-align:center}
+#payment-modal .pay-bit-block{gap:.55rem}
+#payment-modal .pay-qr-wrap{padding:.5rem .5rem .4rem}
+#payment-modal .pay-qr-wrap img{width:132px;height:132px}
+#payment-modal #paybox-manual{gap:.45rem!important;margin-top:.45rem!important;padding-top:.55rem!important}
+#payment-modal #btn-pay-paybox-direct{min-height:3rem;font-size:.95rem}
+#payment-modal #btn-paybox-paid{min-height:2.6rem;background:rgba(52,211,153,.16);border-color:rgba(52,211,153,.45)}
+#payment-modal #paybox-manual-hint{line-height:1.45!important;font-size:.72rem}
+#payment-modal #manual-order-panel{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:.8rem;padding:.45rem .7rem}
+#payment-modal .pay-copy-code{margin-inline-start:.4rem;padding:.15rem .6rem;border-radius:999px;border:1px solid rgba(255,255,255,.35);font-size:.72rem;font-weight:800;color:#fff}
+#payment-modal .pay-retry-small{display:inline-block;margin:.5rem auto 0;padding:.4rem 1.1rem;border-radius:999px;border:1px solid rgba(52,211,153,.55);background:transparent;color:#6ee7b7;font-size:.8rem;font-weight:800}
+#payment-modal .pay-retry-small[hidden]{display:none}
+#payment-modal .pay-help-wa{display:block;margin-top:.35rem;font-size:.75rem;font-weight:700;color:#6ee7b7;text-decoration:underline;text-underline-offset:3px}
+#payment-modal .pay-show-qr{display:none}
+@media (max-width:767px){
+ #payment-modal .pay-show-qr{display:block;margin:0 auto;padding:.35rem 1rem;border-radius:999px;border:1px solid rgba(255,255,255,.3);background:transparent;color:#cbd5e1;font-size:.78rem;font-weight:800}
+ #payment-modal.show-qr .pay-qr-wrap{display:block!important}
+ #payment-modal #btn-open-bit{background:#34d399;color:#052e16;min-height:3.4rem;font-size:1.05rem}
+ #payment-modal #btn-pay-paybox-direct{min-height:3.4rem;font-size:1.05rem}
+}

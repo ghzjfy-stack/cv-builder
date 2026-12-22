@@ -579,7 +579,10 @@ function promotePhotoRailForCapture(clone, english, theme = "cobalt") {
     isNavy ? "#12192b" : "#2c4a7c"
   );
   const photoPad = isNavy ? "1.55rem 1rem 0.35rem" : "1.35rem 1rem 0.35rem";
-  const headPad = isNavy ? "0.65rem 1.15rem 1.15rem" : "0.45rem 1.05rem 1rem";
+  const noPhoto = clone.classList.contains("qc-no-photo");
+  const headPad = noPhoto
+    ? (isNavy ? "1.55rem 1.15rem 1.15rem" : "1.45rem 1.05rem 1rem")
+    : (isNavy ? "0.65rem 1.15rem 1.15rem" : "0.45rem 1.05rem 1rem");
   const sidePad = isNavy ? "0.35rem 1.25rem 1.7rem" : "0.2rem 1.1rem 1.5rem";
   const mainPad = isNavy ? "1.55rem 1.7rem 1.7rem 1.45rem" : "1.4rem 1.5rem 1.5rem 1.35rem";
   const avatarBg = isNavy ? "#8d93a3" : "#9aa8c2";
@@ -614,7 +617,9 @@ function promotePhotoRailForCapture(clone, english, theme = "cobalt") {
     });
   };
 
-  if (photo instanceof HTMLElement) {
+  if (noPhoto && photo instanceof HTMLElement) {
+    photo.remove();
+  } else if (photo instanceof HTMLElement) {
     paint(photo, {
       gridArea: "photo",
       display: "flex",
@@ -974,7 +979,7 @@ function prepareCaptureClone(sourceId = "cv-target") {
       direction: "ltr",
       display: "grid",
       gridTemplateColumns: english ? "minmax(0, 0.36fr) minmax(0, 0.64fr)" : "minmax(0, 0.64fr) minmax(0, 0.36fr)",
-      gridTemplateRows: "auto auto 1fr",
+      gridTemplateRows: clone.classList.contains("qc-no-photo") ? "0 auto 1fr" : "auto auto 1fr",
       gridTemplateAreas: english
         ? '"photo main" "head main" "side main"'
         : '"main photo" "main head" "main side"',
@@ -989,7 +994,7 @@ function prepareCaptureClone(sourceId = "cv-target") {
       direction: "ltr",
       display: "grid",
       gridTemplateColumns: english ? "minmax(0, 0.34fr) minmax(0, 0.66fr)" : "minmax(0, 0.66fr) minmax(0, 0.34fr)",
-      gridTemplateRows: "auto auto 1fr",
+      gridTemplateRows: clone.classList.contains("qc-no-photo") ? "0 auto 1fr" : "auto auto 1fr",
       gridTemplateAreas: english
         ? '"photo main" "head main" "side main"'
         : '"main photo" "main head" "main side"',

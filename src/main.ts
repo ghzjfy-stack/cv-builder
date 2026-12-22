@@ -410,8 +410,10 @@ function syncPaidAccessChrome(paid = isUnlocked()) {
 
   const pricedHtml = `${unpaidDlPrefix}<span data-price>${amount}</span> ₪`;
 
-  const downloadCta = document.getElementById("btn-download-pdf");
-  if (downloadCta) downloadCta.innerHTML = paid ? freeDl : pricedHtml;
+  ["btn-download-pdf", "btn-download-pdf-2"].forEach((payId) => {
+    const downloadCta = document.getElementById(payId);
+    if (downloadCta) downloadCta.innerHTML = paid ? freeDl : pricedHtml;
+  });
 
   const mobileLabel = document.getElementById("mobile-download-label");
   if (mobileLabel) {
@@ -1800,6 +1802,7 @@ function bind() {
   window.startCheckoutVerification = startCheckoutVerification;
 
   styleCta(document.getElementById("btn-download-pdf"));
+  styleCta(document.getElementById("btn-download-pdf-2"));
   styleCta(document.getElementById("btn-download-pdf-mobile"));
 
   document.addEventListener(
@@ -1807,7 +1810,7 @@ function bind() {
     (e) => {
       const t = e.target;
       if (!(t instanceof Element)) return;
-      if (t.closest("#btn-download-pdf, #btn-download-pdf-mobile")) {
+      if (t.closest("#btn-download-pdf, #btn-download-pdf-2, #btn-download-pdf-mobile")) {
         e.preventDefault();
         e.stopPropagation();
         onDownloadPdfClick(e);

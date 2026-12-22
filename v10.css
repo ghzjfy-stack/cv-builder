@@ -81,7 +81,8 @@ body.on-studio .studio-header .step-btn{min-height:2.15rem}
 #v4-ats-score{font-size:1.2rem;font-weight:800;font-variant-numeric:tabular-nums;color:#fbbf24;display:inline-block;min-width:3.2ch;text-align:center}
 #v4-progress-panel[data-tier="good"] #v4-ats-score{color:#86efac}
 #v4-progress-panel[data-tier="great"] #v4-ats-score{color:#34d399}
-#v4-progress-panel[data-tier="low"] #v4-ats-score{color:#fca5a5}
+#v4-progress-panel[data-tier="low"] #v4-ats-score{color:#7dd3fc}
+#v4-progress-panel[data-tier="warn"] #v4-ats-score{color:#5eead4}
 #v4-ats-tips{font-size:.85rem;line-height:1.45;color:#cbd5e1}
 #v4-ats-tips b{color:#fff}
 #v4-progress-panel .v4-checks{display:flex;flex-wrap:wrap;gap:.25rem .9rem;margin-top:.45rem;font-size:.82rem;color:#94a3b8}
@@ -145,3 +146,25 @@ body.on-studio .studio-header .lang-switch{display:inline-flex;gap:.3rem;align-i
   #skill-pick-add{width:auto;min-height:2.35rem;padding:.35rem .8rem}
   #skill-pick-input{min-height:2.35rem}
 }
+
+/* v45: calmer skills/languages — manual language row behind a toggle */
+#lang-manual-controls[hidden]{display:none!important}
+.lang-manual-toggle{margin-top:.45rem;padding:.25rem .1rem;background:none;border:0;color:#7dd3fc;font-size:.8rem;font-weight:700;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.lang-manual-toggle:hover{color:#bae6fd}
+#lang-picker .lang-pick-list{margin-top:.35rem}
+#skill-picker .field-tip{margin-top:.1rem}
+
+/* v46: recommendations editor */
+.ref-editor{display:grid;gap:.6rem}
+.ref-card{border:1px solid #334155;border-radius:.8rem;padding:.6rem;display:grid;grid-template-columns:1fr 1fr;gap:.45rem;background:rgba(15,23,42,.55)}
+.ref-card-head{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;font-size:.78rem;font-weight:800;color:#94a3b8}
+.ref-remove{background:none;border:0;color:#fca5a5;font-size:.78rem;font-weight:700;cursor:pointer;padding:.2rem .3rem}
+.ref-remove:hover{color:#fecaca}
+.ref-input{min-height:2.35rem;padding:.45rem .65rem;font-size:.85rem;border-radius:.6rem;border:1px solid #475569;background:#0f172a;color:#f8fafc;min-width:0}
+.ref-actions{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.55rem}
+.ref-btn{min-height:2.35rem;padding:.4rem .8rem;border-radius:999px;border:1px solid #475569;background:#0f172a;color:#e2e8f0;font-size:.8rem;font-weight:700;cursor:pointer}
+.ref-btn:hover{border-color:#00E5FF;color:#fff}
+.ref-btn-add{border-color:#0284c7;background:#0284c7;color:#fff}
+.ref-btn-add:hover{background:#0369a1}
+.ref-btn.is-active{background:#064e3b;border-color:#10b981;color:#d1fae5}
+@media (max-width:420px){.ref-card{grid-template-columns:1fr}}

@@ -1,0 +1,47 @@
+name: Deploy QuickCV v50
+on:
+  push:
+    branches: [main]
+    paths: ["quickcv-fixed-v50.zip"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Replace site with v50 zip
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -f quickcv-fixed-v50.zip
+          rm -rf /tmp/unpack /tmp/envbackup
+          mkdir -p /tmp/unpack /tmp/envbackup
+          unzip -q quickcv-fixed-v50.zip -d /tmp/unpack
+          rm -rf /tmp/unpack/__MACOSX
+          SRC=/tmp/unpack
+          if [ ! -f "$SRC/package.json" ] && [ ! -f "$SRC/index.html" ] && [ ! -f "$SRC/public/version.json" ] && [ ! -f "$SRC/version.json" ]; then
+            COUNT=$(find /tmp/unpack -mindepth 1 -maxdepth 1 | wc -l)
+            ONLY=$(find /tmp/unpack -mindepth 1 -maxdepth 1 -type d | head -n 1)
+            if [ "$COUNT" -eq 1 ] && [ -n "$ONLY" ]; then SRC="$ONLY"; fi
+          fi
+          echo "Source root: $SRC"
+          ls -la "$SRC"
+          test -n "$(find "$SRC" -type f | head -n 1)"
+          grep -R -q "v50" "$SRC" --include="version.json" || echo "Warning: no v50 version.json found in zip"
+          find . -path ./.git -prune -o -type f \( -name ".env" -o -name ".env.*" \) ! -name ".env.example" -print | while IFS= read -r f; do mkdir -p "/tmp/envbackup/$(dirname "$f")"; cp "$f" "/tmp/envbackup/$f"; echo "Preserving $f"; done
+          find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          cp -a "$SRC"/. .
+          rm -f quickcv-fixed-v50.zip .github/workflows/deploy-v50.yml
+          find . -path ./.git -prune -o -type f \( -name ".env" -o -name ".env.*" \) ! -name ".env.example" -print -exec rm -f {} +
+          if [ -n "$(find /tmp/envbackup -type f | head -n 1)" ]; then cp -a /tmp/envbackup/. .; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git status --short
+          if git diff --cached --quiet; then echo "No changes"; exit 0; fi
+          git commit -m "Deploy QuickCV v50"
+          git push origin HEAD:main

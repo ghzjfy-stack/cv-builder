@@ -553,6 +553,40 @@ function showAutoVerifyStatus(statusText) {
   if (statusEl) statusEl.textContent = statusText || payStartText();
 }
 
+/* v87: payment-modal WhatsApp help link must carry the CURRENT order code.
+   The static href ended with "קוד הזמנה: " and no code, so customers sent
+   a message without the one detail support needs. Refresh deterministically
+   whenever an order id is set, the checkout UI is filled, and at click time
+   (click-time refresh also picks up a language switch). */
+function currentOrderCodeForHelp(orderId?: string): string {
+  const candidates = [
+    orderId || "",
+    activeManualOrderId || "",
+    document.getElementById("manual-order-id")?.textContent || "",
+    document.getElementById("paybox-order-code")?.textContent || "",
+  ];
+  for (const c of candidates) {
+    const code = normalizeStoredOrderId(c);
+    if (code) return code;
+  }
+  try {
+    return normalizeStoredOrderId(sessionStorage.getItem("qc-last-order-code") || "");
+  } catch {
+    return "";
+  }
+}
+
+function updatePayHelpWaLink(orderId?: string) {
+  const link = document.getElementById("pay-help-wa");
+  if (!(link instanceof HTMLAnchorElement)) return;
+  const code = currentOrderCodeForHelp(orderId);
+  const en = document.documentElement.lang === "en";
+  const text = en
+    ? `Hi, I paid on QuickCV and the download did not open.${code ? ` Order code: ${code}` : ""}`
+    : `היי, שילמתי ב-QuickCV וההורדה לא נפתחה.${code ? ` קוד הזמנה: ${code}` : ""}`;
+  link.href = `https://wa.me/${CHECKOUT.whatsappNumber}?text=${encodeURIComponent(text)}`;
+}
+
 function setTransferWaiting(on, orderId, statusText, waiting = false) {
   const live = document.getElementById("pay-live-status");
   const panel = document.getElementById("manual-order-panel");
@@ -570,6 +604,7 @@ function setTransferWaiting(on, orderId, statusText, waiting = false) {
   if (idEl && orderId) idEl.textContent = orderId;
   const codeEl = document.getElementById("paybox-order-code");
   if (codeEl && orderId && orderId !== "…") codeEl.textContent = orderId;
+  updatePayHelpWaLink(orderId);
   showAutoVerifyStatus(statusText || payStartText());
   enableBitButton();
 }
@@ -1749,6 +1784,7 @@ function fillCheckoutUi() {
   selectedPack = "basic";
   const bitEl = document.getElementById("bit-number");
   if (bitEl) bitEl.textContent = CHECKOUT.bitPhoneDisplay;
+  updatePayHelpWaLink();
   const payboxEl = document.getElementById("paybox-number");
   if (payboxEl) payboxEl.textContent = CHECKOUT.bitPhoneDisplay;
   const payboxHint = document.getElementById("paybox-manual-hint");
@@ -1955,6 +1991,7 @@ function bind() {
   document.getElementById("btn-copy-bit")?.addEventListener("click", copyBitPhone);
   document.getElementById("btn-copy-paybox")?.addEventListener("click", copyPayboxNumber);
   document.getElementById("btn-copy-bit-number")?.addEventListener("click", copyBitPhone);
+  document.getElementById("pay-help-wa")?.addEventListener("click", () => updatePayHelpWaLink());
   document.getElementById("btn-copy-order-code")?.addEventListener("click", (e) => {
     e?.preventDefault?.();
     const code = document.getElementById("manual-order-id")?.textContent?.trim() || document.getElementById("paybox-order-code")?.textContent?.trim() || "";

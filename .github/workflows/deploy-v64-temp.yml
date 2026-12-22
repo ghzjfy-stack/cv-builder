@@ -1,0 +1,93 @@
+name: Temporary QuickCV v64 deployment
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'quickcv-fixed-v64.zip'
+      - '.github/workflows/deploy-v64-temp.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: temporary-quickcv-v64-deployment
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Replace repository contents with v64 zip, preserving env files
+        shell: bash
+        run: |
+          set -euo pipefail
+          ZIP="quickcv-fixed-v64.zip"
+          if [ ! -f "$ZIP" ]; then
+            echo "$ZIP is not present yet; waiting for the zip upload to trigger this workflow again."
+            exit 0
+          fi
+          unzip -t "$ZIP" >/dev/null
+          rm -rf /tmp/quickcv-v64 /tmp/quickcv-preserved-env
+          mkdir -p /tmp/quickcv-v64 /tmp/quickcv-preserved-env
+          unzip -q "$ZIP" -d /tmp/quickcv-v64
+          SRC=/tmp/quickcv-v64
+          if [ ! -f "$SRC/index.html" ] && [ ! -f "$SRC/package.json" ]; then
+            mapfile -t TOP_DIRS < <(find "$SRC" -mindepth 1 -maxdepth 1 -type d)
+            mapfile -t TOP_FILES < <(find "$SRC" -mindepth 1 -maxdepth 1 -type f ! -name '.DS_Store')
+            if [ "${#TOP_DIRS[@]}" -eq 1 ] && [ "${#TOP_FILES[@]}" -eq 0 ]; then
+              SRC="${TOP_DIRS[0]}"
+            fi
+          fi
+          echo "Detected source root: $SRC"
+          find "$SRC" -maxdepth 2 -print | sort | head -n 200
+          test -f "$SRC/index.html"
+          test -f "$SRC/package.json"
+          grep -RIlE 'DEPLOY-V64|v64\.css|[Vv]64([^0-9]|$)' "$SRC" --exclude='package-lock.json' > /tmp/v64-markers.txt || true
+          echo "Files containing v64 markers:"
+          cat /tmp/v64-markers.txt
+          test -s /tmp/v64-markers.txt
+          while IFS= read -r -d '' f; do
+            mkdir -p "/tmp/quickcv-preserved-env/$(dirname "$f")"
+            cp -a "$f" "/tmp/quickcv-preserved-env/$f"
+            echo "Preserving existing env file path: $f"
+          done < <(find . -path './.git' -prune -o -type f \( -name '.env' -o -name '.env.*' \) ! -name '.env.example' -print0)
+          echo "Removing any env files supplied inside the zip so secrets are not committed or overwritten:"
+          find "$SRC" -type f \( -name '.env' -o -name '.env.*' \) ! -name '.env.example' -print -delete
+          find "$SRC" -name '__MACOSX' -type d -prune -exec rm -rf {} + 2>/dev/null || true
+          find "$SRC" -name '.DS_Store' -type f -delete
+          rm -f "$SRC/$ZIP" "$SRC/.github/workflows/deploy-v64-temp.yml"
+          find . -mindepth 1 -maxdepth 1 ! -name '.git' -exec rm -rf {} +
+          cp -a "$SRC"/. ./
+          rm -f "$ZIP" .github/workflows/deploy-v64-temp.yml
+          if [ -n "$(find /tmp/quickcv-preserved-env -type f -print -quit)" ]; then
+            cp -a /tmp/quickcv-preserved-env/. ./
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          while IFS= read -r f; do
+            case "$f" in
+              .env|.env.*|*/.env|*/.env.*)
+                if [ "$(basename "$f")" != ".env.example" ]; then
+                  echo "Unstaging and removing newly added env file: $f"
+                  git restore --staged -- "$f"
+                  rm -f -- "$f"
+                fi
+                ;;
+            esac
+          done < <(git diff --cached --name-only --diff-filter=A)
+          echo "Staged changes:"
+          git status --short
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+            exit 0
+          fi
+          test ! -e "$ZIP"
+          test ! -e .github/workflows/deploy-v64-temp.yml
+          git commit -m "Deploy QuickCV v64 (temporary workflow removed)"
+          git push origin HEAD:main

@@ -1,0 +1,8 @@
+QuickCV v66 (final)
+Language flash: head script reads ?lang/qc-lang before first paint, sets lang/dir, hides body only while EN pending, 900ms hard reveal cap; v66 sweep reveals sooner.
+Word/PNG consistent: identical pair in step-3 download panel and payment modal, labels/aria/dir synced HE/EN, one handler — paid downloads via QCExport, unpaid opens payment modal.
+File inputs hidden from AT: aria-hidden + tabindex=-1, no aria-label, no label[for]; one focusable button each (photo + import).
+Preview languages not reversed: #out-languages/#sec-languages dir follows CV language, entries bidi-isolated in DOM order.
+Start steps aria: nav "שלבי בניית קורות חיים"/"Resume builder steps", buttons "שלב n מתוך 3: שם"/"Step n of 3: name".
+Version v66, cache-bust ?v=66.
+Deploy: full replacement of ghzjfy-stack/cv-builder main, preserve .env/secrets, delete zip+workflow. Do not pay/approve test orders.

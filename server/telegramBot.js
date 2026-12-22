@@ -162,7 +162,7 @@ async function statusText() {
     `*סוד תשלום:* ${hasPaySecret ? "תקין" : "חסר"}\n` +
     `*Webhook תשלום:* ${hasWebhook ? "תקין" : "חסר"}\n` +
     `*אימות Bit:* ${hasOpenAi ? "תקין" : "חסר"}\n` +
-    `*מחיר:* ${escapeTelegramMarkdown(amount)} ₪`
+    `*מחיר:* ${escapeTelegramMarkdown(amount)} ש״ח`
   );
 }
 
@@ -217,7 +217,7 @@ async function handleIssueCode(chatId, args) {
     `*קוד הורדה הונפק*\n\n` +
       `*קוד:* \`${escapeTelegramMarkdown(issued.code)}\`\n` +
       contactLine +
-      `*סכום לציון:* ${escapeTelegramMarkdown(formatAmountIls(parsed.amount))} ₪\n` +
+      `*סכום לציון:* ${escapeTelegramMarkdown(formatAmountIls(parsed.amount))} ש״ח\n` +
       `*ספק:* ${escapeTelegramMarkdown(formatPaymentMethod(parsed.provider))}\n\n` +
       `שלחו את הקוד ללקוח. הקוד לשימוש חד־פעמי.`,
   );

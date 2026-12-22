@@ -388,13 +388,13 @@ function applyPackUi() {
   const qr = document.getElementById("bit-qr");
   if (qr instanceof HTMLImageElement) {
     qr.src = bitPayUrl(amount);
-    qr.alt = `קוד QR לתשלום ${display} ₪ ב-Bit`;
+    qr.alt = `קוד QR לתשלום ${display} ש״ח ב-Bit`;
   }
   const saveEl = document.getElementById("pay-save-badge");
   if (saveEl) {
     const saved = Math.round(CHECKOUT.compareAtIls - amount);
     saveEl.textContent =
-      selectedPack === "complete" ? "חבילה מלאה במחיר אחד, בלי מנוי" : `מחיר אחד, בלי מנוי — חיסכון של ${saved} ₪`;
+      selectedPack === "complete" ? "חבילה מלאה במחיר אחד, בלי מנוי" : `מחיר אחד, בלי מנוי — חיסכון של ${saved} ש״ח`;
   }
 }
 

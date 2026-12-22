@@ -401,7 +401,7 @@ function syncPaidAccessChrome(paid = isUnlocked()) {
   const unpaidPayBefore = en ? "Get clean PDF" : "להורדה נקייה";
   const unpaidPayAfter = ""; // v42: price lives in the banner title only
   const unpaidPromoBefore = en ? "Free with label • Clean " : "חינם עם תווית • נקי ב-";
-  const unpaidPromoAfter = en ? " ₪ / 30 days" : " ₪ ל-30 יום";
+  const unpaidPromoAfter = en ? " NIS / 30 days" : " ש״ח ל-30 יום";
   const unpaidGuarantee = en
     ? "One-time payment • No subscription"
     : "תשלום חד-פעמי • ללא מנוי וללא התחייבות";
@@ -409,9 +409,9 @@ function syncPaidAccessChrome(paid = isUnlocked()) {
     ? "One-time payment • No subscription • Instant download"
     : "תשלום חד-פעמי • ללא מנוי • הורדה מיידית";
 
-  const pricedHtml = `${unpaidDlPrefix}<span data-price>${amount}</span> ₪`;
+  const pricedHtml = `${unpaidDlPrefix}<span data-price>${amount}</span> ${en ? "NIS" : "ש״ח"}`;
 
-  ["btn-download-pdf", "btn-download-pdf-2", "btn-download-pdf-cl", "btn-download-pdf-preview", "btn-download-pdf-home", "btn-download-pdf-offer"].forEach((payId) => {
+  ["btn-download-pdf", "btn-download-pdf-2", "btn-download-pdf-3", "btn-download-pdf-cl", "btn-download-pdf-preview", "btn-download-pdf-home", "btn-download-pdf-offer"].forEach((payId) => {
     const downloadCta = document.getElementById(payId);
     if (downloadCta) downloadCta.innerHTML = paid ? freeDl : pricedHtml;
   });
@@ -422,8 +422,8 @@ function syncPaidAccessChrome(paid = isUnlocked()) {
     mobileLabel.innerHTML = paid
       ? freeDl
       : en
-        ? `Clean <span data-price>${amount}</span> ₪`
-        : `נקי <span data-price>${amount}</span> ₪`;
+        ? `Clean <span data-price>${amount}</span> NIS`
+        : `נקי <span data-price>${amount}</span> ש״ח`;
     mobileLabel.setAttribute("dir", en ? "ltr" : "rtl");
   }
 
@@ -623,7 +623,7 @@ async function startManualOrderPolling(orderId, options = {}) {
       document.querySelector("#payment-modal .pay-wait-spinner")?.setAttribute("hidden", "");
       const statusEl = document.getElementById("manual-order-status");
       if (statusEl) statusEl.textContent = qcT("orderRejected", "עדיין לא מצאנו את התשלום. אם שילמתם עכשיו, חכו רגע ולחצו ״בדקו שוב״, או כתבו לנו בוואטסאפ עם קוד ההזמנה.");
-      setFeedback(qcT("orderRejectedFb", "בדקו ש-10 ₪ נשלחו למספר הנכון. באתר עצמו לא חויבתם."), false);
+      setFeedback(qcT("orderRejectedFb", "בדקו ש-10 ש״ח נשלחו למספר הנכון. באתר עצמו לא חויבתם."), false);
       const retry = document.getElementById("btn-pay-retry");
       if (retry) {
         retry.textContent = qcT("payRetry", "בדקו שוב");
@@ -1004,7 +1004,7 @@ function openPayboxDirect(e) {
   /* No direct link configured yet: copy the number and point at the
      manual instructions right below the button. */
   copyPayboxNumber(e);
-  setFeedback(qcT("payNumberCopied", "המספר הועתק. שלמו 10 ₪ ב-PayBox למספר הזה, וכתבו בהערה את קוד ההזמנה."), true);
+  setFeedback(qcT("payNumberCopied", "המספר הועתק. שלמו 10 ש״ח ב-PayBox למספר הזה, וכתבו בהערה את קוד ההזמנה."), true);
   document.getElementById("paybox-manual-hint")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
 }
 
@@ -1664,17 +1664,17 @@ function applyPackUi() {
   bindDeepLinkAnchor("btn-open-bit", bitAppOpenUrl(amount));
   const bitBtn = document.getElementById("btn-open-bit");
   if (bitBtn) {
-    bitBtn.textContent = qcT("bitCta", "שלמו 10 ₪ ב-Bit");
+    bitBtn.textContent = qcT("bitCta", "שלמו 10 ש״ח ב-Bit");
   }
   enableBitButton();
   const qr = document.getElementById("bit-qr");
   if (qr instanceof HTMLImageElement) {
     qr.src = bitPayUrl(amount);
-    qr.alt = (qcT("payQrAlt", "קוד QR לתשלום 10 ₪ ב-Bit") || "").replace("10", String(display));
+    qr.alt = (qcT("payQrAlt", "קוד QR לתשלום 10 ש״ח ב-Bit") || "").replace("10", String(display));
   }
   applyMobilePayCopy();
   const saveEl = document.getElementById("pay-save-badge");
-  if (saveEl) saveEl.textContent = qcT("payLaunchBadge", "מחיר אחד, בלי מנוי — 10 ₪ בלבד");
+  if (saveEl) saveEl.textContent = qcT("payLaunchBadge", "מחיר אחד, בלי מנוי — 10 ש״ח בלבד");
   const nameEl = document.getElementById("mvp-pack-name");
   if (nameEl) nameEl.textContent = CHECKOUT.packageName;
 }

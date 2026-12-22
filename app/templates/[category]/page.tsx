@@ -19,7 +19,7 @@ export function generateMetadata({ params }: PageProps): Metadata {
   const cat = getCategory(params.category);
   if (!cat) return { title: "תבנית לא נמצאה" };
   const url = absUrl(`/templates/${cat.slug}/`);
-  const metaDescription = cat.description.replace(/PDF נקי\.?$/, "PDF.") + " הורדה חינם עם תווית QuickCV, או נקי ב-10 ₪.";
+  const metaDescription = cat.description.replace(/PDF נקי\.?$/, "PDF.") + " הורדה חינם עם תווית QuickCV, או נקי ב-10 ש״ח.";
   return {
     title: cat.title,
     description: metaDescription,
@@ -78,7 +78,7 @@ export default function TemplateCategoryPage({ params }: PageProps) {
   if (!cat) notFound();
 
   const url = absUrl(`/templates/${cat.slug}/`);
-  const metaDescription = cat.description.replace(/PDF נקי\.?$/, "PDF.") + " הורדה חינם עם תווית QuickCV, או נקי ב-10 ₪.";
+  const metaDescription = cat.description.replace(/PDF נקי\.?$/, "PDF.") + " הורדה חינם עם תווית QuickCV, או נקי ב-10 ש״ח.";
   const cta = builderPresetUrl(cat);
   const related = listCategories().filter((item) => item.slug !== cat.slug).slice(0, 6);
   const skillChips = cat.skills.split(",").map((s) => s.trim()).filter(Boolean);

@@ -114,7 +114,7 @@ export async function sendPurchaseConfirmationEmail(input) {
     .join("\n");
   const amount =
     input.amountIls != null && Number.isFinite(Number(input.amountIls))
-      ? `${Number(input.amountIls).toFixed(2)} ₪`
+      ? `${Number(input.amountIls).toFixed(2)} ש״ח`
       : "";
   const url = siteUrl();
 

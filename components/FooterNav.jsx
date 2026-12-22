@@ -26,11 +26,11 @@ export default function FooterNav({
 
   const downloadLabel = isEnglish ? (
     <>
-      Download PDF · <span data-price>10</span> ₪
+      Download PDF · <span data-price>10</span> NIS
     </>
   ) : (
     <>
-      הורד PDF ב-<span data-price>10</span> ₪
+      הורד PDF ב-<span data-price>10</span> ש״ח
     </>
   );
 

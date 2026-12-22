@@ -5960,7 +5960,7 @@ img,video{max-width:100%}
             align-self: center;
             white-space: nowrap;
         }
-        /* Paid 24h session: never show "pay 10 ₪" CTAs over the hourglass. */
+        /* Paid 24h session: never show "pay 10 NIS" CTAs over the hourglass. */
         html.qc-paid #studio-pay-cta,
         html.qc-paid .studio-header .studio-pay,
         html.qc-paid #studio-pay-guarantee,
@@ -8559,14 +8559,14 @@ img,video{max-width:100%}
             }
             html.qc-unpaid body::after {
                 visibility: visible !important;
-                content: "QuickCV — התצוגה המקדימה מוגנת. להורדת PDF יש לשלם 10 ₪.";
+                content: "QuickCV — התצוגה המקדימה מוגנת. להורדת PDF יש לשלם 10 ש״ח.";
                 display: block;
                 padding: 2rem;
                 font-size: 18px;
                 color: #0f172a;
             }
             html[lang="en"].qc-unpaid body::after {
-                content: "QuickCV — Preview is protected. Pay 10 ₪ to download the PDF.";
+                content: "QuickCV — Preview is protected. Pay 10 NIS to download the PDF.";
             }
 
             html.qc-print-mode body > *:not(#qc-print-host) {

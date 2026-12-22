@@ -550,7 +550,7 @@ export function formatManualOrderTelegramMessage(order) {
     nameLine +
     `*טלפון:* \`${escapeTelegramMarkdown(phone)}\`\n` +
     `*אמצעי תשלום:* ${escapeTelegramMarkdown(method)}\n` +
-    `*סכום:* ${escapeTelegramMarkdown(amount)} ₪\n\n` +
+    `*סכום:* ${escapeTelegramMarkdown(amount)} ש״ח\n\n` +
     `_Yes = אישור והורדת PDF. No = דחייה._`
   );
 }

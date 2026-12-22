@@ -1,4 +1,4 @@
-/** MVP: single PDF package at a flat 10 ₪. */
+/** MVP: single PDF package at a flat 10 NIS. */
 export const CHECKOUT = {
   amountIls: 10,
   compareAtIls: 10,
@@ -14,7 +14,7 @@ export const CHECKOUT = {
   payboxPayUrl: "https://links.payboxapp.com/0yx6tLqi38b",
   bitAppUrl: "https://www.bitpay.co.il/app/",
   bitMeUrl: "https://www.bitpay.co.il/app/me/E4F7DC01-399F-3467-8DB6-0EC0B9DF1ACDF11F",
-  whatsappMessage: 'היי, שילמתי 10 ש"ח ב-Bit עבור קורות החיים.',
+  whatsappMessage: 'היי, שילמתי 10 ש״ח ב-Bit עבור קורות החיים.',
   packageName: "הורדת קובץ PDF מוכן להגשה",
 };
 
@@ -67,7 +67,7 @@ export function bitSendPath(total = CHECKOUT.amountIls) {
   return `www.bitpay.co.il/app/?${query}`;
 }
 
-/** Safari-safe Bit https URL: personal payment page with 10 ₪ pre-filled. */
+/** Safari-safe Bit https URL: personal payment page with 10 NIS pre-filled. */
 export function bitWebPayUrl(total = CHECKOUT.amountIls) {
   const me = String(CHECKOUT.bitMeUrl || "").replace(/\/?$/, "");
   if (me) return `${me}?${bitAmountQuery(total)}`;
@@ -103,7 +103,7 @@ export function bitAppOpenUrl(total = CHECKOUT.amountIls) {
 
 export function whatsappPaymentMessage(total = CHECKOUT.amountIls) {
   const shown = displayAmountValue(total);
-  return `היי, שילמתי ${shown} ש"ח ב-Bit עבור קורות החיים.`;
+  return `היי, שילמתי ${shown} ש״ח ב-Bit עבור קורות החיים.`;
 }
 
 export function whatsappUrl(total = CHECKOUT.amountIls) {
@@ -146,7 +146,7 @@ export function whatsappSelfPdfUrl(phoneRaw, downloadUrl, english = false) {
 }
 
 export function referralShareText(url) {
-  return `היי, בניתי קורות חיים ב-QuickCV ב-${displayAmountValue(CHECKOUT.amountIls)} ₪. שווה לנסות: ${url}`;
+  return `היי, בניתי קורות חיים ב-QuickCV ב-${displayAmountValue(CHECKOUT.amountIls)} ש״ח. שווה לנסות: ${url}`;
 }
 
 export function whatsappReferralUrl(url) {

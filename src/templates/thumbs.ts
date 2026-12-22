@@ -170,7 +170,7 @@ function lines(x: number, y: number, w: number, n: number, gap: number, fill: st
   for (let i = 0; i < n; i++) {
     const shorten = (saltN + i * 17) % 5;
     const ww = +(w * (shorten === 0 ? 0.58 : shorten === 1 ? 0.78 : shorten === 2 ? 0.92 : 1)).toFixed(2);
-    out += r(x, +(y + i * gap).toFixed(2), ww, 1.35, fill, `rx="0.45" opacity="${opacity}"`);
+    out += r(x, +(y + i * gap).toFixed(2), ww, 1.35, fill, `rx="0.45" opacity="${Math.min(0.55, opacity * 1.9)}"`);
   }
   return out;
 }
@@ -435,7 +435,7 @@ export function badgeHtml(tpl: CvTemplate, lang: ThumbLang): string {
 export function thumbHtml(tpl: CvTemplate, lang: ThumbLang): string {
   const paper = paperOf(tpl);
   return `<div class="template-thumb tpl-mini" data-thumb-id="${tpl.id}" data-thumb-layout="${tpl.layout}" aria-hidden="true">
-    <svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice" style="background:${paper}">
+    <svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" style="background:${paper}">
       ${innerFor(tpl, lang)}
     </svg>
   </div>`;
@@ -444,7 +444,7 @@ export function thumbHtml(tpl: CvTemplate, lang: ThumbLang): string {
 export function homeThumbHtml(tpl: CvTemplate, lang: ThumbLang): string {
   const paper = paperOf(tpl);
   return `<span class="home-layout-frame tpl-mini" data-thumb-id="${tpl.id}" aria-hidden="true">
-    <svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice" style="background:${paper}">
+    <svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" style="background:${paper}">
       ${innerFor(tpl, lang)}
     </svg>
   </span>`;

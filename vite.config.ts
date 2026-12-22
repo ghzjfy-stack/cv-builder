@@ -29,7 +29,7 @@ function copyLibAssets(): Plugin {
         files.map((file) => `\n/* ${file} */\n` + readFileSync(resolve(from, file), "utf8")).join("\n;\n");
       writeFileSync(resolve(to, "core.js"), bundle(CORE_LIB));
       writeFileSync(resolve(to, "app-layers.js"), bundle(LAYER_LIB));
-      for (const file of ["analytics.js", "secondaryI18n.js", "studioExtras.js", "v79.js", "v80.js", "v81.js", "v82.js"]) {
+      for (const file of ["analytics.js", "secondaryI18n.js", "studioExtras.js", "v79.js", "v80.js", "v81.js", "v82.js", "v83.js"]) {
         cpSync(resolve(from, file), resolve(to, file));
       }
     },

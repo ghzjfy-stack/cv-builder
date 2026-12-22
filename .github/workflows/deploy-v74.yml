@@ -1,0 +1,110 @@
+name: Deploy QuickCV v74 (temporary)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/deploy-v74.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: deploy-quickcv-v74
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Validate and unpack v74 archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          ZIP='quickcv-fixed-v74.zip'
+          test -f "$ZIP"
+          unzip -t "$ZIP"
+          rm -rf /tmp/quickcv-v74
+          mkdir -p /tmp/quickcv-v74
+          unzip -q "$ZIP" -d /tmp/quickcv-v74
+          SRC='/tmp/quickcv-v74'
+          if [ ! -f "$SRC/package.json" ]; then
+            mapfile -t candidates < <(find "$SRC" -mindepth 2 -maxdepth 3 -name package.json -printf '%h\n')
+            test "${#candidates[@]}" -eq 1
+            SRC="${candidates[0]}"
+          fi
+          test -f "$SRC/package.json"
+          test -f "$SRC/index.html"
+          test -d "$SRC/src"
+          test -f "$SRC/DEPLOY-V74.txt"
+          grep -qi 'v74' "$SRC/DEPLOY-V74.txt"
+          echo "SRC=$SRC" >> "$GITHUB_ENV"
+          echo "Archive root: $SRC"
+          find "$SRC" -maxdepth 2 -type f | sort | head -n 200
+
+      - name: Replace repository contents, preserving env and secrets
+        shell: bash
+        run: |
+          set -euo pipefail
+          ZIP='quickcv-fixed-v74.zip'
+          rsync -a --delete \
+            --exclude='.git/' \
+            --exclude='.github/' \
+            --exclude="$ZIP" \
+            --exclude='/.env' \
+            --exclude='/.env.local' \
+            --exclude='/.env.production' \
+            --exclude='/.env.development' \
+            --exclude='/.env.test' \
+            --exclude='/.env.production.local' \
+            --exclude='/.env.development.local' \
+            --exclude='/.env.test.local' \
+            --exclude='/secrets/' \
+            --exclude='/.secrets/' \
+            --exclude='/.vercel/' \
+            --exclude='/node_modules/' \
+            --exclude='/dist/' \
+            "$SRC/" ./
+          rm -f "$ZIP" .github/workflows/deploy-v74.yml
+          test -f DEPLOY-V74.txt
+          grep -qi 'v74' DEPLOY-V74.txt
+          test ! -e "$ZIP"
+          test ! -e .github/workflows/deploy-v74.yml
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Build
+        run: npm run build
+
+      - name: Verify staged changes
+        shell: bash
+        run: |
+          set -euo pipefail
+          git add -A
+          if git diff --cached --quiet; then
+            echo 'No changes were produced by the v74 archive.' >&2
+            exit 1
+          fi
+          if git diff --cached --name-only | grep -E '^(\.env|\.env\.(local|production|development|test|production\.local|development\.local|test\.local)|secrets/|\.secrets/)'; then
+            echo 'Refusing to commit env or secret files.' >&2
+            exit 1
+          fi
+          git diff --cached --stat
+
+      - name: Commit and push v74 to main
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Deploy QuickCV v74'
+          git push origin HEAD:main

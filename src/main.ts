@@ -93,9 +93,14 @@ function normalizeStoredOrderId(value) {
 }
 
 function manualOrderIdentity(contact, name) {
+  /* v89: identity is the payer PHONE only. Including the name meant any
+     name edit (or example-name -> real-name) dropped the existing order
+     and minted a new code on the next Bit/PayBox click. */
   const digits = String(contact || "").replace(/\D/g, "");
-  const cleanName = String(name || "").replace(/\s+/g, " ").trim().toLowerCase();
-  return digits || cleanName ? `${digits}|${cleanName}` : "";
+  return digits ? `${digits}|` : "";
+}
+function identityPhone(identity) {
+  return String(identity || "").split("|")[0].replace(/\D/g, "");
 }
 
 function readPersistedManualOrderIdentity() {
@@ -131,6 +136,7 @@ function persistManualOrderId(orderId, status = "PENDING", started, identity) {
         identity: identity === undefined ? prevIdentity : String(identity || ""),
       };
       localStorage.setItem(MANUAL_ORDER_KEY, activeManualOrderId);
+      try { updatePayHelpWaLink(activeManualOrderId); } catch { /* not ready */ }
       localStorage.setItem(MANUAL_ORDER_STATE_KEY, JSON.stringify(state));
       // Migrate away from older session-only storage.
       sessionStorage.removeItem(MANUAL_ORDER_KEY);
@@ -577,6 +583,8 @@ function currentOrderCodeForHelp(orderId?: string): string {
 }
 
 function updatePayHelpWaLink(orderId?: string) {
+  /* v89: single owner; also called from persistManualOrderId so the href
+     is correct the moment a code exists, not only after UI paint. */
   const link = document.getElementById("pay-help-wa");
   if (!(link instanceof HTMLAnchorElement)) return;
   const code = currentOrderCodeForHelp(orderId);
@@ -850,15 +858,21 @@ async function proceedToPayment(method = "bit", opts = {}) {
         existingId = "";
       }
       if (existingId) {
-        const storedIdentity = readPersistedManualOrderIdentity();
-        const currentIdentity = manualOrderIdentity(contact, readCustomerName());
-        if (!storedIdentity || (currentIdentity && storedIdentity !== currentIdentity)) {
-          // Identity changed (or pre-v30 state with no identity): never
-          // reuse the old code for a different person/test.
+        const storedPhone = identityPhone(readPersistedManualOrderIdentity());
+        const currentPhone = identityPhone(manualOrderIdentity(contact, readCustomerName()));
+        if (storedPhone && currentPhone && storedPhone !== currentPhone) {
+          // Payer phone changed: never reuse the old code for a
+          // different payer. Missing stored identity adopts current.
           persistManualOrderId("");
           existingId = "";
         }
       }
+    }
+    if (existingId && !opts.started) {
+      /* v89: an existing pending order is reused as-is; re-creating the
+         session on every modal open / phone edit risked a new code. */
+      void startManualOrderPolling(existingId, { started: readPersistedManualOrderStarted(), identity: manualOrderIdentity(contact, readCustomerName()) });
+      return { ok: true, order_id: existingId };
     }
     setFeedback("", false);
     setTransferWaiting(true, existingId || (qcT("payOrderLoading","טוען קוד…")), opts.started ? waitStatusText() : payStartText(), Boolean(opts.started));
@@ -1005,13 +1019,20 @@ function dismissCheckout(e) {
   closeModal();
 }
 
-function flashCopyButton(btn) {
+function flashCopyButton(btn, restoreText?: string) {
   if (!(btn instanceof HTMLElement)) return;
-  const prev = btn.textContent;
-  btn.textContent = qcT("payCopied", "הועתק");
+  const prev = restoreText || btn.dataset.qcCopyLabel || btn.textContent || "";
+  if (!btn.dataset.qcCopyLabel) btn.dataset.qcCopyLabel = prev;
+  btn.dataset.qcCopyFlash = String(Date.now() + 2600);
+  btn.classList.add("qc-copied");
+  btn.textContent = `✓ ${qcT("payCopied", "הועתק")}`;
+  setFeedback(`✓ ${qcT("payCopied", "הועתק")}`, true);
+  showPayFallbackToast(`✓ ${qcT("payCopied", "הועתק")}`);
   setTimeout(() => {
-    btn.textContent = prev || qcT("payCopyNumber", "העתק מספר");
-  }, 1600);
+    btn.classList.remove("qc-copied");
+    delete btn.dataset.qcCopyFlash;
+    btn.textContent = btn.dataset.qcCopyLabel || prev;
+  }, 2600);
 }
 
 async function copyTextReliable(text) {
@@ -1031,13 +1052,7 @@ function copyBitPhone(e) {
 function copyPayboxNumber(e) {
   e?.preventDefault?.();
   const btn = (e?.currentTarget instanceof HTMLElement ? e.currentTarget : document.getElementById("btn-copy-paybox"));
-  const prev = btn?.textContent;
-  const done = () => {
-    if (btn) {
-      btn.textContent = qcT("payCopied", "הועתק");
-      setTimeout(() => { btn.textContent = qcT("payCopyNumber", "העתיקו מספר"); }, 1600);
-    }
-  };
+  const done = () => flashCopyButton(btn);
   void copyTextReliable(CHECKOUT.bitPhoneCopy).then(done, done);
 }
 
@@ -1047,7 +1062,9 @@ function openPayboxDirect(e) {
      opened with window.open. Reliable primary action is copy-number;
      the native anchor below remains as an optional direct-link attempt. */
   copyPayboxNumber(e);
-  void proceedToPayment("paybox", { started: true });
+  /* v89: copying the number must not renew the order. Only ensure an
+     order exists when there is no current code. */
+  if (!currentOrderCodeForHelp()) void proceedToPayment("paybox", { started: true });
   setFeedback(qcT("payNumberCopied", "המספר הועתק. פתחו PayBox, שלמו 10 ש״ח למספר הזה, וכתבו בהערה את קוד ההזמנה."), true);
   document.getElementById("paybox-manual-hint")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
   return;
@@ -1998,9 +2015,14 @@ function bind() {
   document.getElementById("btn-copy-bit")?.addEventListener("click", copyBitPhone);
   document.getElementById("btn-copy-paybox")?.addEventListener("click", copyPayboxNumber);
   document.getElementById("btn-copy-bit-number")?.addEventListener("click", copyBitPhone);
-  document.getElementById("pay-help-wa")?.addEventListener("click", () => updatePayHelpWaLink());
   document.addEventListener("click", (e) => {
-    if ((e.target as HTMLElement)?.closest?.("#pay-help-wa")) updatePayHelpWaLink();
+    const a = (e.target as HTMLElement)?.closest?.("#pay-help-wa") as HTMLAnchorElement | null;
+    if (!a) return;
+    /* Rebuild at click time and navigate to the rebuilt URL explicitly,
+       so a stale static href can never be followed. */
+    updatePayHelpWaLink();
+    e.preventDefault();
+    window.open(a.href, "_blank", "noopener");
   }, true);
   const waObserver = new MutationObserver(() => updatePayHelpWaLink());
   ["manual-order-id", "paybox-order-code"].forEach((id) => {
@@ -2012,7 +2034,7 @@ function bind() {
     e?.preventDefault?.();
     const code = document.getElementById("manual-order-id")?.textContent?.trim() || document.getElementById("paybox-order-code")?.textContent?.trim() || "";
     const btn = document.getElementById("btn-copy-order-code");
-    const done = () => { if (btn) { btn.textContent = qcT("payCopied", "הועתק"); setTimeout(() => { btn.textContent = qcT("payCopyCode", "העתיקו קוד"); }, 1600); } };
+    const done = () => flashCopyButton(btn);
     if (code && code !== "—") void navigator.clipboard.writeText(code).then(done, done);
   });
   document.getElementById("btn-pay-paybox-direct")?.addEventListener("click", openPayboxDirect);

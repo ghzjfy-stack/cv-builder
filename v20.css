@@ -20,3 +20,43 @@
 .qc-match-add:hover,.qc-match-add:focus-visible{background:#047857}
 .qc-match-next{background:rgba(59,130,246,.14);border:1px solid rgba(96,165,250,.45);color:#dbeafe;border-radius:.7rem;padding:.65rem .8rem;margin-top:.7rem;line-height:1.65}
 @media (max-width:480px){.qc-match-pct{font-size:1.7rem}.qc-match-chip{font-size:.85rem}}
+
+/* v57: visual defects sweep */
+.lang-chip .lang-chip-full{display:inline!important}
+.lang-chip{background:#fff!important;color:#0f172a!important;border:1.5px solid #64748b!important;font-weight:800!important;min-height:44px;padding-inline:.85rem!important;white-space:nowrap}
+.lang-chip[aria-pressed="true"]{background:#065f46!important;border-color:#065f46!important;color:#fff!important}
+.lang-switch{display:inline-flex;gap:.35rem;flex-shrink:0}
+.ats-badge,.home-ats-badge{background:#ecfdf5!important;color:#065f46!important;border:1.5px solid #059669!important;font-weight:800!important}
+.home-section{padding-block:clamp(2rem,5vw,3.5rem)!important}
+.home-price{width:100%!important;max-width:none!important;box-sizing:border-box}
+@media(min-width:900px){.home-price{display:grid!important;grid-template-columns:1.1fr .9fr!important;gap:2rem!important;align-items:center}}
+.home-card,.v4-example,.template-card{text-align:start}
+html[lang="en"] .home-card,html[lang="en"] .v4-example,html[lang="en"] .template-card{text-align:left;direction:ltr}
+html[lang="he"] .home-card,html[lang="he"] .v4-example,html[lang="he"] .template-card{text-align:right;direction:rtl}
+.template-grid,.home-layouts{scrollbar-width:none;-ms-overflow-style:none}
+.template-grid::-webkit-scrollbar,.home-layouts::-webkit-scrollbar{display:none}
+@media(min-width:900px){.home-layouts{display:grid!important;grid-template-columns:repeat(3,1fr)!important;overflow:visible!important}}
+@media(max-width:899px){.home-layouts,.template-grid{display:flex!important;overflow-x:auto!important;scroll-snap-type:x mandatory;padding:.25rem .25rem .75rem!important}.home-layouts>* ,.template-grid>*{flex:0 0 min(78vw,280px)!important;scroll-snap-align:start}}
+.tpl-badge{display:inline-flex!important;align-items:center;justify-content:center;font-size:.72rem!important;line-height:1.25!important;white-space:normal!important;overflow:visible!important;max-width:calc(100% - .8rem)!important}
+#studio-mobile-dock{padding-bottom:env(safe-area-inset-bottom)}
+.studio-mobile-nav-inner{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:.35rem!important;padding:.45rem!important;box-sizing:border-box}
+.studio-mobile-nav-inner button{min-width:0!important;white-space:normal!important;overflow-wrap:anywhere;line-height:1.15!important;font-size:.74rem!important;padding:.55rem .25rem!important;min-height:52px}
+#preview-column{padding-bottom:7rem;box-sizing:border-box;max-width:100%}
+#cv-preview-wrapper,#cl-preview-wrapper{max-width:100%!important;box-sizing:border-box;overflow:visible!important}
+#cl-preview-wrapper{min-height:0!important;height:auto!important}
+#cv-target{max-width:100%!important;box-sizing:border-box;overflow-wrap:break-word}
+#cv-target .cv-sidebar .cv-section-title,#cv-target .cv-sidebar h2,#cv-target .cv-sidebar h3{color:#fff!important;text-shadow:0 1px 2px rgba(0,0,0,.45)}
+@media(max-width:767px){
+ .home-hero-actions{display:grid!important;grid-template-columns:1fr!important;gap:.65rem!important;width:100%}
+ .home-hero-actions>*{width:100%!important;white-space:normal!important;min-height:52px}
+ .home-paper{transform:rotate(-1deg) scale(.98)!important;max-width:calc(100vw - 2rem)!important;margin-inline:auto}
+ .home-stage{overflow:visible!important;padding-inline:.5rem}
+ #cv-target{font-size:15px}
+ .pay-card{max-height:100dvh!important;overflow-y:auto!important;scrollbar-width:none;padding:1rem!important;box-sizing:border-box}
+ .pay-card::-webkit-scrollbar{display:none}
+ #referral-link{width:100%!important;font-size:.78rem!important;text-overflow:clip!important}
+ .qc-order-code-line{display:block!important;white-space:normal!important}
+ .studio-promo{overflow:visible!important}
+}
+#details-panel,#design-panel,#download-choice-panel,#templates-panel{scroll-margin-top:9rem}
+.qc-nowrap,.pay-step-pill{unicode-bidi:isolate}

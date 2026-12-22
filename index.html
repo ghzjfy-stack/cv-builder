@@ -22,7 +22,7 @@
        every lib file. Even if deploy merges old lib files, EN works; even if
        setCvLang is missing, chrome/dir/chips switch and typed fields survive.
        No confirm, no reset, ever. */
-    window.QC_VERSION='v56';
+    window.QC_VERSION='v57';
     (function(){
       if(window.__qcV19LangBound)return; window.__qcV19LangBound=true;
       var SEL='#details-panel input,#details-panel textarea,#in-name,#in-title,#in-phone,#in-email,#in-location,#in-linkedin,#in-summary,#in-experience,#in-education,#in-military,#in-skills,#in-languages,#in-references';
@@ -61,7 +61,7 @@
     </script>
     <script>if(new URLSearchParams(location.search).has('preset')){var m=document.createElement('meta');m.name='robots';m.content='noindex,follow';document.head.appendChild(m);}</script>
     <!-- TODO(owner): add GA4 ID when created; Search Console verified outside page. -->
-<script src="./lib/analytics.js?v=56" defer></script>
+<script src="./lib/analytics.js?v=57" defer></script>
     <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","name":"QuickCV","url":"https://www.quickcv.co.il/","inLanguage":"he-IL"},{"@type":"SoftwareApplication","name":"QuickCV","applicationCategory":"BusinessApplication","operatingSystem":"Web","url":"https://www.quickcv.co.il/","description":"בונה קורות חיים בעברית: PDF חינם עם תווית, או 10 ₪ לגרסה נקייה ל-30 יום.","offers":{"@type":"Offer","price":"10","priceCurrency":"ILS"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"זה מנוי?","acceptedAnswer":{"@type":"Answer","text":"לא, אין מנוי. משלמים 10 ₪ פעם אחת, וזה פתוח ל-30 יום."}},{"@type":"Question","name":"אפשר חינם?","acceptedAnswer":{"@type":"Answer","text":"כן. מורידים PDF חינם, עם תווית QuickCV על העמוד."}},{"@type":"Question","name":"מה אם הקובץ לא ירד?","acceptedAnswer":{"@type":"Answer","text":"כתבו לנו. נשלח את הקובץ שוב, ואם זה לא מסתדר — תקבלו החזר."}},{"@type":"Question","name":"מתאים ל-ATS?","acceptedAnswer":{"@type":"Answer","text":"המבנה נקי וקריא לאדם. ה-PDF הוא תמונה, לכן להגשה במערכת סינון מומלץ Word. בלי הבטחת קבלה לעבודה."}}]}]}</script>
 
     <script src="https://cdn.tailwindcss.com/3.4.17"></script>
@@ -85,17 +85,17 @@
     <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Alef:wght@400;700&family=Assistant:wght@400;600;700&family=Frank+Ruhl+Libre:wght@400;700&family=Heebo:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=Lato:wght@400;700&family=Playfair+Display:wght@500;600;700&family=Rubik:wght@400;500;600;700&family=Secular+One&family=Varela+Round&display=swap">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alef:wght@400;700&family=Assistant:wght@400;600;700&family=Frank+Ruhl+Libre:wght@400;700&family=Heebo:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=Lato:wght@400;700&family=Playfair+Display:wght@500;600;700&family=Rubik:wght@400;500;600;700&family=Secular+One&family=Varela+Round&display=swap" media="print" onload="this.media='all'">
     <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alef:wght@400;700&family=Assistant:wght@400;600;700&family=Frank+Ruhl+Libre:wght@400;700&family=Heebo:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=Lato:wght@400;700&family=Playfair+Display:wght@500;600;700&family=Rubik:wght@400;500;600;700&family=Secular+One&family=Varela+Round&display=swap"></noscript>
-    <link rel="stylesheet" href="./azure-layout.css?v=56">
-    <link rel="stylesheet" href="./template-skins.css?v=56">
-    <link rel="stylesheet" href="./app.css?v=56">
-    <link rel="stylesheet" href="./cobalt-layout.css?v=56">
-    <link rel="stylesheet" href="./cro.css?v=56">
-<link rel="stylesheet" href="./marketing.css?v=56">
-    <link rel="stylesheet" href="./v4.css?v=56">
-    <link rel="stylesheet" href="./v8.css?v=56">
-    <link rel="stylesheet" href="./v10.css?v=56">
-    <link rel="stylesheet" href="./v18.css?v=56">
-    <link rel="stylesheet" href="./v20.css?v=56">
+    <link rel="stylesheet" href="./azure-layout.css?v=57">
+    <link rel="stylesheet" href="./template-skins.css?v=57">
+    <link rel="stylesheet" href="./app.css?v=57">
+    <link rel="stylesheet" href="./cobalt-layout.css?v=57">
+    <link rel="stylesheet" href="./cro.css?v=57">
+<link rel="stylesheet" href="./marketing.css?v=57">
+    <link rel="stylesheet" href="./v4.css?v=57">
+    <link rel="stylesheet" href="./v8.css?v=57">
+    <link rel="stylesheet" href="./v10.css?v=57">
+    <link rel="stylesheet" href="./v18.css?v=57">
+    <link rel="stylesheet" href="./v20.css?v=57">
     <script>
         /* Early stub: works even when lib/*.js fail to load (404). */
         window.__qcClickAddJob = window.__qcClickAddJob || function (e) {
@@ -1500,33 +1500,33 @@
         </div>
     </div>
 
-    <script src="lib/security/hash.js?v=56"></script>
-    <script src="lib/security/sanitize.js?v=56"></script>
-    <script src="lib/security/log.js?v=56"></script>
-    <script src="lib/security/rateLimit.js?v=56"></script>
-    <script src="lib/siteI18n.js?v=56"></script>
-    <script src="lib/draft.js?v=56"></script>
-    <script src="lib/cvStrength.js?v=56"></script>
-    <script src="lib/experienceEditor.js?v=56"></script>
-    <script src="lib/addJobBoot.js?v=56"></script>
-    <script src="lib/entryEditor.js?v=56"></script>
-    <script src="lib/phrases.js?v=56"></script>
-    <script src="lib/templates.js?v=56"></script>
-    <script src="lib/templateThumbs.js?v=56"></script>
-    <script src="lib/premiumExecutive.js?v=56"></script>
-    <script src="lib/export.js?v=56"></script>
-    <script src="lib/coverLetter.js?v=56"></script>
-    <script src="lib/seoLandings.js?v=56"></script>
-    <script src="lib/seoPresets.js?v=56"></script>
-    <script src="lib/spellcheck.js?v=56"></script>
-    <script src="lib/pageFit.js?v=56"></script>
-    <script src="lib/modalFocus.js?v=56"></script>
-    <script src="lib/handoff.js?v=56"></script>
-    <script src="lib/samplePreview.js?v=56"></script>
+    <script src="lib/security/hash.js?v=57"></script>
+    <script src="lib/security/sanitize.js?v=57"></script>
+    <script src="lib/security/log.js?v=57"></script>
+    <script src="lib/security/rateLimit.js?v=57"></script>
+    <script src="lib/siteI18n.js?v=57"></script>
+    <script src="lib/draft.js?v=57"></script>
+    <script src="lib/cvStrength.js?v=57"></script>
+    <script src="lib/experienceEditor.js?v=57"></script>
+    <script src="lib/addJobBoot.js?v=57"></script>
+    <script src="lib/entryEditor.js?v=57"></script>
+    <script src="lib/phrases.js?v=57"></script>
+    <script src="lib/templates.js?v=57"></script>
+    <script src="lib/templateThumbs.js?v=57"></script>
+    <script src="lib/premiumExecutive.js?v=57"></script>
+    <script src="lib/export.js?v=57"></script>
+    <script src="lib/coverLetter.js?v=57"></script>
+    <script src="lib/seoLandings.js?v=57"></script>
+    <script src="lib/seoPresets.js?v=57"></script>
+    <script src="lib/spellcheck.js?v=57"></script>
+    <script src="lib/pageFit.js?v=57"></script>
+    <script src="lib/modalFocus.js?v=57"></script>
+    <script src="lib/handoff.js?v=57"></script>
+    <script src="lib/samplePreview.js?v=57"></script>
     <script type="module" src="./src/main.ts"></script>
-<script src="lib/v4.js?v=56" defer></script>
-<script src="lib/v8.js?v=56" defer></script>
-<script src="lib/v18.js?v=56" defer></script>
+<script src="lib/v4.js?v=57" defer></script>
+<script src="lib/v8.js?v=57" defer></script>
+<script src="lib/v18.js?v=57" defer></script>
 <script>/* v44 inlined: EN safety + deploy proof (no lib dependency) */
 /* QuickCV v44: deploy proof + EN safety net.
    Proof that the full v43 replacement is live (not a merge):
@@ -7942,6 +7942,54 @@ document.addEventListener('DOMContentLoaded',function(){run();[300,900,2000].for
 new MutationObserver(function(){sweepSoon();cacheCode();emptyPreview();}).observe(document.documentElement,{childList:true,subtree:true,characterData:true});
 document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('.lang-chip'))[0,200,600].forEach(function(d){setTimeout(run,d);});},true);
 window.QCV56={sweep:sweep,run:run};
+})();
+</script>
+
+
+<script>
+/* v57: language/dock/badges/bidi/step-scroll sweep */
+(function(){"use strict";
+function lang(){return window.QCCvLang==='en'||document.documentElement.lang==='en'?'en':'he';}
+var EN={'כמה כבר מוכן':'How much is ready','ציון קריאות:':'Readability score:','התחילו מדוגמה לפי התפקיד:':'Start from an example for your role:','שירות':'Customer service','מכירות':'Sales','הייטק':'Tech','ללא ניסיון':'No experience','איך מורידים?':'How would you like to download?','הורידו Word':'Download Word','הורידו תמונה PNG':'Download PNG image','הורידו את המכתב המקדים':'Download the cover letter','בדקו התאמה':'Check match','מתאים למשרה הזאת?':'Does it match this job?','מודעת דרושים':'Job posting','מכתב מקדים':'Cover letter','חברה':'Company','נמען':'Recipient','משרה':'Role','גוף המכתב':'Letter body','הכינו מכתב מהפרטים שלי':'Draft a letter from my details','חינם עם תווית':'Free with label','תצוגה':'Preview','המשך למילוי פרטים ⬅️':'Continue','המשך':'Continue','נקי':'Clean','נשמר אוטומטית':'Saved automatically','הושלם':'complete','משפטים מוכנים לפי תחום':'Ready sentences by field','בחרו תחום':'Pick a field','בחרו תבנית':'Choose a template','מבנה נקי וקריא':'Clean, readable structure','ככה זה נראה':'Preview','החליפו תבנית':'Change template','חזרה לעריכה':'Back to editing','הצגת QR':'Show QR','הסתרת QR':'Hide QR','העתיקו קוד':'Copy code','קוד הזמנה:':'Order code:','שתפו עם חברים':'Share with friends','העתיקו קישור':'Copy link','שיתוף ב-WhatsApp':'Share on WhatsApp','חזרה לקורות החיים':'Back to resume','שולם, תודה!':'Paid, thank you!','הורידו את קורות החיים (PDF)':'Download your resume (PDF)','שלחו PDF בוואטסאפ':'Send PDF on WhatsApp'};
+var HE={'Match':'התאמה','29 days':'29 ימים','30 days':'30 יום','Cover letter':'מכתב מקדים','Free with label':'חינם עם תווית','Download PDF':'הורידו PDF','Preview':'תצוגה','Continue':'המשך','Clean':'נקי','How much is ready':'כמה כבר מוכן','Readability score:':'ציון קריאות:'};
+function excluded(el){return !el||el.closest('#cv-target,input,textarea,script,style,select,[contenteditable="true"]');}
+function leafSweep(){
+ var L=lang(),map=L==='en'?EN:HE;
+ document.querySelectorAll('body *').forEach(function(el){
+  if(el.children.length||excluded(el))return;
+  var t=el.textContent;if(!t||!t.trim())return;
+  var key=t.trim(),v=t;
+  if(map[key])v=t.replace(key,map[key]);
+  else if(L==='en'&&/[\u0590-\u05ff]/.test(v)){Object.keys(EN).sort(function(a,b){return b.length-a.length;}).forEach(function(k){v=v.split(k).join(EN[k]);});}
+  else if(L==='he'){v=v.replace(/\b29 days\b/g,'29 ימים').replace(/\bMatch:/g,'התאמה:').replace(/\bCover letter\b/g,'מכתב מקדים');}
+  v=v.replace(/(\d)₪/g,'$1 ₪').replace(/·(?=\d)/g,'· ').replace(/:\s*(?=[\u0590-\u05ffA-Za-z])/g,function(m){return ': ';}).replace(/^\s*\.\s*/,'').replace(/^\s*\?\s*(.+)$/,'$1?');
+  if(v!==t)el.textContent=v;
+ });
+ // dock labels fully in one language, never clipped mixed
+ var set=function(id,he,en){var e=document.getElementById(id);if(e)e.textContent=L==='en'?en:he;};
+ set('mobile-preview-label','תצוגה','Preview');
+ var free=document.querySelector('#btn-download-free-mobile span');if(free)free.textContent=L==='en'?'Free with label':'חינם עם תווית';
+ var cont=document.getElementById('mobile-continue-label');if(cont&&/המשך|Continue/.test(cont.textContent))cont.textContent=L==='en'?'Continue':'המשך';
+ // template badges: exactly one per card
+ document.querySelectorAll('.template-card').forEach(function(card){
+  var badges=card.querySelectorAll('.tpl-badge');
+  badges.forEach(function(b,i){if(i>0)b.remove();});
+  if(!badges.length){var s=document.createElement('span');s.className='tpl-badge tpl-badge-ats';s.textContent=L==='en'?'Clean & readable':'נקי וקריא';card.prepend(s);}
+  else badges[0].textContent=L==='en'?(badges[0].textContent.replace('נקי וקריא','Clean & readable').replace('מבנה נקי וקריא','Clean, readable structure')):(badges[0].textContent.replace('Clean & readable','נקי וקריא'));
+ });
+ // cover preview: translate known sample chrome in EN, no half-empty
+ var cl=document.getElementById('cl-preview-wrapper');
+ if(cl){cl.style.minHeight='0';if(L==='en'){cl.querySelectorAll('*').forEach(function(el){if(el.children.length)return;var t=el.textContent;if(t&&/[\u0590-\u05ff]/.test(t)){var v=t;Object.keys(EN).forEach(function(k){v=v.split(k).join(EN[k]);});v=v.replace('שלום רב,','Dear Hiring Manager,').replace('בברכה,','Sincerely,').replace('ישראל ישראלי','Israel Israeli').replace('שם מלא','Full name');if(v!==t)el.textContent=v;}});}}
+}
+var timer=null;function soon(){clearTimeout(timer);timer=setTimeout(leafSweep,90);}
+document.addEventListener('click',function(e){
+ var step=e.target.closest&&e.target.closest('.step-btn,[onclick*="goStep"],#btn-mobile-continue');
+ if(step)setTimeout(function(){var panel=document.querySelector('#download-choice-panel:not([hidden]),#details-panel:not([hidden]),#design-panel:not([hidden]),#templates-panel');if(panel)panel.scrollIntoView({behavior:'smooth',block:'start'});},140);
+ if(e.target.closest&&e.target.closest('.lang-chip'))[0,200,700].forEach(function(d){setTimeout(leafSweep,d);});
+},true);
+document.addEventListener('DOMContentLoaded',function(){leafSweep();[400,1200].forEach(function(d){setTimeout(leafSweep,d);});});
+new MutationObserver(soon).observe(document.documentElement,{childList:true,subtree:true,characterData:true});
+window.QCV57={run:leafSweep};
 })();
 </script>
 

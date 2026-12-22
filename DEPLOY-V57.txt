@@ -1,0 +1,3 @@
+QuickCV v57
+Fixes v56 live visual defects: language toggle contrast/labels, EN/HE sweeps, mobile dock/preview, desktop pricing, template badges/carousel, bidi spacing, step scroll, payment modal mobile, hero mobile, cover letter EN/height.
+Deploy: full replace except .env/secrets. Verify /version.json = v57. Do not pay in QA.

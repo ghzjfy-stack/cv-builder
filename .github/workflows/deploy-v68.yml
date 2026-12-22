@@ -1,0 +1,116 @@
+name: Deploy QuickCV v68
+on:
+  push:
+    branches: [main]
+    paths: [".github/workflows/deploy-v68.yml"]
+permissions:
+  contents: write
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Replace repository contents with QuickCV v68
+        run: |
+          python3 - <<'PY'
+          import pathlib, shutil, subprocess, zipfile
+          root = pathlib.Path.cwd()
+          zip_path = root / 'quickcv-fixed-v68.zip'
+          workflow = root / '.github/workflows/deploy-v68.yml'
+          if not zip_path.is_file():
+              raise SystemExit('Missing quickcv-fixed-v68.zip')
+          extract = pathlib.Path('/tmp/quickcv-v68-extract')
+          if extract.exists():
+              shutil.rmtree(extract)
+          extract.mkdir(parents=True)
+          with zipfile.ZipFile(zip_path) as z:
+              names = z.namelist()
+              print('ZIP entries:', len(names))
+              for n in names[:250]:
+                  print(n)
+              bad = [n for n in names if n.startswith('/') or '..' in pathlib.PurePosixPath(n).parts]
+              if bad:
+                  raise SystemExit(f'Unsafe zip paths: {bad}')
+              z.extractall(extract)
+          def has_marker(p):
+              return any('68' in x.name for x in p.iterdir() if x.is_file())
+          candidates = [extract] + [p for p in extract.iterdir() if p.is_dir() and p.name != '__MACOSX']
+          src = None
+          for c in candidates:
+              if (c / 'package.json').is_file() and (c / 'index.html').is_file() and has_marker(c):
+                  src = c
+                  break
+          if src is None:
+              for c in candidates:
+                  if (c / 'package.json').is_file() and has_marker(c):
+                      src = c
+                      break
+          if src is None:
+              raise SystemExit('No v68 source root with package.json and a 68 marker found; nothing replaced')
+          print('Source root:', src)
+          print('v68 markers:', sorted(x.name for x in src.iterdir() if '68' in x.name))
+          preserve = pathlib.Path('/tmp/quickcv-preserve')
+          if preserve.exists():
+              shutil.rmtree(preserve)
+          preserved = []
+          for p in root.rglob('.env*'):
+              if '.git' in p.parts or p.name == '.env.example' or not p.is_file():
+                  continue
+              rel = p.relative_to(root)
+              dest = preserve / rel
+              dest.parent.mkdir(parents=True, exist_ok=True)
+              shutil.copy2(p, dest)
+              preserved.append(rel)
+          print('Preserved env files (names only):', [str(x) for x in preserved])
+          for item in list(root.iterdir()):
+              if item.name in {'.git', 'quickcv-fixed-v68.zip', '.github'}:
+                  continue
+              if item.is_dir() and not item.is_symlink():
+                  shutil.rmtree(item)
+              else:
+                  item.unlink()
+          for item in src.iterdir():
+              if item.name in {'__MACOSX', '.git', 'quickcv-fixed-v68.zip'}:
+                  continue
+              dest = root / item.name
+              if item.is_dir() and not item.is_symlink():
+                  shutil.copytree(item, dest, dirs_exist_ok=True)
+              else:
+                  shutil.copy2(item, dest)
+          for p in list(root.rglob('.env*')):
+              if '.git' in p.parts or p.name == '.env.example' or not p.is_file():
+                  continue
+              p.unlink()
+          for rel in preserved:
+              dest = root / rel
+              dest.parent.mkdir(parents=True, exist_ok=True)
+              shutil.copy2(preserve / rel, dest)
+          zip_path.unlink(missing_ok=True)
+          workflow.unlink(missing_ok=True)
+          assert not zip_path.exists() and not workflow.exists()
+          assert (root / 'package.json').is_file()
+          root_markers = sorted(x.name for x in root.iterdir() if '68' in x.name)
+          print('Root v68 markers after replace:', root_markers)
+          if not root_markers:
+              raise SystemExit('v68 marker missing after replace')
+          for m in root_markers:
+              p = root / m
+              if p.is_file() and p.suffix.lower() in {'.txt', '.md'}:
+                  print(m)
+                  print(p.read_text(errors='replace')[:800])
+          subprocess.run(['git', 'config', 'user.name', 'github-actions[bot]'], check=True)
+          subprocess.run(['git', 'config', 'user.email', '41898282+github-actions[bot]@users.noreply.github.com'], check=True)
+          subprocess.run(['git', 'add', '-A'], check=True)
+          status = subprocess.check_output(['git', 'status', '--porcelain'], text=True)
+          print(status)
+          if not status.strip():
+              raise SystemExit('No changes to commit')
+          files = subprocess.check_output(['git', 'ls-files'], text=True).splitlines()
+          assert 'quickcv-fixed-v68.zip' not in files
+          assert '.github/workflows/deploy-v68.yml' not in files
+          subprocess.run(['git', 'commit', '-m', 'Deploy QuickCV v68 (temporary workflow removed)'], check=True)
+          subprocess.run(['git', 'push', 'origin', 'HEAD:main'], check=True)
+          print(subprocess.check_output(['git', 'log', '-1', '--oneline'], text=True))
+          PY

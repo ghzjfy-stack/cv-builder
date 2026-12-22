@@ -1,0 +1,16 @@
+QuickCV v70
+EN->HE switch with no leftovers (lib/v70.js runs last: dynamic chrome
+pairs, readiness panel, phrase bank rebuilt in active language via
+exposed buildPhraseFieldMenu/renderPhrases, ordered QCV68 pass, then
+clean again). Hebrew sentence bank in Hebrew mode.
+Single preview: runtime duplicate ids removed, exactly one visible
+document (CV or cover letter), page-2 hidden when hidden (v70.css).
+Spacing: the description / את התיאור / for 10 NIS / 10 NIS / 10 ש״ח /
+sentence punctuation / date ranges / bullets / duplicated preview word.
+Cache transition: embedded version markers all v70 (meta, QC_VERSION,
+data-qc-version); stale cached HTML reloads once to server version
+with ?v=<n>, preserving lang/view; assets cache-bust ?v=70.
+Sample identity consistent: נועה כהן / Noa Cohen, noa.cohen@email.com,
+050-0000000, linkedin.com/in/noa-cohen (placeholders aligned).
+Version v70, cache-bust ?v=70.
+Deploy: full replacement of ghzjfy-stack/cv-builder main, preserve .env/secrets, delete zip+workflow. Do not pay/approve test orders.

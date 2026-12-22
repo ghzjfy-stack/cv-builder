@@ -1,3 +1,0 @@
-QuickCV v63
-Pricing card aria in active language (HE: מה כלול / EN: What is included), price-card amount spacing 10 NIS / 10 ש״ח in text layer, sweep for similar aria/title/placeholder and split-price leftovers.
-Deploy: full replacement of ghzjfy-stack/cv-builder main, preserve .env/secrets, delete zip+workflow. Do not pay/approve test orders.

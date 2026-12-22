@@ -1,1 +1,0 @@
-QuickCV v29 trust fixes: ATS honesty (Word recommended for screening), manual-approval wording, payment package split free vs paid, mailto removed, cover letter PDF + labelled free page + honest generation, 30-day device disclosure + recovery, daily Vercel Cron keep-alive /api/keep-alive, designer comparison softened, example phones/links neutralised. No price/Bit/secrets change.

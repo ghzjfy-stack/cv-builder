@@ -1,0 +1,3 @@
+QuickCV v61
+Residuals: EN job-match body fully English (verdict/guidance/tip/placeholder), access chip label+days in one language, price spacing for 10 NIS / 10 NIS / 10 ש״ח incl. split price spans, aria/title/placeholder in active language both ways, template name/badge spacing. Package cleaned: old DEPLOY-V*.txt removed, old public/og.png removed (refs now /og-v50.jpg, kept — live share image).
+Full replace except .env/secrets. Verify /version.json=v61.

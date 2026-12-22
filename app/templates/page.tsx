@@ -15,9 +15,9 @@ export const metadata: Metadata = {
     locale: "he_IL",
     siteName: SITE_NAME,
     type: "website",
-    images: [{ url: "/og.png", width: 1200, height: 630 }],
+    images: [{ url: "/og-v50.jpg", width: 1200, height: 630 }],
   },
-  twitter: { card: "summary_large_image", images: ["/og.png"] },
+  twitter: { card: "summary_large_image", images: ["/og-v50.jpg"] },
 };
 
 export default function TemplatesIndexPage() {

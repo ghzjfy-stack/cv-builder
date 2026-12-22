@@ -1,1 +1,0 @@
-QuickCV v31 tiny fix: honest ATS wording everywhere. Templates section + home/compare/badge copy, SEO category pages, template labels/badges/tooltip now say clean readable structure, Word recommended for ATS screening (PDF is an image). No price/Bit/secrets change. 12 serverless functions kept.

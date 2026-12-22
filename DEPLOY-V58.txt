@@ -1,3 +1,0 @@
-QuickCV v58
-Fixes: tighter home sections, filled template/feature cards, balanced pricing (10 ₪ isolated), FAQ ? at sentence end, footer rights order, straight readable hero sample, EN score label, HE sample body in Hebrew, consistent sample identity HE/EN, 100% next-step = ready to download, selected-template badge inside edge + hover below title, preview fills sheet / readable 2021–present date / contact icon before text.
-Deploy: full replace except .env/secrets. Verify /version.json = v58. Do not pay in QA.

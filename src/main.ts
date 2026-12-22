@@ -280,7 +280,7 @@ function formatPaidCountdown(ms) {
   const total = Math.max(0, Math.floor(ms / 1000));
   const d = Math.floor(total / 86400);
   if (d >= 1) {
-    const en = (window as Window & { QCCvLang?: string }).QCCvLang === "en";
+    const en = (window as Window & { QCCvLang?: string }).QCCvLang === "en" || document.documentElement.lang === "en";
     return en ? `${d} day${d === 1 ? "" : "s"} left` : `נותרו ${d} ימים`;
   }
   const h = Math.floor(total / 3600);
@@ -325,11 +325,13 @@ function syncPaidSessionTimerUi() {
     chip.hidden = !active;
     chip.classList.toggle("hidden", !active);
   }
-  if (chipValue) chipValue.textContent = value;
+  const chipEn = (window as Window & { QCCvLang?: string }).QCCvLang === "en" || document.documentElement.lang === "en";
+  if (chipValue) { chipValue.textContent = value; chipValue.setAttribute("dir", chipEn ? "ltr" : "rtl"); }
+  if (chip) chip.setAttribute("dir", chipEn ? "ltr" : "rtl");
   if (chipLabel) {
     chipLabel.textContent = active
-      ? qcT("studioTimerLabel", "גישה פעילה")
-      : qcT("payTimerExpired", "פג תוקף הגישה");
+      ? (chipEn ? "Open for editing and downloads" : "פתוח לעריכה והורדה")
+      : (chipEn ? "Access expired" : "נגמרו 30 הימים");
   }
 
   document.documentElement.style.setProperty("--qc-sand-top", String(ratio));
@@ -388,7 +390,7 @@ function setPaidUi(paid) {
 
 /** Swap price CTAs for free-download copy while the 30-day session is live. */
 function syncPaidAccessChrome(paid = isUnlocked()) {
-  const en = (window as Window & { QCCvLang?: string }).QCCvLang === "en";
+  const en = (window as Window & { QCCvLang?: string }).QCCvLang === "en" || document.documentElement.lang === "en";
   const amount = displayAmountValue(CHECKOUT.amountIls);
   const freeDl = en ? "Download PDF" : "הורד PDF";
   const paidGuarantee = en

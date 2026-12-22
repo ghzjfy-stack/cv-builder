@@ -1,4 +1,0 @@
-QuickCV v53: pay button beside every free download.
-New: cover-letter panel, preview column (free+clean row), home hero, pricing section, sample modal free button; promo banner button now carries price.
-All wired: checkout gate, HE/EN labels, paid state -> Download PDF, analytics, vendor preload.
-Deploy: full replacement except .env/secrets, main, ghzjfy only. Verify /version.json=v53 and each button opens payment modal (or gate toast when details missing). Do not pay.

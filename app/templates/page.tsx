@@ -30,14 +30,15 @@ export default function TemplatesIndexPage() {
             <img className="seo-mark" src="/logo.svg" alt="" width={40} height={40} />
             <span>
               <span className="seo-brand-name">QuickCV</span>
-              <span className="seo-brand-sub">תבניות לפי התפקיד שלכם</span>
+              <span className="seo-brand-sub" data-lang-block="he">תבניות לפי התפקיד שלכם</span><span className="seo-brand-sub" data-lang-block="en" hidden>Templates by role</span>
             </span>
           </Link>
-          <Link className="seo-nav-cta" href="/#studio">
-            לסטודיו
-          </Link>
+          <span className="seo-nav-actions">
+            <span className="qc-lang-toggle"><a href="?lang=he" data-lang-choice="he">עברית</a><a href="?lang=en" data-lang-choice="en">English</a></span>
+            <Link className="seo-nav-cta" href="/#studio"><span data-lang-block="he">לסטודיו</span><span data-lang-block="en" hidden>Open studio</span></Link>
+          </span>
         </header>
-        <section className="seo-hero" style={{ gridTemplateColumns: "1fr" }}>
+        <section className="seo-hero" style={{ gridTemplateColumns: "1fr" }} data-lang-block="he">
           <div>
             <p className="seo-kicker">מאיפה מתחילים?</p>
             <h1 className="seo-h1">קורות חיים לפי התפקיד שלכם</h1>
@@ -46,7 +47,14 @@ export default function TemplatesIndexPage() {
             </p>
           </div>
         </section>
-        <section className="seo-section">
+        <section className="seo-hero" style={{ gridTemplateColumns: "1fr" }} data-lang-block="en" hidden>
+          <div>
+            <p className="seo-kicker">Where do you start?</p>
+            <h1 className="seo-h1">Resumes by your role</h1>
+            <p className="seo-lead">Choose your field and open an example already written in its language. Replace the numbers with yours and download a PDF: free with a QuickCV label, or clean for 10 ILS for 30 days.</p>
+          </div>
+        </section>
+        <section className="seo-section" data-lang-block="he">
           <div className="seo-grid">
             {categories.map((cat) => (
               <Link className="seo-card" key={cat.slug} href={`/templates/${cat.slug}/`}>
@@ -56,9 +64,19 @@ export default function TemplatesIndexPage() {
             ))}
           </div>
         </section>
+        <section className="seo-section" data-lang-block="en" hidden>
+          <div className="seo-grid">
+            {categories.map((cat) => (
+              <Link className="seo-card" key={cat.slug} href={`/templates/${cat.slug}/?lang=en`}>
+                <strong>{cat.nameEn}</strong>
+                <span>{cat.leadEn}</span>
+              </Link>
+            ))}
+          </div>
+        </section>
         <footer className="seo-footer">
-          <p>QuickCV · קורות חיים בעברית, בלי כאב ראש · v28</p>
-          <Link href="/">חזרה לדף הבית</Link>
+          <p><span data-lang-block="he">QuickCV · קורות חיים בעברית, בלי כאב ראש</span><span data-lang-block="en" hidden>QuickCV · Resumes in Hebrew and English, no headache</span></p>
+          <span className="seo-footer-links"><Link href="/"><span data-lang-block="he">חזרה לדף הבית</span><span data-lang-block="en" hidden>Back home</span></Link><Link href="/terms.html"><span data-lang-block="he">תקנון</span><span data-lang-block="en" hidden>Terms</span></Link><Link href="/privacy.html"><span data-lang-block="he">פרטיות</span><span data-lang-block="en" hidden>Privacy</span></Link><Link href="/refund.html"><span data-lang-block="he">החזר</span><span data-lang-block="en" hidden>Refunds</span></Link><Link href="/contact.html"><span data-lang-block="he">צור קשר</span><span data-lang-block="en" hidden>Contact</span></Link></span>
         </footer>
       </div>
     </div>

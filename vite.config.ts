@@ -1,9 +1,22 @@
-import { cpSync, existsSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { defineConfig, type Plugin } from "vite";
 import { paymentApiPlugin } from "./server/vitePlugin.js";
 
 /** Classic <script src="lib/..."> tags are not bundled by Vite — copy them into dist. */
+const CORE_LIB = [
+  "security/hash.js", "security/sanitize.js", "security/log.js", "security/rateLimit.js",
+  "siteI18n.js", "draft.js", "cvStrength.js", "experienceEditor.js", "addJobBoot.js",
+  "entryEditor.js", "phrases.js", "templates.js", "templateThumbs.js", "premiumExecutive.js",
+  "export.js", "coverLetter.js", "seoLandings.js", "seoPresets.js", "spellcheck.js",
+  "pageFit.js", "modalFocus.js", "handoff.js", "samplePreview.js",
+];
+const LAYER_LIB = [
+  "v4.js", "v8.js", "v18.js", "v60.js", "v61.js", "v62.js", "v63.js", "v64.js",
+  "v65.js", "v66.js", "v67.js", "v68.js", "v69.js", "v70.js", "v71.js", "v72.js",
+  "v73.js", "v74.js", "v75.js", "v77.js", "v78.js",
+];
+
 function copyLibAssets(): Plugin {
   return {
     name: "qc-copy-lib-assets",
@@ -11,7 +24,14 @@ function copyLibAssets(): Plugin {
       const from = resolve("lib");
       const to = resolve("dist/lib");
       if (!existsSync(from)) return;
-      cpSync(from, to, { recursive: true });
+      mkdirSync(to, { recursive: true });
+      const bundle = (files: string[]) =>
+        files.map((file) => `\n/* ${file} */\n` + readFileSync(resolve(from, file), "utf8")).join("\n;\n");
+      writeFileSync(resolve(to, "core.js"), bundle(CORE_LIB));
+      writeFileSync(resolve(to, "app-layers.js"), bundle(LAYER_LIB));
+      for (const file of ["analytics.js", "secondaryI18n.js", "studioExtras.js", "v79.js"]) {
+        cpSync(resolve(from, file), resolve(to, file));
+      }
     },
   };
 }

@@ -260,9 +260,9 @@ function showDownloadStep() {
     void mark.offsetWidth;
     mark.style.animation = "";
   }
-  document.getElementById("download-complete-note")?.classList.toggle("hidden", selectedPack !== "complete");
+  document.getElementById("download-complete-note")?.classList.remove("hidden");
   document.querySelectorAll("[data-pack-extra]").forEach((el) => {
-    el.classList.toggle("hidden", selectedPack !== "complete");
+    el.classList.remove("hidden");
   });
   setPaidUi(true);
   fillReferralUi();
@@ -726,12 +726,15 @@ function applyMobilePayCopy() {
   enableBitButton();
 }
 
+let checkoutPhoneEdited = false;
+
 function requireCheckoutPhone() {
   const form = readCvFormPhone();
   const checkout = readCheckoutContact();
+  if (checkoutPhoneEdited && phoneDigits(checkout).length >= 9) return checkout;
   if (phoneDigits(form).length >= 9) return form;
   if (phoneDigits(checkout).length >= 9) return checkout;
-  return String(form || checkout || "").trim();
+  return String(checkout || form || "").trim();
 }
 
 function checkoutPhoneInput() {
@@ -755,7 +758,7 @@ function setCheckoutPhoneFieldVisible(_visible) {
 function syncCheckoutPhoneFromForm() {
   const el = checkoutPhoneInput();
   const fromForm = readCvFormPhone();
-  if (el && fromForm) el.value = fromForm;
+  if (el && fromForm && !checkoutPhoneEdited) el.value = fromForm;
   const phone = requireCheckoutPhone();
   setCheckoutPhoneFieldVisible(phoneDigits(phone).length < 9);
   enableBitButton();
@@ -967,9 +970,8 @@ function dismissCheckout(e) {
   closeModal();
 }
 
-function flashCopyButton() {
-  const btn = document.getElementById("btn-copy-bit");
-  if (!btn) return;
+function flashCopyButton(btn) {
+  if (!(btn instanceof HTMLElement)) return;
   const prev = btn.textContent;
   btn.textContent = qcT("payCopied", "הועתק");
   setTimeout(() => {
@@ -979,12 +981,14 @@ function flashCopyButton() {
 
 function copyBitPhone(e) {
   e?.preventDefault?.();
-  void navigator.clipboard.writeText(CHECKOUT.bitPhoneCopy).then(flashCopyButton, flashCopyButton);
+  const btn = e?.currentTarget instanceof HTMLElement ? e.currentTarget : document.getElementById("btn-copy-bit-number");
+  const done = () => flashCopyButton(btn);
+  void navigator.clipboard.writeText(CHECKOUT.bitPhoneCopy).then(done, done);
 }
 
 function copyPayboxNumber(e) {
   e?.preventDefault?.();
-  const btn = document.getElementById("btn-copy-paybox");
+  const btn = (e?.currentTarget instanceof HTMLElement ? e.currentTarget : document.getElementById("btn-copy-paybox"));
   const prev = btn?.textContent;
   const done = () => {
     if (btn) {
@@ -1209,6 +1213,38 @@ function pdfErrorMessage(err: unknown): string {
     : "לא הצלחנו ליצור את ה-PDF. נסו שוב — אם זה חוזר, כתבו לנו בוואטסאפ ונשלח את הקובץ.";
 }
 
+function showQuickCvToast(message: string) {
+  let el = document.getElementById("qc-toast");
+  if (!el) { el = document.createElement("div"); el.id = "qc-toast"; el.setAttribute("role", "status"); el.setAttribute("aria-live", "polite"); document.body.appendChild(el); }
+  el.textContent = message;
+  el.className = "qc-toast show";
+  window.setTimeout(() => { if (el) el.className = "qc-toast"; }, 4500);
+}
+
+function assertFreeDownloadReady(): boolean {
+  const en = (window as Window & { QCCvLang?: string }).QCCvLang === "en";
+  const value = (id: string) => String((document.getElementById(id) as HTMLInputElement | null)?.value || "").trim();
+  const name = value("in-name");
+  const phone = value("in-phone");
+  const email = value("in-email");
+  const dummy = (window as any).QCDummy;
+  const sampleName = /^(נועה כהן|Noa Cohen|ישראל ישראלי|Israel Israeli)$/i.test(name);
+  const sampleContact = phoneDigits(phone) === "0500000000" || /^(noa\.cohen@email\.com|israel(\.israeli)?@example\.com|name@example\.com)$/i.test(email);
+  const hasContact = phoneDigits(phone).length >= 9 || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  if ((dummy?.active && !dummy?.dirty) || !name || !hasContact || sampleContact || (sampleName && !hasContact)) {
+    const message = en
+      ? "Add your full name and a real phone or email first — the example details will not be downloaded as yours."
+      : "מלאו קודם שם מלא וטלפון או אימייל אמיתיים — פרטי הדוגמה לא ירדו כאילו הם שלכם.";
+    showQuickCvToast(message);
+    const status = document.getElementById("download-status");
+    if (status) status.textContent = message;
+    try { (window as any).goStep?.(2); } catch {}
+    window.setTimeout(() => document.getElementById(!name ? "in-name" : "in-phone")?.focus(), 80);
+    return false;
+  }
+  return true;
+}
+
 function showFreeDownloadToast() {
   const en = (window as Window & { QCCvLang?: string }).QCCvLang === "en";
   let el = document.getElementById("qc-toast");
@@ -1221,16 +1257,22 @@ function showFreeDownloadToast() {
 }
 
 async function downloadFreePdfFlow() {
+  if (!assertFreeDownloadReady()) return;
   if ((window as any).QCPlaceholderWarn && !(window as any).QCPlaceholderWarn()) return;
-  const btn = document.getElementById("btn-download-free"); const btnM = document.getElementById("btn-download-free-mobile"); const btn2 = document.getElementById("btn-download-free-2");
-  if (btn?.disabled || btnM?.disabled || btn2?.disabled) {
-    showDownloadFeedback((window as any).QCCvLang === "en" ? "Your PDF is already being prepared — one moment." : "ה-PDF כבר בהכנה — רגע אחד.", false);
+  const freeButtons = ["btn-download-free", "btn-download-free-mobile", "btn-download-free-2", "btn-download-free-3", "btn-download-free-preview"]
+    .map((id) => document.getElementById(id) as HTMLButtonElement | null)
+    .filter(Boolean) as HTMLButtonElement[];
+  if ((window as any).__qcPdfBusy || freeButtons.some((btn) => btn.disabled)) {
+    showQuickCvToast((window as any).QCCvLang === "en" ? "Your PDF is already being prepared — one moment." : "ה-PDF כבר בהכנה — רגע אחד.");
     return;
   }
-  if (btn) btn.disabled = true; if (btnM) btnM.disabled = true; if (btn2) btn2.disabled = true;
+  freeButtons.forEach((btn) => { btn.disabled = true; });
   try {
     if ((window as any).QCLoadVendor) await (window as any).QCLoadVendor();
     const result = await exportHighResPdf({ download: false, free: true });
+    if ((result as any)?.coverFailed) {
+      showQuickCvToast((window as any).QCCvLang === "en" ? "The resume PDF is ready. The cover letter could not be added this time — try downloading it separately." : "קובץ קורות החיים מוכן. המכתב המקדים לא נוסף הפעם — אפשר להוריד אותו בנפרד.");
+    }
     if (!result?.blob || result.blob.size < 100) throw new Error("empty pdf");
     pendingPdf = { blob: result.blob, filename: result.filename };
     try { window.QCTrack?.("download_free_pdf"); } catch {}
@@ -1240,7 +1282,7 @@ async function downloadFreePdfFlow() {
   } catch (err) {
     if (err?.message !== "pdf-cancelled") showDownloadFeedback(pdfErrorMessage(err));
   } finally {
-    if (btn) btn.disabled = false; if (btnM) btnM.disabled = false; if (btn2) btn2.disabled = false;
+    freeButtons.forEach((btn) => { btn.disabled = false; });
   }
 }
 window.downloadFreePdf = downloadFreePdfFlow;
@@ -1252,7 +1294,7 @@ async function preparePendingPdf() {
   const filename = String(result?.filename || "QuickCV_Resume.pdf");
   if (!blob || blob.size < 100) throw new Error("empty pdf");
   pendingPdf = { blob, filename };
-  return pendingPdf;
+  return { ...pendingPdf, coverFailed: !!(result as any)?.coverFailed };
 }
 
 async function onPdfReadySave(e) {
@@ -1324,7 +1366,10 @@ async function sendPdfToWhatsApp(e) {
   if (status) status.textContent = qcT("waPreparing", "מכין לשליחה בוואטסאפ...");
 
   try {
-    await preparePendingPdf();
+    const prepared = await preparePendingPdf();
+    if ((prepared as any)?.coverFailed) {
+      showQuickCvToast((window as any).QCCvLang === "en" ? "The resume PDF is ready. The cover letter could not be added this time — try downloading it separately." : "קובץ קורות החיים מוכן. המכתב המקדים לא נוסף הפעם — אפשר להוריד אותו בנפרד.");
+    }
     if (isMobileClient()) {
       openPdfReadySheet();
       // Focus WhatsApp action visually by scrolling sheet into view
@@ -1416,12 +1461,23 @@ async function copyReferralLink(e) {
   }
 }
 
-function downloadCoverLetter(e) {
+async function downloadCoverLetter(e?) {
   e?.preventDefault?.();
-  if (!isUnlocked() || selectedPack !== "complete") { const st=document.getElementById("download-status"); if(st) st.textContent=qcT("coverLocked","המכתב המקדים נפתח להורדה אחרי התשלום."); return; }
-  window.QCCoverLetter?.download?.();
   const status = document.getElementById("download-status");
-  if (status) status.textContent = qcT("coverDownloaded", "המכתב המקדים ירד.");
+  if (!isUnlocked()) {
+    if (status) status.textContent = qcT("coverLocked", "המכתב המקדים נפתח להורדה אחרי התשלום.");
+    openCheckoutModal();
+    return;
+  }
+  try {
+    if ((window as any).QCLoadVendor) await (window as any).QCLoadVendor();
+    await window.QCCoverLetter?.download?.();
+    if (status) status.textContent = qcT("coverDownloaded", "המכתב המקדים ירד.");
+  } catch {
+    const message = (window as any).QCCvLang === "en" ? "The cover letter could not be created. Please try again." : "לא הצלחנו ליצור את המכתב המקדים. נסו שוב.";
+    if (status) status.textContent = message;
+    showQuickCvToast(message);
+  }
 }
 
 function onOrderBumpChange() {
@@ -1432,7 +1488,7 @@ async function runHighResExport() {
   const busyAt = Number(window.__qcPdfBusyAt || 0);
   const lockMs = isMobileClient() ? 45000 : 90000;
   if (window.__qcPdfBusy && busyAt && Date.now() - busyAt < lockMs) {
-    showDownloadFeedback(pdfErrorMessage(new Error("pdf-busy")), false);
+    showQuickCvToast(pdfErrorMessage(new Error("pdf-busy")));
     return;
   }
   const status = document.getElementById("download-status");
@@ -1636,8 +1692,13 @@ function downloadFormat(kind) {
     void runHighResExport();
     return;
   }
+  if ((window as any).__qcFormatBusy) {
+    showQuickCvToast((window as any).QCCvLang === "en" ? "Your file is already being prepared — one moment." : "הקובץ כבר בהכנה — רגע אחד.");
+    return;
+  }
   if (kind === "cover") {
-    downloadCoverLetter();
+    (window as any).__qcFormatBusy = true;
+    void downloadCoverLetter().finally(() => { (window as any).__qcFormatBusy = false; });
     return;
   }
   const run = window.QCExport?.[kind];
@@ -1647,14 +1708,17 @@ function downloadFormat(kind) {
     return;
   }
   if (status) status.textContent = qcT("preparingFile", "מכין קובץ...");
-  Promise.resolve(run()).then(
+  (window as any).__qcFormatBusy = true;
+  Promise.resolve((window as any).QCLoadVendor ? (window as any).QCLoadVendor() : null)
+    .then(() => run())
+    .then(
     () => {
       if (status) status.textContent = qcT("downloadStarted", "ההורדה התחילה.");
     },
     () => {
       showDownloadFeedback(qcT("downloadFailed", "ההורדה נכשלה. נסו שוב."));
     },
-  );
+  ).finally(() => { (window as any).__qcFormatBusy = false; });
 }
 
 function applyPackUi() {
@@ -1865,6 +1929,7 @@ function bind() {
     btn.addEventListener("click", dismissCheckout);
   });
   checkoutPhoneInput()?.addEventListener("input", () => {
+    checkoutPhoneEdited = true;
     window.clearTimeout(checkoutPhoneTimer);
     checkoutPhoneTimer = window.setTimeout(() => {
       const formPhone = document.getElementById("in-phone");
@@ -1889,18 +1954,7 @@ function bind() {
   document.getElementById("btn-open-bit")?.addEventListener("click", openBitApp);
   document.getElementById("btn-copy-bit")?.addEventListener("click", copyBitPhone);
   document.getElementById("btn-copy-paybox")?.addEventListener("click", copyPayboxNumber);
-  document.getElementById("btn-copy-bit-number")?.addEventListener("click", copyPayboxNumber);
-  document.getElementById("btn-show-qr")?.addEventListener("click", (e) => {
-    const modalEl = document.getElementById("payment-modal");
-    if (modalEl) modalEl.dataset.qrUser = "1";
-    const on = modalEl?.classList.toggle("show-qr");
-    const btn = e.currentTarget as HTMLElement;
-    btn?.setAttribute("aria-expanded", on ? "true" : "false");
-    const en = (window as Window & { QCCvLang?: string }).QCCvLang === "en";
-    if (btn) btn.textContent = on ? (en ? "Hide QR" : "הסתרת QR") : (en ? "Show QR" : "הצגת QR");
-    const wrap = document.querySelector(".pay-qr-wrap");
-    if (wrap instanceof HTMLElement) wrap.hidden = !on;
-  });
+  document.getElementById("btn-copy-bit-number")?.addEventListener("click", copyBitPhone);
   document.getElementById("btn-copy-order-code")?.addEventListener("click", (e) => {
     e?.preventDefault?.();
     const code = document.getElementById("manual-order-id")?.textContent?.trim() || document.getElementById("paybox-order-code")?.textContent?.trim() || "";
@@ -1920,7 +1974,6 @@ function bind() {
   document.getElementById("pdf-ready-sheet")?.addEventListener("click", (e) => {
     if (e.target === document.getElementById("pdf-ready-sheet")) closePdfReadySheet();
   });
-  document.getElementById("cover-letter-download")?.addEventListener("click", downloadCoverLetter);
   document.getElementById("btn-copy-referral")?.addEventListener("click", copyReferralLink);
   document.getElementById("btn-download-cv-pdf")?.addEventListener("click", (e) => {
     e.preventDefault();
@@ -1938,6 +1991,12 @@ function bind() {
   modal()?.addEventListener("click", (e) => {
     if (e.target === modal()) dismissCheckout(e);
   });
+  (window as any).__qcMainDownloadFreePdf = downloadFreePdfFlow;
+  (window as any).__qcMainReady = true;
+  const pendingAction = (window as any).__qcPendingAction;
+  (window as any).__qcPendingAction = null;
+  if (pendingAction === "payment") openCheckoutModal();
+  if (pendingAction === "free") void downloadFreePdfFlow();
 }
 
 function bootTemplates() {

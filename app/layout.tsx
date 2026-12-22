@@ -39,9 +39,13 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="he" dir="rtl" className={`${rubik.variable} ${frank.variable}`}>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: "(function(){try{var q=new URLSearchParams(location.search).get('lang');var l=(q==='en'||q==='he')?q:(localStorage.getItem('qc-lang')==='en'?'en':'he');document.documentElement.lang=l;document.documentElement.dir=l==='en'?'ltr':'rtl';document.documentElement.setAttribute('data-qc-lang',l);}catch(e){}})();" }} />
+      </head>
       <body className="seo-body">
         {children}
         <Analytics />
+        <script src="/lib/secondaryI18n.js?v=79" defer />
       </body>
     </html>
   );

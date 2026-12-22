@@ -169,9 +169,12 @@ function setSpinner(on) {
 
   const label =
     window.QCCvLang === "en" ? "Preparing PDF…" : "מכין PDF…";
-  const btnIds = ["btn-download-cv-pdf", "btn-download-pdf", "btn-download-pdf-mobile", "btn-sample-pdf-download", "btn-download-free", "btn-download-free-2", "btn-download-free-mobile", "btn-download-pdf-cl", "btn-download-pdf-preview", "btn-download-free-preview", "btn-sample-pdf-free"];
-  btnIds.forEach((id) => {
-    const btn = document.getElementById(id);
+  const btnIds = ["btn-download-cv-pdf", "btn-download-pdf", "btn-download-pdf-2", "btn-download-pdf-3", "btn-download-pdf-mobile", "btn-download-pdf-home", "btn-download-pdf-offer", "studio-pay-cta", "btn-sample-pdf-download", "btn-download-free", "btn-download-free-2", "btn-download-free-3", "btn-download-free-mobile", "btn-download-free-preview", "btn-sample-pdf-free", "cover-letter-download"];
+  const buttons = btnIds.map((id) => document.getElementById(id)).filter(Boolean);
+  document.querySelectorAll("[data-download]").forEach((btn) => {
+    if (!buttons.includes(btn)) buttons.push(btn);
+  });
+  buttons.forEach((btn) => {
     if (!(btn instanceof HTMLElement)) return;
     btn.toggleAttribute("disabled", busy);
     btn.setAttribute("aria-busy", busy ? "true" : "false");
@@ -1279,6 +1282,7 @@ function isSidebarStubSlice(canvas, y0, height) {
 function addCanvasPages(pdf, canvas, links, hostWidth, hostHeight, opts = {}) {
   const marginMm = opts.marginMm ?? 0;
   const startNewPage = !!opts.startNewPage;
+  const freeLabel = !!opts.freeLabel;
   const usableW = PAGE_W_MM - marginMm * 2;
   const usableH = PAGE_H_MM - marginMm * 2;
   const source = clampCanvasToPageBounds(canvas);
@@ -1287,9 +1291,44 @@ function addCanvasPages(pdf, canvas, links, hostWidth, hostHeight, opts = {}) {
   const sx = source.width / Math.max(1, hostWidth);
   const sy = source.height / Math.max(1, hostHeight);
 
+  const labelBandPx = freeLabel ? Math.round(12 * pxPerMm) : 0;
+  const contentPagePxH = Math.max(1, pagePxH - labelBandPx);
+  const withFreeLabel = (imgCanvas) => {
+    if (!freeLabel) return imgCanvas;
+    const out = document.createElement("canvas");
+    out.width = source.width;
+    out.height = pagePxH;
+    const ctx = out.getContext("2d");
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, out.width, out.height);
+    ctx.drawImage(imgCanvas, 0, 0, out.width, contentPagePxH);
+    ctx.save();
+    ctx.translate(out.width / 2, contentPagePxH / 2);
+    ctx.rotate(-18 * Math.PI / 180);
+    ctx.font = `900 ${Math.round(out.width * 0.082)}px Rubik, Arial, sans-serif`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillStyle = "rgba(4,120,87,.10)";
+    ctx.fillText("QuickCV", 0, 0);
+    ctx.restore();
+    ctx.fillStyle = "#047857";
+    ctx.fillRect(0, contentPagePxH, out.width, labelBandPx);
+    ctx.fillStyle = "#ffffff";
+    ctx.font = `800 ${Math.max(18, Math.round(labelBandPx * 0.42))}px Rubik, Arial, sans-serif`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.direction = window.QCCvLang === "en" ? "ltr" : "rtl";
+    ctx.fillText(
+      window.QCCvLang === "en" ? "Created with QuickCV  ·  www.quickcv.co.il" : "\u2067נוצר ב-\u2066QuickCV\u2069  ·  \u2066www.quickcv.co.il\u2069\u2069",
+      out.width / 2,
+      contentPagePxH + labelBandPx / 2,
+    );
+    return out;
+  };
   const pushJpeg = (imgCanvas, sliceMm, linkY0, linkY1) => {
+    const pageCanvas = withFreeLabel(imgCanvas);
     pdf.addImage(
-      imgCanvas.toDataURL("image/jpeg", 0.88),
+      pageCanvas.toDataURL("image/jpeg", 0.88),
       "JPEG",
       marginMm,
       marginMm,
@@ -1302,8 +1341,9 @@ function addCanvasPages(pdf, canvas, links, hostWidth, hostHeight, opts = {}) {
   };
 
   /* Single A4 sheet — skip blank-row scanning and extra canvas copies. */
-  if (!startNewPage && source.height <= pagePxH + 2) {
-    pushJpeg(source, Math.min(usableH, source.height / pxPerMm), 0, source.height);
+  if (source.height <= pagePxH + 2) {
+    if (startNewPage) pdf.addPage();
+    pushJpeg(source, usableH, 0, source.height);
     return;
   }
 
@@ -1313,18 +1353,18 @@ function addCanvasPages(pdf, canvas, links, hostWidth, hostHeight, opts = {}) {
 
   while (y < totalH - 1) {
     const remaining = totalH - y;
-    if (y > 0 && remaining < pagePxH * 0.1) break;
-    if (remaining < Math.max(10, pagePxH * 0.03) && isCanvasRegionBlank(source, y, remaining)) {
+    if (y > 0 && remaining < contentPagePxH * 0.1 && isCanvasRegionBlank(source, y, remaining)) break;
+    if (remaining < Math.max(10, contentPagePxH * 0.03) && isCanvasRegionBlank(source, y, remaining)) {
       break;
     }
     // Drop blank / sidebar-fragment continuation pages.
     if (y > 0 && (isCanvasRegionBlank(source, y, remaining) || isSidebarStubSlice(source, y, remaining))) {
       break;
     }
-    let next = Math.min(totalH, y + pagePxH);
+    let next = Math.min(totalH, y + contentPagePxH);
     if (next < totalH) {
-      next = findSplitY(source, next, y + Math.floor(pagePxH * 0.55));
-      if (totalH - next < pagePxH * 0.1) next = totalH;
+      next = findSplitY(source, next, y + Math.floor(contentPagePxH * 0.55));
+      if (totalH - next < contentPagePxH * 0.1) next = totalH;
     }
     const sliceH = Math.max(1, next - y);
     if (isCanvasRegionBlank(source, y, sliceH)) {
@@ -1341,7 +1381,7 @@ function addCanvasPages(pdf, canvas, links, hostWidth, hostHeight, opts = {}) {
 
     if (!first) pdf.addPage();
     first = false;
-    pushJpeg(slice, Math.min(usableH, sliceH / pxPerMm), y, y + sliceH);
+    pushJpeg(slice, usableH, y, y + sliceH);
     y += sliceH;
   }
 }
@@ -1498,8 +1538,13 @@ export async function exportHighResPdf(opts = {}) {
     if (lead) lead.textContent = window.QCCvLang === "en" ? "Taking longer than usual — you can close and try again." : "לוקח יותר מהרגיל — אפשר לסגור ולנסות שוב.";
   }, 12000);
   const hardLimit = setTimeout(() => {
-    if (window.__qcPdfBusy && window.__qcPdfGen === gen) setSpinner(false);
-  }, isMobileUa() ? 35000 : 60000);
+    if (window.__qcPdfBusy && window.__qcPdfGen === gen) {
+      const b = document.getElementById("pdf-spin-close");
+      if (b) b.classList.remove("hidden");
+      const lead = document.getElementById("pdf-spin-lead");
+      if (lead) lead.textContent = window.QCCvLang === "en" ? "Still preparing — you can close and try again." : "עדיין מכינים — אפשר לסגור ולנסות שוב.";
+    }
+  }, isMobileUa() ? 45000 : 75000);
   const host = prepareCaptureClone();
   if (!host) {
     clearTimeout(hardLimit);
@@ -1508,22 +1553,6 @@ export async function exportHighResPdf(opts = {}) {
   }
 
   try {
-    const addFreeLabel = (labelHost) => {
-      const sheetEl = labelHost.querySelector(".cv-print-sheet");
-      if (sheetEl) {
-        if (getComputedStyle(sheetEl).position === "static") sheetEl.style.position = "relative";
-        const en = window.QCCvLang === "en";
-        const diag = document.createElement("div");
-        diag.textContent = "QuickCV";
-        diag.style.cssText = "position:absolute;top:46%;left:50%;transform:translate(-50%,-50%) rotate(-18deg);font-size:64px;font-weight:900;letter-spacing:2px;color:rgba(4,120,87,.10);z-index:4;pointer-events:none;white-space:nowrap;font-family:Rubik,Arial,sans-serif";
-        sheetEl.appendChild(diag);
-        const tag = document.createElement("div");
-        tag.textContent = en ? "Created with QuickCV  ·  www.quickcv.co.il" : "נוצר ב-QuickCV  ·  www.quickcv.co.il";
-        tag.style.cssText = "position:absolute;bottom:0;left:0;right:0;text-align:center;font-size:14px;font-weight:800;letter-spacing:.02em;color:#fff;background:#047857;padding:11px 16px 12px;z-index:5;pointer-events:none;font-family:Rubik,Arial,sans-serif;direction:" + (en ? "ltr" : "rtl");
-        sheetEl.appendChild(tag);
-      }
-    };
-    if (free) addFreeLabel(host);
     await waitForCvFonts();
     await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
     fitCaptureToOnePage(host);
@@ -1539,7 +1568,6 @@ export async function exportHighResPdf(opts = {}) {
       cleanupCapture();
       const retryHost = prepareCaptureClone();
       if (!retryHost) throw firstErr;
-      if (free) addFreeLabel(retryHost);
       await waitForCvFonts();
       await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
       fitCaptureToOnePage(retryHost);
@@ -1564,20 +1592,25 @@ export async function exportHighResPdf(opts = {}) {
     });
     addCanvasPages(pdf, canvas, captured.links, captured.width, captured.height, {
       marginMm,
+      freeLabel: free,
     });
 
+    let coverFailed = false;
     if (typeof window.QCCoverLetter?.enabled === "function" && window.QCCoverLetter.enabled()) {
-      window.QCCoverLetter.render?.();
-      const letterHost = prepareCaptureClone("cl-target");
-      if (letterHost) {
-        if (free) addFreeLabel(letterHost);
+      try {
+        window.QCCoverLetter.render?.();
+        const letterHost = prepareCaptureClone("cl-target");
+        if (!letterHost) throw new Error("missing cover letter");
         const letterCap = await withTimeout(captureToCanvas(letterHost), 20000, "pdf-letter-timeout");
-        if (letterCap.canvas?.width) {
-          addCanvasPages(pdf, letterCap.canvas, letterCap.links, letterCap.width, letterCap.height, {
-            marginMm: 0,
-            startNewPage: true,
-          });
-        }
+        if (!letterCap.canvas?.width) throw new Error("empty cover letter");
+        addCanvasPages(pdf, letterCap.canvas, letterCap.links, letterCap.width, letterCap.height, {
+          marginMm: 0,
+          startNewPage: true,
+          freeLabel: free,
+        });
+      } catch (letterErr) {
+        if (window.__qcPdfGen !== gen) throw letterErr;
+        coverFailed = true;
       }
     }
 
@@ -1593,7 +1626,7 @@ export async function exportHighResPdf(opts = {}) {
     if (download) {
       await downloadPdfBlob(blob, filename, pdf);
     }
-    return { blob, filename };
+    return { blob, filename, coverFailed };
   } catch (err) {
     cleanupCapture();
     setSpinner(false);

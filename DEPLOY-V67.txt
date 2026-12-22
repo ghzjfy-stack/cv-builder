@@ -1,0 +1,5 @@
+QuickCV v67
+?lang wins over storage: head poll and draft restore no longer revert a ?lang=en/he URL to saved qc-lang; ?lang also persists to storage.
+EN home/studio mixed-Hebrew sweep (lib/v67.js, UI only, never CV preview/user fields): sample download, clean/no-label, choose-field + ready sentences, existing-resume check, FAQ, footer. HE: Field -> תחום.
+Version v67, cache-bust ?v=67.
+Deploy: full replacement of ghzjfy-stack/cv-builder main, preserve .env/secrets, delete zip+workflow. Do not pay/approve test orders.

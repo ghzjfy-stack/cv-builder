@@ -1,0 +1,10 @@
+QuickCV v73
+- No "WORK ניסיון" flash: lib/v73.js runs last, normalises every
+  experience heading to one full phrase (Work Experience /
+  ניסיון תעסוקתי), MutationObserver corrects mixed headings in
+  the same mutation batch before paint, EN load reveals only
+  after headings are clean on two consecutive checks.
+- Mobile logo verified: brand name was display:none under 380px
+  (app.css) + .truncate; v73.css always shows full QuickCV name,
+  actions shrink instead; fits 320px width budget.
+- cache-bust ?v=73

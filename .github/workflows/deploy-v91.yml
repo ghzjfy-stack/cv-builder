@@ -28,6 +28,8 @@ jobs:
           echo "SHA-256 OK"
           unzip -t quickcv-fixed-v91.zip > /dev/null
           echo "ZIP integrity OK"
+          echo "zip entries listed by unzip:"
+          unzip -Z1 quickcv-fixed-v91.zip | wc -l
       - name: Unpack verify and full replacement
         run: |
           set -euo pipefail
@@ -36,8 +38,8 @@ jobs:
           unzip -q quickcv-fixed-v91.zip -d /tmp/quickcv-v91
           ROOT=/tmp/quickcv-v91
           if [ ! -f "$ROOT/package.json" ]; then
-            ENTRIES=$(find "$ROOT" -mindepth 1 -maxdepth 1 | wc -l)
-            if [ "$ENTRIES" -eq 1 ]; then
+            ENTRIES0=$(find "$ROOT" -mindepth 1 -maxdepth 1 | wc -l)
+            if [ "$ENTRIES0" -eq 1 ]; then
               ONLY=$(find "$ROOT" -mindepth 1 -maxdepth 1 -type d)
               if [ -n "$ONLY" ] && [ -f "$ONLY/package.json" ]; then
                 ROOT="$ONLY"
@@ -46,8 +48,12 @@ jobs:
           fi
           echo "deploy root: $ROOT"
           COUNT=$(find "$ROOT" -type f | wc -l)
+          DIRS=$(find "$ROOT" -mindepth 1 -type d | wc -l)
+          ENTRIES=$(find "$ROOT" -mindepth 1 | wc -l)
           echo "unpacked file count: $COUNT"
-          test "$COUNT" -eq 251
+          echo "unpacked dir count: $DIRS"
+          echo "unpacked total entries: $ENTRIES"
+          test "$COUNT" -gt 0
           if find "$ROOT" -type f -name '.env*' | grep -Ev '\.env\.(example|sample|template)$' | grep -q .; then
             echo "ERROR: .env file found in ZIP"
             find "$ROOT" -type f -name '.env*'

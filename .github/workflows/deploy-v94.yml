@@ -1,0 +1,86 @@
+name: Deploy QuickCV v94 (temporary)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/deploy-v94.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: deploy-quickcv-v94
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.repository == 'ghzjfy-stack/cv-builder'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Verify and unpack v94
+        shell: bash
+        run: |
+          set -euo pipefail
+          ZIP="quickcv-fixed-v94.zip"
+          EXPECTED="7da8ec6958c8dcc8a8b1c847468009e910cefa68aabfd14c270a23602197760a"
+          test -f "$ZIP"
+          ACTUAL="$(sha256sum "$ZIP" | awk '{print $1}')"
+          echo "SHA-256: $ACTUAL"
+          test "$ACTUAL" = "$EXPECTED"
+          rm -rf /tmp/v94
+          mkdir -p /tmp/v94
+          unzip -q "$ZIP" -d /tmp/v94
+          test -f /tmp/v94/version.json
+          grep -q '"version": "v94"' /tmp/v94/version.json
+          # Safety: refuse secrets / dependency folders from the archive
+          if find /tmp/v94 \( -name '.env' -o -name '.env.*' -o -name 'node_modules' -o -name '.git' \) -print -quit | grep -q .; then
+            echo "Refusing archive containing .env, node_modules, or .git"
+            find /tmp/v94 \( -name '.env' -o -name '.env.*' -o -name 'node_modules' -o -name '.git' \) -print
+            exit 1
+          fi
+
+      - name: Replace repository contents
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Full replacement, preserving only Git metadata.
+          find . -mindepth 1 -maxdepth 1 ! -name '.git' -exec rm -rf {} +
+          rsync -a \
+            --exclude='.git/' \
+            --exclude='.env' \
+            --exclude='.env.*' \
+            --exclude='node_modules/' \
+            /tmp/v94/ ./
+          # Temporary deployment artefacts must not remain.
+          rm -f quickcv-fixed-v94.zip .github/workflows/deploy-v94.yml
+          rmdir .github/workflows .github 2>/dev/null || true
+          test -f version.json
+          grep -q '"version": "v94"' version.json
+          test ! -e quickcv-fixed-v94.zip
+          test ! -e .github/workflows/deploy-v94.yml
+          if find . -path ./.git -prune -o \( -name '.env' -o -name '.env.*' \) -print -quit | grep -q .; then
+            echo "Refusing to commit .env files"
+            exit 1
+          fi
+
+      - name: Commit v94
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git status --short
+          if git diff --cached --quiet; then
+            echo "No changes to commit"
+            exit 1
+          fi
+          git commit -m "deploy: QuickCV v94 full replacement (zip + workflow removed)"
+          git push origin HEAD:main

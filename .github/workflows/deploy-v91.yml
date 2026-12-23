@@ -1,0 +1,83 @@
+name: deploy-v91-temporary
+"on":
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/deploy-v91.yml"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: deploy-v91
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Verify ZIP SHA-256
+        run: |
+          set -euo pipefail
+          ls -la quickcv-fixed-v91.zip
+          ACTUAL=$(sha256sum quickcv-fixed-v91.zip | cut -d' ' -f1)
+          echo "actual sha256: $ACTUAL"
+          test "$ACTUAL" = "c723aff2a78de5aa72bba0b5d1603ed301cf85ddb7c596466c459d2323453439"
+          echo "SHA-256 OK"
+          unzip -t quickcv-fixed-v91.zip > /dev/null
+          echo "ZIP integrity OK"
+      - name: Unpack verify and full replacement
+        run: |
+          set -euo pipefail
+          rm -rf /tmp/quickcv-v91
+          mkdir -p /tmp/quickcv-v91
+          unzip -q quickcv-fixed-v91.zip -d /tmp/quickcv-v91
+          ROOT=/tmp/quickcv-v91
+          if [ ! -f "$ROOT/package.json" ]; then
+            ENTRIES=$(find "$ROOT" -mindepth 1 -maxdepth 1 | wc -l)
+            if [ "$ENTRIES" -eq 1 ]; then
+              ONLY=$(find "$ROOT" -mindepth 1 -maxdepth 1 -type d)
+              if [ -n "$ONLY" ] && [ -f "$ONLY/package.json" ]; then
+                ROOT="$ONLY"
+              fi
+            fi
+          fi
+          echo "deploy root: $ROOT"
+          COUNT=$(find "$ROOT" -type f | wc -l)
+          echo "unpacked file count: $COUNT"
+          test "$COUNT" -eq 251
+          if find "$ROOT" -type f -name '.env*' | grep -Ev '\.env\.(example|sample|template)$' | grep -q .; then
+            echo "ERROR: .env file found in ZIP"
+            find "$ROOT" -type f -name '.env*'
+            exit 1
+          fi
+          echo "no .env in ZIP"
+          VF=""
+          for p in "$ROOT/public/version.json" "$ROOT/version.json"; do
+            if [ -f "$p" ]; then VF="$p"; break; fi
+          done
+          test -n "$VF"
+          echo "version file: $VF"
+          cat "$VF"
+          grep -q 'v91' "$VF"
+          ls -la "$ROOT"
+          rsync -a --delete --exclude='.git/' --exclude='quickcv-fixed-v91.zip' --exclude='.github/workflows/deploy-v91.yml' "$ROOT"/ ./
+          rm -f quickcv-fixed-v91.zip .github/workflows/deploy-v91.yml
+          echo "git status after replacement:"
+          git status --short | head -100
+      - name: Commit and push replacement
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git status --short | head -100
+          if git diff --cached --quiet; then
+            echo "ERROR: no changes to commit"
+            exit 1
+          fi
+          git commit -m "deploy: quickcv v91 full replacement"
+          git push origin HEAD:main
+          echo "pushed: $(git rev-parse HEAD)"

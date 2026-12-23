@@ -21,6 +21,9 @@ jobs:
           ACTUAL="$(sha256sum "$ZIP" | awk '{print $1}')"
           echo "SHA256: $ACTUAL"
           test "$ACTUAL" = "$EXPECTED"
+          ENTRIES="$(unzip -Z1 "$ZIP" | wc -l)"
+          echo "ZIP_ENTRIES: $ENTRIES"
+          test "$ENTRIES" -eq 251
           rm -rf /tmp/quickcv-v97
           mkdir -p /tmp/quickcv-v97
           unzip -q "$ZIP" -d /tmp/quickcv-v97
@@ -43,7 +46,7 @@ jobs:
           done
           COUNT="$(find "$ROOT" -type f | wc -l)"
           echo "FILE_COUNT: $COUNT"
-          test "$COUNT" -eq 251
+          test "$COUNT" -eq 225
           rm -f .env
           rsync -a --delete --exclude='.git/' --exclude="$ZIP" --exclude='.github/workflows/deploy-v97.yml' --exclude='.env' "$ROOT/" ./
           rm -f "$ZIP" .env .github/workflows/deploy-v97.yml

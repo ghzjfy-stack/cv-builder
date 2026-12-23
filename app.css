@@ -8227,10 +8227,16 @@ img,video{max-width:100%}
         .pay-deeplink:active {
             transform: scale(0.98);
         }
-        .pay-deeplink-bit {
+        .pay-deeplink-paybox {
             background: #00c2c7;
             color: #0b1f3a;
             border-color: rgba(255, 255, 255, 0.18);
+        }
+        .pay-deeplink-bit {
+            background: #fff;
+            color: #0f172a;
+            border-color: rgba(255, 255, 255, 0.18);
+            margin-top: 0.5rem;
         }
         .qc-pay-toast {
             position: fixed;
@@ -9819,7 +9825,7 @@ img,video{max-width:100%}
 #payment-modal .pay-bit-block{gap:.55rem}
 #payment-modal .pay-qr-wrap{padding:.5rem .5rem .4rem}
 #payment-modal .pay-qr-wrap img{width:132px;height:132px}
-#payment-modal #paybox-manual{gap:.45rem!important;margin-top:.45rem!important;padding-top:.55rem!important}
+#payment-modal #paybox-manual{gap:.45rem!important;margin-top:0!important;padding-top:0!important;border-top:none!important}
 #payment-modal #btn-pay-paybox-direct{min-height:3rem;font-size:.95rem}
 #payment-modal #btn-paybox-paid{min-height:2.6rem;background:rgba(52,211,153,.16);border-color:rgba(52,211,153,.45)}
 #payment-modal #paybox-manual-hint{line-height:1.45!important;font-size:.72rem}
@@ -9832,8 +9838,8 @@ img,video{max-width:100%}
 @media (max-width:767px){
  #payment-modal .pay-show-qr{display:block;margin:0 auto;padding:.35rem 1rem;border-radius:999px;border:1px solid rgba(255,255,255,.3);background:transparent;color:#cbd5e1;font-size:.78rem;font-weight:800}
  #payment-modal.show-qr .pay-qr-wrap{display:block!important}
- #payment-modal #btn-open-bit{background:#34d399;color:#052e16;min-height:3.4rem;font-size:1.05rem}
- #payment-modal #btn-pay-paybox-direct{min-height:3.4rem;font-size:1.05rem}
+ #payment-modal #btn-open-bit{background:#fff;color:#0f172a;min-height:3.4rem;font-size:1.05rem}
+ #payment-modal #btn-pay-paybox-direct{background:#34d399;color:#052e16;min-height:3.4rem;font-size:1.05rem}
 }
 
 /* v53: pay button beside every free download */
@@ -10015,3 +10021,69 @@ html[lang="en"] .template-card-title,html[lang="en"] .template-card-sub{text-ali
 #payment-modal #paybox-number{display:inline-block;background:#fff;color:#020617;font-size:1.15rem;font-weight:900;padding:.25rem .6rem;border-radius:.5rem;line-height:1.3}
 #payment-modal .paybox-hint-line{display:block;max-width:100%}
 #payment-modal button.qc-copied{background:#059669!important;color:#fff!important;border-color:#34d399!important}
+
+/* v90: proportional mobile preview. Contact text/icons and classic header/job
+   spacing were fixed rem/px (Tailwind text-[11px], .95rem icons, pb-4/mb-5,
+   1rem job margin) while body type scales with --cv-scale (= user x sheet-width
+   x fit). On a 390px phone that made contact/summary ~4x the bullets and faked
+   one-page overflow. Scale them like the rest; at export scale (~1) sizes are
+   unchanged. Layout-specific icon sizes keep their design ratios. */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#cv-target .cv-contact-header,#cv-target .cv-contact-sidebar,
+#cv-target-page2 .cv-contact-header,#cv-target-page2 .cv-contact-sidebar,
+#qc-print-host .cv-print-sheet .cv-contact-header,#qc-print-host .cv-print-sheet .cv-contact-sidebar{
+    font-size:calc(0.72rem * var(--cv-scale));
+}
+#cv-target .cv-contact-ico,#cv-target-page2 .cv-contact-ico,
+#qc-print-host .cv-print-sheet .cv-contact-ico{
+    width:calc(0.95rem * var(--cv-scale));
+    height:calc(0.95rem * var(--cv-scale));
+}
+#cv-target.layout-premium .cv-contact-ico,#cv-target-page2.layout-premium .cv-contact-ico,
+#qc-print-host .cv-print-sheet.layout-premium .cv-contact-ico{
+    width:calc(0.9rem * var(--cv-scale));height:calc(0.9rem * var(--cv-scale));
+}
+#cv-target.layout-charcoal .cv-contact-ico,#cv-target-page2.layout-charcoal .cv-contact-ico,
+#qc-print-host .cv-print-sheet.layout-charcoal .cv-contact-ico{
+    width:calc(0.85rem * var(--cv-scale));height:calc(0.85rem * var(--cv-scale));
+}
+#cv-target.layout-navy .cv-contact-ico,#cv-target-page2.layout-navy .cv-contact-ico,
+#qc-print-host .cv-print-sheet.layout-navy .cv-contact-ico{
+    width:calc(1.28rem * var(--cv-scale));height:calc(1.28rem * var(--cv-scale));
+}
+#cv-target.layout-navy .cv-contact-ico svg,#cv-target-page2.layout-navy .cv-contact-ico svg,
+#qc-print-host .cv-print-sheet.layout-navy .cv-contact-ico svg{
+    width:calc(0.62rem * var(--cv-scale));height:calc(0.62rem * var(--cv-scale));
+}
+#cv-target.layout-cobalt .cv-contact-ico,#cv-target-page2.layout-cobalt .cv-contact-ico,
+#qc-print-host .cv-print-sheet.layout-cobalt .cv-contact-ico{
+    width:calc(1.25rem * var(--cv-scale));height:calc(1.25rem * var(--cv-scale));
+}
+#cv-target.layout-cobalt .cv-contact-ico svg,#cv-target-page2.layout-cobalt .cv-contact-ico svg,
+#qc-print-host .cv-print-sheet.layout-cobalt .cv-contact-ico svg{
+    width:calc(0.58rem * var(--cv-scale));height:calc(0.58rem * var(--cv-scale));
+}
+#cv-target.layout-azure .cv-contact-header .cv-contact-ico,
+#cv-target-page2.layout-azure .cv-contact-header .cv-contact-ico,
+#qc-print-host .cv-print-sheet.layout-azure .cv-contact-header .cv-contact-ico{
+    width:calc(0.82rem * var(--cv-scale));height:calc(0.82rem * var(--cv-scale));
+}
+#cv-target.layout-classic #cv-header,#cv-target-page2.layout-classic #cv-header,
+#qc-print-host .cv-print-sheet.layout-classic #cv-header{
+    padding-bottom:calc(1rem * var(--cv-scale));
+    margin-bottom:calc(1.25rem * var(--cv-scale));
+}
+#cv-target.layout-classic .cv-contact-header,#cv-target-page2.layout-classic .cv-contact-header,
+#qc-print-host .cv-print-sheet.layout-classic .cv-contact-header{
+    margin-top:calc(0.75rem * var(--cv-scale));
+    column-gap:calc(1rem * var(--cv-scale));
+    row-gap:calc(0.25rem * var(--cv-scale));
+}
+#cv-target.layout-classic .cv-job,#cv-target-page2.layout-classic .cv-job,
+#qc-print-host .cv-print-sheet.layout-classic .cv-job{
+    margin-bottom:calc(1rem * var(--cv-scale) * var(--space-fit, 1));
+}
+#cv-target .cv-skill-badge,#cv-target-page2 .cv-skill-badge,
+#qc-print-host .cv-print-sheet .cv-skill-badge{
+    padding:calc(0.22rem * var(--cv-scale)) calc(0.55rem * var(--cv-scale));
+}

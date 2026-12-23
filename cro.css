@@ -56,18 +56,25 @@ body.qc-studio-step-3 #cv-preview-page-2:not(.paid) #out-references {
     content: "End of page 1";
 }
 #cv-page-fit-msg {
+    /* v90: compact pill, not a full-width slab covering the sheet bottom. */
     position: absolute;
-    left: 1rem;
-    right: 1rem;
-    bottom: 0.85rem;
-    background: rgba(255, 251, 235, 0.95);
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+    width: max-content;
+    max-width: calc(100% - 1.5rem);
+    bottom: 0.6rem;
+    background: rgba(255, 251, 235, 0.96);
     color: #92400e;
-    font-size: 0.72rem;
+    font-size: 0.68rem;
+    line-height: 1.35;
     font-weight: 700;
     text-align: center;
-    padding: 0.45rem 0.65rem;
-    border-radius: 0.75rem;
+    padding: 0.35rem 0.6rem;
+    border-radius: 0.6rem;
     border: 1px solid #f59e0b;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
 }
 #cv-page-fit-banner {
     background: #fffbeb;

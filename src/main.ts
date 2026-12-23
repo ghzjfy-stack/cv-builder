@@ -1058,24 +1058,22 @@ function copyPayboxNumber(e) {
 
 function openPayboxDirect(e) {
   e?.preventDefault?.();
-  /* v88: PayBox app-link can render a white page in in-app browsers when
-     opened with window.open. Reliable primary action is copy-number;
-     the native anchor below remains as an optional direct-link attempt. */
-  copyPayboxNumber(e);
-  /* v89: copying the number must not renew the order. Only ensure an
-     order exists when there is no current code. */
+  /* PayBox is the primary option (Yonatan, 2026-12-23): the button opens
+     the QuickCV PayBox group link (fixed 10 NIS). The manual number-copy
+     hint stays visible below as fallback if the link does not open.
+     Only ensure an order exists when there is no current code, so the
+     order code is not renewed by this click. */
   if (!currentOrderCodeForHelp()) void proceedToPayment("paybox", { started: true });
-  setFeedback(qcT("payNumberCopied", "המספר הועתק. פתחו PayBox, שלמו 10 ש״ח למספר הזה, וכתבו בהערה את קוד ההזמנה."), true);
-  document.getElementById("paybox-manual-hint")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
-  return;
   const link = String(CHECKOUT.payboxPayUrl || "").trim();
   if (link) {
-    window.open(link, "_blank", "noopener");
-    void proceedToPayment("paybox", { started: true });
-    return;
+    const opened = window.open(link, "_blank", "noopener");
+    if (opened) {
+      setFeedback(qcT("payPayboxOpened", "נפתח PayBox. שלמו 10 ש״ח וכתבו את קוד ההזמנה, ואז חזרו לכאן ולחצו ״שילמתי״."), true);
+      return;
+    }
   }
-  /* No direct link configured yet: copy the number and point at the
-     manual instructions right below the button. */
+  /* Link missing or blocked: copy the number and point at the manual
+     instructions right below the button. */
   copyPayboxNumber(e);
   setFeedback(qcT("payNumberCopied", "המספר הועתק. שלמו 10 ש״ח ב-PayBox למספר הזה, וכתבו בהערה את קוד ההזמנה."), true);
   document.getElementById("paybox-manual-hint")?.scrollIntoView({ behavior: "smooth", block: "nearest" });

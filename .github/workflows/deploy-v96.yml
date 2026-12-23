@@ -24,6 +24,7 @@ jobs:
           rm -rf /tmp/quickcv-v96
           mkdir -p /tmp/quickcv-v96
           unzip -q "$ZIP" -d /tmp/quickcv-v96
+          chmod -R u+rwX /tmp/quickcv-v96
           ROOT="$(find /tmp/quickcv-v96 -name version.json -printf '%h\n' | head -n 1)"
           test -n "$ROOT"
           grep -q '"version"[[:space:]]*:[[:space:]]*"v96"' "$ROOT/version.json"

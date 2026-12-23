@@ -80,7 +80,9 @@ export default function TemplateCategoryPage({ params }: PageProps) {
   const url = absUrl(`/templates/${cat.slug}/`);
   const metaDescription = cat.description.replace(/PDF נקי\.?$/, "PDF.") + " הורדה חינם עם תווית QuickCV, או נקי ב-10 ש״ח.";
   const cta = builderPresetUrl(cat);
-  const related = listCategories().filter((item) => item.slug !== cat.slug).slice(0, 6);
+  const allCats = listCategories();
+  const catIndex = allCats.findIndex((item) => item.slug === cat.slug);
+  const related = Array.from({ length: 6 }, (_, i) => allCats[(catIndex + 1 + i) % allCats.length]);
   const skillChips = cat.skills.split(",").map((s) => s.trim()).filter(Boolean);
 
   return (
@@ -225,7 +227,7 @@ export default function TemplateCategoryPage({ params }: PageProps) {
 
         <footer className="seo-footer">
           <p><span data-lang-block="he">QuickCV · קורות חיים בעברית, בלי כאב ראש</span><span data-lang-block="en" hidden>QuickCV · Resumes in Hebrew and English, no headache</span></p>
-          <p className="seo-footer-links"><Link href="/"><span data-lang-block="he">חזרה לדף הבית</span><span data-lang-block="en" hidden>Back home</span></Link><Link href="/terms.html"><span data-lang-block="he">תקנון</span><span data-lang-block="en" hidden>Terms</span></Link><Link href="/privacy.html"><span data-lang-block="he">פרטיות</span><span data-lang-block="en" hidden>Privacy</span></Link><Link href="/refund.html"><span data-lang-block="he">החזר</span><span data-lang-block="en" hidden>Refunds</span></Link><Link href="/contact.html"><span data-lang-block="he">צור קשר</span><span data-lang-block="en" hidden>Contact</span></Link></p>
+          <p className="seo-footer-links"><Link href="/"><span data-lang-block="he">חזרה לדף הבית</span><span data-lang-block="en" hidden>Back home</span></Link><Link href="/cv-example"><span data-lang-block="he">דוגמה</span><span data-lang-block="en" hidden>Sample</span></Link><Link href="/terms.html"><span data-lang-block="he">תקנון</span><span data-lang-block="en" hidden>Terms</span></Link><Link href="/privacy.html"><span data-lang-block="he">פרטיות</span><span data-lang-block="en" hidden>Privacy</span></Link><Link href="/refund.html"><span data-lang-block="he">החזר</span><span data-lang-block="en" hidden>Refunds</span></Link><Link href="/contact.html"><span data-lang-block="he">צור קשר</span><span data-lang-block="en" hidden>Contact</span></Link></p>
         </footer>
       </div>
     </div>

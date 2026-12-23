@@ -74,6 +74,14 @@ export default function TemplatesIndexPage() {
             ))}
           </div>
         </section>
+        <section className="seo-section" data-lang-block="he">
+          <h2>דוגמאות מוכנות</h2>
+          <p><Link href="/cv-example">קורות חיים לדוגמה</Link> · <Link href="/cv-sales">קורות חיים למכירות</Link> · <Link href="/cv-tech">קורות חיים להייטק</Link> · <Link href="/cv-no-experience">קורות חיים ללא ניסיון</Link></p>
+        </section>
+        <section className="seo-section" data-lang-block="en" hidden>
+          <h2>Ready examples</h2>
+          <p><Link href="/cv-example?lang=en">Sample resume</Link> · <Link href="/cv-sales?lang=en">Sales resume</Link> · <Link href="/cv-tech?lang=en">Tech resume</Link> · <Link href="/cv-no-experience?lang=en">No-experience resume</Link></p>
+        </section>
         <footer className="seo-footer">
           <p><span data-lang-block="he">QuickCV · קורות חיים בעברית, בלי כאב ראש</span><span data-lang-block="en" hidden>QuickCV · Resumes in Hebrew and English, no headache</span></p>
           <span className="seo-footer-links"><Link href="/"><span data-lang-block="he">חזרה לדף הבית</span><span data-lang-block="en" hidden>Back home</span></Link><Link href="/terms.html"><span data-lang-block="he">תקנון</span><span data-lang-block="en" hidden>Terms</span></Link><Link href="/privacy.html"><span data-lang-block="he">פרטיות</span><span data-lang-block="en" hidden>Privacy</span></Link><Link href="/refund.html"><span data-lang-block="he">החזר</span><span data-lang-block="en" hidden>Refunds</span></Link><Link href="/contact.html"><span data-lang-block="he">צור קשר</span><span data-lang-block="en" hidden>Contact</span></Link></span>

@@ -46,7 +46,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="seo-body">
         {children}
         <Analytics />
-        <script src="/lib/secondaryI18n.js?v=96" defer />
+        <script src="/lib/secondaryI18n.js?v=97" defer />
       </body>
     </html>
   );

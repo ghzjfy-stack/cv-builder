@@ -1,9 +1,0 @@
-/* QuickCV v66: no language flash (body hidden only while pending, capped
-   900ms by head script), file inputs invisible to eye + AT, preview
-   languages keep order/direction, Word/PNG pair consistent. */
-html.qc-lang-pending body{visibility:hidden!important}
-input[type="file"]{position:absolute!important;width:1px!important;height:1px!important;opacity:0!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important;pointer-events:none!important}
-#out-languages,#sec-languages{text-align:start;unicode-bidi:plaintext}
-#out-languages bdi{unicode-bidi:isolate}
-#qc-word-png-group{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
-#qc-word-png-group button{min-height:3rem}

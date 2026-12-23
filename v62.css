@@ -1,7 +1,0 @@
-/* QuickCV v62: access banner not cramped (HE/EN), match steps */
-#studio-session-timer{display:inline-flex;flex-wrap:wrap;gap:.35rem .6rem;align-items:center;padding:.55rem .9rem;line-height:1.45;max-width:100%}
-.qc-hourglass-chip-text{display:inline-flex;flex-wrap:wrap;gap:.25rem .55rem;align-items:baseline}
-#studio-timer-label{white-space:normal}
-#studio-timer-value{white-space:nowrap}
-.qc-match-steps{margin:.5rem 0 .7rem;padding-inline-start:1.25rem;line-height:1.65}
-.qc-match-steps li{margin:.2rem 0}

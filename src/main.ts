@@ -53,6 +53,7 @@ let selectedPack: PackId = "basic";
 let manualOrderPoll = null;
 let activeManualOrderId = "";
 let checkoutInflight = null;
+let orderCodeReady = false; // v99: payment buttons stay disabled until a real code exists
 let checkoutPhoneTimer = 0;
 
 const WAIT_STATUS = "בודקים את התשלום, רגע…";
@@ -612,6 +613,7 @@ function setTransferWaiting(on, orderId, statusText, waiting = false) {
   if (idEl && orderId) idEl.textContent = orderId;
   const codeEl = document.getElementById("paybox-order-code");
   if (codeEl && orderId && orderId !== "…") codeEl.textContent = orderId;
+  if (/^CV-\d{4}$/i.test(String(orderId || ""))) setPayButtonsReady(true);
   updatePayHelpWaLink(orderId);
   showAutoVerifyStatus(statusText || payStartText());
   enableBitButton();
@@ -627,7 +629,7 @@ function setManualOrderUi(orderId, statusText, waiting = false) {
 
 function readCustomerName() {
   const el = document.getElementById("in-name");
-  return String(el && "value" in el ? el.value : "").replace(/\s+/g, " ").trim();
+  return String(el && "value" in el ? el.value : "").replace(/[\s\u00a0\u2000-\u200b]+/g, " ").trim();
 }
 
 async function startManualOrderPolling(orderId, options = {}) {
@@ -708,12 +710,25 @@ function resumePendingManualOrderIfNeeded() {
   void startManualOrderPolling(existing, { quiet: true, started: readPersistedManualOrderStarted() });
 }
 
+function setPayButtonsReady(ready) {
+  orderCodeReady = Boolean(ready);
+  for (const id of ["btn-open-bit", "btn-pay-paybox-direct", "btn-paybox-paid"]) {
+    const el = document.getElementById(id);
+    if (!el) continue;
+    if (orderCodeReady) {
+      el.removeAttribute("disabled");
+      el.removeAttribute("aria-disabled");
+      if (el instanceof HTMLElement) { el.style.pointerEvents = "auto"; el.style.opacity = ""; }
+    } else {
+      el.setAttribute("disabled", "");
+      el.setAttribute("aria-disabled", "true");
+      if (el instanceof HTMLElement) { el.style.pointerEvents = "none"; el.style.opacity = "0.55"; }
+    }
+  }
+}
+
 function enableBitButton() {
-  const bitBtn = document.getElementById("btn-open-bit");
-  if (!bitBtn) return;
-  bitBtn.removeAttribute("disabled");
-  bitBtn.removeAttribute("aria-disabled");
-  if (bitBtn instanceof HTMLElement) bitBtn.style.pointerEvents = "auto";
+  setPayButtonsReady(orderCodeReady);
 }
 
 function phoneDigits(raw) {
@@ -750,7 +765,7 @@ function applyMobilePayCopy() {
       const on = !!rootEl?.classList.contains("show-qr");
       const en = (window as Window & { QCCvLang?: string }).QCCvLang === "en";
       qrBtn.setAttribute("aria-expanded", on ? "true" : "false");
-      qrBtn.textContent = on ? (en ? "Hide QR" : "הסתרת QR") : (en ? "Show QR" : "הצגת QR");
+      qrBtn.textContent = on ? (en ? "Hide Bit QR" : "הסתרת QR לביט") : (en ? "Bit QR (from another device)" : "QR לביט (ממכשיר אחר)");
     }
   }
   const bit = document.getElementById("btn-open-bit");
@@ -815,6 +830,7 @@ function startCheckoutVerification(started = false) {
   }
   showPayStep();
   showAutoVerifyStatus();
+  if (!activeManualOrderId && !readPersistedManualOrderId()) setPayButtonsReady(false);
   const contact = syncCheckoutPhoneFromForm();
   if (phoneDigits(contact).length < 9) {
     setCheckoutPhoneFieldVisible(true);
@@ -875,6 +891,8 @@ async function proceedToPayment(method = "bit", opts = {}) {
       return { ok: true, order_id: existingId };
     }
     setFeedback("", false);
+    if (!existingId) setPayButtonsReady(false);
+    document.getElementById("btn-pay-retry")?.setAttribute("hidden", "");
     setTransferWaiting(true, existingId || (qcT("payOrderLoading","טוען קוד…")), opts.started ? waitStatusText() : payStartText(), Boolean(opts.started));
     showWaitStep();
     let created;
@@ -906,8 +924,19 @@ async function proceedToPayment(method = "bit", opts = {}) {
         ? qcT("orderOpenFail", "לא הצלחנו לפתוח הזמנה. נסו שוב.")
         : raw;
       setFeedback(message, false);
-      setTransferWaiting(true, "", payStartText());
+      setPayButtonsReady(false);
+      const idEl2 = document.getElementById("manual-order-id");
+      if (idEl2) idEl2.textContent = qcT("payOrderFailed", "לא נטען — נסו שוב");
+      const codeEl2 = document.getElementById("paybox-order-code");
+      if (codeEl2) codeEl2.textContent = "—";
+      setTransferWaiting(true, "", message);
       showPayStep();
+      const retryBtn = document.getElementById("btn-pay-retry");
+      if (retryBtn) {
+        retryBtn.textContent = qcT("payOrderRetry", "נסו שוב לטעון קוד");
+        retryBtn.removeAttribute("hidden");
+        retryBtn.onclick = () => { retryBtn.setAttribute("hidden", ""); void proceedToPayment(method, opts); };
+      }
       return null;
     }
     if (created.paid === true || isManualOrderApproved(created, created.order_id)) {
@@ -1058,6 +1087,7 @@ function copyPayboxNumber(e) {
 
 function openPayboxDirect(e) {
   e?.preventDefault?.();
+  if (!orderCodeReady) { setFeedback(qcT("payOrderLoading", "טוען קוד…"), false); return; }
   /* PayBox is the primary option (Yonatan, 2026-12-23): the button opens
      the QuickCV PayBox group link (fixed 10 NIS). The manual number-copy
      hint stays visible below as fallback if the link does not open.
@@ -1081,6 +1111,7 @@ function openPayboxDirect(e) {
 
 function payboxPaid(e) {
   e?.preventDefault?.();
+  if (!orderCodeReady) { setFeedback(qcT("payOrderLoading", "טוען קוד…"), false); return; }
   qcUserSaidPaid = true; (window as any).__qcUserSaidPaid = true;
   showAutoVerifyStatus(waitStatusText());
   void proceedToPayment("paybox", { started: true });

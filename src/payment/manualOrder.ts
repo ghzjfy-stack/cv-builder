@@ -67,6 +67,8 @@ export async function createManualOrderSession(input: {
       body: JSON.stringify(payload),
       // Survives same-tab navigation into the Bit app.
       keepalive: true,
+      // v99: never hang on 'טוען קוד…' — fail fast so the UI can offer retry.
+      signal: AbortSignal.timeout(9000),
     });
   let res;
   try {
@@ -117,6 +119,7 @@ export async function fetchManualOrderStatus(orderId: string): Promise<ManualOrd
     method: "GET",
     headers: { Accept: "application/json", ...(phone ? { "x-qc-phone": phone } : {}) },
     cache: "no-store",
+    signal: AbortSignal.timeout(6000),
   });
   let data: ManualOrderStatusResponse | null = null;
   try {
@@ -148,6 +151,7 @@ async function fetchSupabaseOrderStatus(orderId: string): Promise<ManualOrderSta
           Accept: "application/json",
         },
         cache: "no-store",
+        signal: AbortSignal.timeout(4000),
       },
     );
     if (!res.ok) return null;

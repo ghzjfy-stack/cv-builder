@@ -340,14 +340,11 @@ export function orderIdFromPayCallback(callbackData) {
 }
 
 async function writeOrderVerified(orderId, record) {
-  const key = orderKey(orderId);
-  await orderSet(key, record, ORDER_TTL_SEC());
-  const stored = await orderGet(key);
-  if (!stored || typeof stored !== "object" || stored.order_id !== orderId) {
-    // Local memory write is authoritative even if mirror read races.
-    return record;
-  }
-  return stored;
+  // v99: orderSet already writes memory+/tmp+KV; the extra verify read was
+  // a serial KV round-trip on the order-open path and its result was
+  // discarded on any mismatch anyway.
+  await orderSet(orderKey(orderId), record, ORDER_TTL_SEC());
+  return record;
 }
 
 export async function generateUniqueOrderId() {
@@ -589,7 +586,7 @@ export async function ensureTelegramWebhook() {
     const setRes = await fetch(`https://api.telegram.org/bot${cfg.token}/setWebhook`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      signal: AbortSignal.timeout(6000),
+      signal: AbortSignal.timeout(3000),
       body: JSON.stringify(payload),
     });
     const setBody = await setRes.json().catch(() => null);
@@ -607,11 +604,13 @@ export async function ensureTelegramWebhook() {
 
 export async function sendManualOrderTelegram(order) {
   const cfg = telegramConfig();
-  if (!cfg) return { sent: false, error: "not_configured" };
-  await ensureTelegramWebhook().catch(() => {});
+  if (!cfg) return { ok: false, error: "not_configured" };
+  // v99: heal runs in parallel with sendMessage instead of serially before
+  // it (was up to +6s on a cold instance, before the +8s send).
+  void ensureTelegramWebhook().catch(() => {});
 
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 8000);
+  const timer = setTimeout(() => controller.abort(), 6000);
   try {
     const res = await fetch(`https://api.telegram.org/bot${cfg.token}/sendMessage`, {
       method: "POST",
@@ -646,7 +645,8 @@ export async function sendManualOrderTelegram(order) {
     if (!payload?.ok) return { sent: false, error: "telegram_rejected" };
     const messageId = payload.result?.message_id;
     if (messageId != null) {
-      await updateManualOrder(order.order_id, { telegram_message_id: messageId });
+      // Dedupe bookkeeping only — never block the order response on it.
+      void updateManualOrder(order.order_id, { telegram_message_id: messageId }).catch(() => {});
     }
     return { sent: true, messageId };
   } catch (err) {

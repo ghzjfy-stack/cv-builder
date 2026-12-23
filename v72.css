@@ -1,0 +1,20 @@
+/* QuickCV v72 — logo never clipped on mobile; no language flash. */
+img.home-mark, img.studio-mark, .home-footer-logo img {
+  object-fit: contain !important;
+  flex: 0 0 auto !important;
+  max-width: none !important;
+  overflow: visible !important;
+}
+.home-nav, .home-brand, .studio-brand { overflow: visible !important; }
+html.qc-lang-pending { background: #0b1220; }
+html.qc-lang-pending body { visibility: hidden !important; }
+@media (max-width: 639px) {
+  .home-brand { flex: 0 0 auto !important; min-width: 0; }
+  .home-nav-actions { flex: 1 1 auto !important; min-width: 0; justify-content: flex-end; }
+  img.home-mark { width: 2rem !important; height: 2rem !important; }
+  img.studio-mark { width: 1.9rem !important; height: 1.9rem !important; }
+  .home-brand-name { overflow: visible !important; text-overflow: clip !important; }
+}
+@media (max-width: 380px) {
+  img.home-mark { width: 1.85rem !important; height: 1.85rem !important; }
+}

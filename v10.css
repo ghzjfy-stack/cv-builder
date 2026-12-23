@@ -1,0 +1,170 @@
+/* QuickCV v10: studio must never feel stuck.
+   Root cause (measured 1366x768): header 176 + social strip 84 + progress
+   panel 293 = 553px of fixed chrome, leaving a 170px form slice.
+   On 320x568 the form slice was 20px. Fix: slim header, drop the redundant
+   social strip, and let the progress panel live INSIDE the scrolling form
+   column (lib/v4.js moves it there) so the workspace gets the height. */
+
+/* --- workspace gets the height --- */
+body.on-studio #studio-view:not([hidden]){height:100dvh;max-height:100dvh}
+body.on-studio .studio-social{display:none!important}
+body.on-studio .studio-workspace{flex:1 1 auto;min-height:0}
+/* Fallback if JS relocation has not run yet: never let the panel eat the form */
+#studio-view>.v4-panel{flex:0 1 auto;min-height:0;max-height:38dvh;overflow-y:auto}
+/* Relocated progress panel: full width of the form column, scrolls away */
+#studio-form-column>#v4-progress-panel{order:0!important;width:100%!important;max-width:none!important;margin:0 0 .25rem!important}
+
+/* --- slim studio header (promo + toolbar in ~104px desktop) --- */
+body.on-studio .studio-header{flex:0 0 auto}
+body.on-studio .studio-header .studio-promo{padding:.3rem 0}
+body.on-studio .studio-promo-inner{flex-wrap:nowrap;gap:.35rem .7rem;padding:.15rem .9rem}
+body.on-studio .studio-promo-badge,
+body.on-studio .studio-promo-bit,
+body.on-studio .studio-header .studio-promo #studio-pay-guarantee{display:none!important}
+body.on-studio .studio-promo-title{font-size:.82rem;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.on-studio .studio-header .studio-pay{min-height:2.15rem;padding:.35rem .9rem;font-size:.8rem;flex:0 0 auto}
+body.on-studio .studio-header .studio-toolbar{min-height:0;padding-top:.35rem;padding-bottom:.35rem}
+body.on-studio .studio-mark{width:32px;height:32px}
+body.on-studio .studio-header .step-btn{min-height:2.15rem}
+
+/* --- visible, usable scrollbars on the two studio scrollports --- */
+#studio-form-column,
+#preview-column .cv-preview-stack{
+  scrollbar-width:thin;
+  scrollbar-color:rgba(148,163,184,.65) rgba(15,23,42,.35);
+  scrollbar-gutter:stable;
+  touch-action:pan-y;
+  overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;
+}
+#studio-form-column::-webkit-scrollbar,
+#preview-column .cv-preview-stack::-webkit-scrollbar{width:10px}
+#studio-form-column::-webkit-scrollbar-track,
+#preview-column .cv-preview-stack::-webkit-scrollbar-track{background:rgba(15,23,42,.35);border-radius:99px}
+#studio-form-column::-webkit-scrollbar-thumb,
+#preview-column .cv-preview-stack::-webkit-scrollbar-thumb{background:rgba(148,163,184,.65);border-radius:99px;border:2px solid #0b1220}
+#studio-form-column::-webkit-scrollbar-thumb:hover{background:rgba(203,213,225,.85)}
+
+/* --- mobile: compact chrome, form clear of the bottom dock --- */
+@media(max-width:1023px){
+  body.on-studio .studio-header .studio-promo{padding:.2rem 0}
+  body.on-studio .studio-promo-inner{padding:.1rem .5rem;gap:.3rem .45rem;flex-wrap:nowrap}
+  /* v42: one clean banner line on mobile, no wrap, no duplication */
+  body.on-studio .studio-promo-title{font-size:clamp(.62rem,3.2vw,.72rem);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  body.on-studio .studio-header .studio-pay{min-height:2rem;font-size:.7rem;padding:.3rem .6rem;white-space:nowrap;flex:0 0 auto}
+  body.on-studio .studio-header .studio-toolbar{padding-top:.25rem;padding-bottom:.3rem;gap:.2rem .4rem}
+  body.on-studio .studio-mark{width:28px;height:28px}
+  /* dock is fixed; last fields must scroll fully above it */
+  html.qc-narrow #studio-form-column,
+  #studio-form-column{padding-bottom:calc(7rem + env(safe-area-inset-bottom,0px))!important}
+  #studio-view>.v4-panel{max-height:30dvh}
+}
+
+/* --- short screens (small laptop / landscape phone): chrome shrinks more --- */
+@media(max-height:760px){
+  /* v36: price bar stays visible even on short phone screens, just slimmer */
+  body.on-studio .studio-header .studio-promo{padding:.1rem 0}
+  body.on-studio .studio-promo-title{font-size:.68rem}
+  body.on-studio .studio-header .studio-pay{min-height:1.8rem;font-size:.68rem;padding:.2rem .55rem}
+  body.on-studio .studio-header .studio-toolbar{padding-top:.25rem;padding-bottom:.25rem}
+  #studio-view>.v4-panel{max-height:26dvh}
+}
+
+/* --- ATS / progress panel: compact, clear, sticky on desktop --- */
+#v4-progress-panel{padding:.7rem .9rem;border-radius:14px}
+#v4-progress-panel h3{font-size:.92rem;margin:0}
+#v4-progress-panel .v4-row{gap:.35rem .6rem}
+#v4-progress-label{font-weight:800;color:#6ee7b7;font-variant-numeric:tabular-nums}
+#v4-saved{font-size:.75rem;color:#94a3b8}
+#v4-progress-panel .v4-progress{height:8px;margin:.45rem 0!important}
+#v4-progress-panel .v4-progress i{transition:width .5s cubic-bezier(.22,1,.36,1)}
+#v4-ats-score{font-size:1.2rem;font-weight:800;font-variant-numeric:tabular-nums;color:#fbbf24;display:inline-block;min-width:3.2ch;text-align:center}
+#v4-progress-panel[data-tier="good"] #v4-ats-score{color:#86efac}
+#v4-progress-panel[data-tier="great"] #v4-ats-score{color:#34d399}
+#v4-progress-panel[data-tier="low"] #v4-ats-score{color:#7dd3fc}
+#v4-progress-panel[data-tier="warn"] #v4-ats-score{color:#5eead4}
+#v4-ats-tips{font-size:.85rem;line-height:1.45;color:#cbd5e1}
+#v4-ats-tips b{color:#fff}
+#v4-progress-panel .v4-checks{display:flex;flex-wrap:wrap;gap:.25rem .9rem;margin-top:.45rem;font-size:.82rem;color:#94a3b8}
+#v4-progress-panel .v4-checks .ok{color:#6ee7b7;font-weight:700}
+#v4-progress-panel .v4-chip{min-height:38px;padding:.35rem .75rem;font-size:.82rem}
+#v4-progress-panel .v4-row:last-child{margin-top:.55rem!important;font-size:.85rem}
+#v4-progress-panel.v4-bump{animation:v4Bump .45s ease}
+@keyframes v4Bump{0%{box-shadow:0 0 0 0 rgba(52,211,153,.45)}100%{box-shadow:0 0 0 14px rgba(52,211,153,0)}}
+@media(min-width:1024px){
+  #studio-form-column>#v4-progress-panel{position:sticky;top:0;z-index:25;box-shadow:0 10px 24px rgba(2,6,23,.45)}
+}
+@media(prefers-reduced-motion:reduce){
+  #v4-progress-panel.v4-bump{animation:none}
+  #v4-progress-panel .v4-progress i{transition:none}
+}
+/* Studio chrome layout must not depend on the Tailwind CDN being alive */
+body.on-studio .studio-promo-inner{display:flex;align-items:center;justify-content:center}
+body.on-studio .studio-header .studio-toolbar{display:flex;align-items:center;justify-content:space-between;gap:.75rem;flex-wrap:wrap;max-width:80rem;margin:0 auto;padding-inline:1rem}
+body.on-studio .studio-brand{display:flex;align-items:center;gap:.6rem;background:none;border:0;color:inherit;cursor:pointer;text-align:right}
+body.on-studio .studio-header nav{display:flex;align-items:center;justify-content:center;gap:.35rem}
+body.on-studio .studio-header .lang-switch{display:inline-flex;gap:.3rem;align-items:center}
+@media(max-width:1023px){
+  body.on-studio .studio-header .studio-toolbar{display:grid;grid-template-columns:auto 1fr;grid-template-areas:"brand actions" "steps steps"}
+  body.on-studio .studio-brand{grid-area:brand}
+  body.on-studio .studio-header nav{grid-area:steps}
+  body.on-studio .studio-header .studio-toolbar>div:last-child{grid-area:actions;justify-self:end;display:flex;align-items:center;gap:.4rem}
+}
+
+/* v13: friendly professional preview stage (container only, PDF untouched) */
+#preview-column{background:radial-gradient(circle at 1px 1px,rgba(148,163,184,.22) 1px,transparent 0) 0 0/22px 22px,#0b1220;border-radius:20px}
+#preview-column #cv-target,#preview-column #cv-target-page2{box-shadow:0 24px 60px rgba(0,0,0,.45),0 4px 14px rgba(0,0,0,.35);border-radius:6px;overflow:hidden}
+#preview-column .cv-preview-stack{scrollbar-width:thin;scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){#preview-column .cv-preview-stack{scroll-behavior:auto}}
+
+/* v14: languages quick-add + empty state */
+.lang-quick{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center;margin:.55rem 0 .15rem}
+.lang-quick-label{font-size:.72rem;font-weight:800;color:#94a3b8}
+.lang-quick-chip{min-height:2.25rem;padding:.35rem .7rem;border-radius:999px;border:1px solid #475569;background:#0f172a;color:#e2e8f0;font-size:.78rem;font-weight:700;cursor:pointer}
+.lang-quick-chip:hover{border-color:#00E5FF;color:#fff}
+.lang-quick-chip.is-active{background:#064e3b;border-color:#10b981;color:#d1fae5}
+.lang-quick-chip.is-selected{border-color:#00E5FF;color:#fff;box-shadow:0 0 0 1px #00E5FF inset}
+.lang-quick-level-label{flex-basis:100%;margin-top:.15rem}
+.lang-empty{margin:.35rem 0 0;padding:.65rem .8rem;border:1px dashed #475569;border-radius:.7rem;color:#94a3b8;font-size:.8rem;text-align:center}
+.lang-pick-title{letter-spacing:.01em}
+/* v42 compact chips: small, wrap 2-3+ per row, never full-width pills.
+   Same style for language + skill quick chips. Manual selects sit below
+   the chips, smaller and secondary. */
+.lang-quick{gap:.35rem;margin:.1rem 0 .35rem}
+.lang-quick-label{flex-basis:100%}
+.lang-quick-chip,.skill-quick-chip{flex:0 1 auto;width:auto;min-height:2rem;padding:.25rem .6rem;font-size:.78rem;line-height:1.2}
+#lang-picker .lang-picker-controls{margin-top:.45rem;gap:.45rem}
+#lang-picker .qc-combo-btn{min-height:2.35rem;padding-block:.35rem;font-size:.8rem}
+#lang-picker #lang-pick-add{min-height:2.35rem;padding:.35rem .8rem;font-size:.8rem}
+.lang-pick-row{padding:.3rem .45rem}
+.lang-pick-row .lang-row-level-btn{min-width:8.5rem}
+.lang-pick-remove{width:2rem;height:2rem;min-width:2rem;font-size:1.1rem}
+@media (max-width:420px){
+  .lang-quick-chip,.skill-quick-chip{flex:0 1 auto}
+  #lang-picker .lang-picker-controls{flex-wrap:nowrap;gap:.4rem}
+  .skill-picker-controls{flex-wrap:nowrap}
+  #skill-pick-add{width:auto;min-height:2.35rem;padding:.35rem .8rem}
+  #skill-pick-input{min-height:2.35rem}
+}
+
+/* v45: calmer skills/languages — manual language row behind a toggle */
+#lang-manual-controls[hidden]{display:none!important}
+.lang-manual-toggle{margin-top:.45rem;padding:.25rem .1rem;background:none;border:0;color:#7dd3fc;font-size:.8rem;font-weight:700;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.lang-manual-toggle:hover{color:#bae6fd}
+#lang-picker .lang-pick-list{margin-top:.35rem}
+#skill-picker .field-tip{margin-top:.1rem}
+
+/* v46: recommendations editor */
+.ref-editor{display:grid;gap:.6rem}
+.ref-card{border:1px solid #334155;border-radius:.8rem;padding:.6rem;display:grid;grid-template-columns:1fr 1fr;gap:.45rem;background:rgba(15,23,42,.55)}
+.ref-card-head{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;font-size:.78rem;font-weight:800;color:#94a3b8}
+.ref-remove{background:none;border:0;color:#fca5a5;font-size:.78rem;font-weight:700;cursor:pointer;padding:.2rem .3rem}
+.ref-remove:hover{color:#fecaca}
+.ref-input{min-height:2.35rem;padding:.45rem .65rem;font-size:.85rem;border-radius:.6rem;border:1px solid #475569;background:#0f172a;color:#f8fafc;min-width:0}
+.ref-actions{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.55rem}
+.ref-btn{min-height:2.35rem;padding:.4rem .8rem;border-radius:999px;border:1px solid #475569;background:#0f172a;color:#e2e8f0;font-size:.8rem;font-weight:700;cursor:pointer}
+.ref-btn:hover{border-color:#00E5FF;color:#fff}
+.ref-btn-add{border-color:#0284c7;background:#0284c7;color:#fff}
+.ref-btn-add:hover{background:#0369a1}
+.ref-btn.is-active{background:#064e3b;border-color:#10b981;color:#d1fae5}
+@media (max-width:420px){.ref-card{grid-template-columns:1fr}}

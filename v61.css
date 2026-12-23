@@ -1,0 +1,8 @@
+/* QuickCV v61 residuals */
+.template-card-meta{display:flex;flex-direction:column;gap:.18rem}
+.template-card-title,.template-card-sub{display:block}
+.home-layout>span:last-child{display:flex;flex-wrap:wrap;gap:.35rem;align-items:center}
+.home-layout .ats-badge{margin:0}
+#studio-session-timer{display:inline-flex;gap:.45rem;align-items:center}
+#studio-timer-value{white-space:nowrap}
+.qc-match-steps li{margin:.15rem 0}

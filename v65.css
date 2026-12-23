@@ -1,0 +1,6 @@
+/* QuickCV v65: native file control never shows English browser chrome;
+   the Hebrew button + status are the visible UI in both languages. */
+.photo-upload-input{position:absolute!important;width:1px!important;height:1px!important;opacity:0!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
+#photo-file-status{unicode-bidi:plaintext}
+html[lang="he"] #photo-file-status,html[lang="he"] #btn-photo-pick{direction:rtl}
+html[lang="en"] #photo-file-status,html[lang="en"] #btn-photo-pick{direction:ltr}

@@ -1,0 +1,62 @@
+name: Deploy QuickCV v98
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/deploy-v98.yml'
+
+concurrency:
+  group: deploy-quickcv-v98
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Verify and unpack v98 package
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -f quickcv-fixed-v98.zip
+          echo "0a3763c79c08ee13c717f63ab2221972df846abcf1ba676724a56eca2440a358  quickcv-fixed-v98.zip" | sha256sum -c -
+          entries=$(zipinfo -1 quickcv-fixed-v98.zip | wc -l)
+          files=$(unzip -Z1 quickcv-fixed-v98.zip | grep -vc '/$' || true)
+          echo "ZIP entries: $entries"
+          echo "ZIP files: $files"
+          test "$entries" -gt 0
+          test "$files" -gt 0
+          if unzip -Z1 quickcv-fixed-v98.zip | grep -Eq '(^|/)\.env$'; then
+            echo "Refusing package containing .env" >&2
+            exit 1
+          fi
+          rm -rf /tmp/quickcv-v98
+          mkdir -p /tmp/quickcv-v98
+          unzip -q quickcv-fixed-v98.zip -d /tmp/quickcv-v98
+          test -f /tmp/quickcv-v98/public/version.json
+          grep -Eq '"version"[[:space:]]*:[[:space:]]*"v98"' /tmp/quickcv-v98/public/version.json
+          test -d /tmp/quickcv-v98/app
+          test -d /tmp/quickcv-v98/api
+          test -d /tmp/quickcv-v98/public
+          test -d /tmp/quickcv-v98/src
+          if find /tmp/quickcv-v98 -name '.env' -print -quit | grep -q .; then
+            echo "Refusing package containing .env" >&2
+            exit 1
+          fi
+          rsync -a --delete --exclude '.git/' --exclude '.github/workflows/deploy-v98.yml' --exclude 'quickcv-fixed-v98.zip' /tmp/quickcv-v98/ ./
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git rm -f --ignore-unmatch quickcv-fixed-v98.zip .github/workflows/deploy-v98.yml
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No deployment changes to commit" >&2
+            exit 1
+          fi
+          git commit -m "deploy: QuickCV v98"
+          git push origin HEAD:main

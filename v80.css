@@ -146,3 +146,6 @@ body.on-studio.qc-studio-step-3 #job-match-panel {
 @media (max-width: 300px) {
   .home-brand-name { display: none !important; }
 }
+/* v98: compact toast above mobile dock, must not cover fields */
+.qc-toast{inset-inline:.75rem!important;bottom:calc(5.75rem + env(safe-area-inset-bottom,0px))!important;max-width:min(92vw,420px)!important;font-size:.92rem!important;line-height:1.35!important;padding:.65rem .9rem!important;border-radius:12px!important}
+@media(max-width:767px){.qc-toast{font-size:.9rem!important;padding:.6rem .85rem!important}}

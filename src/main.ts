@@ -1290,13 +1290,13 @@ function assertFreeDownloadReady(): boolean {
   const hasContact = phoneDigits(phone).length >= 9 || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
   if ((dummy?.active && !dummy?.dirty) || !name || !hasContact || sampleContact || (sampleName && !hasContact)) {
     const message = en
-      ? "Add your full name and a real phone or email first — the example details will not be downloaded as yours."
-      : "מלאו קודם שם מלא וטלפון או אימייל אמיתיים — פרטי הדוגמה לא ירדו כאילו הם שלכם.";
+      ? "Add your full name and phone or email"
+      : "מלאו שם מלא וטלפון או אימייל";
     showQuickCvToast(message);
     const status = document.getElementById("download-status");
     if (status) status.textContent = message;
     try { (window as any).goStep?.(2); } catch {}
-    window.setTimeout(() => document.getElementById(!name ? "in-name" : "in-phone")?.focus(), 80);
+    window.setTimeout(() => { const f=document.getElementById(!name ? "in-name" : "in-phone"); f?.scrollIntoView({block:"center",behavior:"smooth"}); f?.focus({preventScroll:true}); }, 80);
     return false;
   }
   return true;

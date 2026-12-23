@@ -1,0 +1,96 @@
+name: Deploy v93 (temporary)
+
+on:
+  push:
+    branches: [main]
+    paths: [".github/workflows/deploy-v93.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: deploy-v93
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Verify and unpack v93
+        shell: bash
+        run: |
+          set -euo pipefail
+          ZIP=quickcv-fixed-v93.zip
+          EXPECTED=20f2cbbfdf5411c901cc0e8fce10c03f1f83a266793e4e94ebe4653610fc3405
+          test -f "$ZIP"
+          ACTUAL=$(sha256sum "$ZIP" | awk '{print $1}')
+          echo "SHA-256: $ACTUAL"
+          test "$ACTUAL" = "$EXPECTED"
+          unzip -Z1 "$ZIP" > /tmp/v93-entries.txt
+          cat /tmp/v93-entries.txt
+          COUNT=$(wc -l < /tmp/v93-entries.txt)
+          echo "ZIP entries: $COUNT"
+          test "$COUNT" -gt 100
+          if grep -Eq '(^|/)\.env$' /tmp/v93-entries.txt; then
+            echo ".env found in ZIP"
+            exit 1
+          fi
+          rm -rf /tmp/v93 && mkdir -p /tmp/v93
+          unzip -q "$ZIP" -d /tmp/v93
+          SRC=/tmp/v93
+          ENTRIES=$(find "$SRC" -mindepth 1 -maxdepth 1 | wc -l)
+          if [ "$ENTRIES" -eq 1 ]; then
+            ONLY=$(find "$SRC" -mindepth 1 -maxdepth 1 -type d -print -quit)
+            if [ -n "$ONLY" ] && [ -f "$ONLY/package.json" ]; then
+              SRC="$ONLY"
+            fi
+          fi
+          echo "Source root: $SRC"
+          test -f "$SRC/package.json"
+          if [ -f "$SRC/public/version.json" ]; then
+            cat "$SRC/public/version.json"
+            grep -q 'v93' "$SRC/public/version.json"
+          fi
+          if [ -f "$SRC/version.json" ]; then
+            cat "$SRC/version.json"
+            grep -q 'v93' "$SRC/version.json"
+          fi
+          test -f "$SRC/public/version.json" -o -f "$SRC/version.json"
+          echo "$SRC" > /tmp/v93-src.txt
+
+      - name: Replace repository contents with v93
+        shell: bash
+        run: |
+          set -euo pipefail
+          SRC=$(cat /tmp/v93-src.txt)
+          mkdir -p /tmp/preserve
+          git ls-files --others --ignored --exclude-standard -- .env '.env.*' > /tmp/preserve-list.txt || true
+          while IFS= read -r f; do
+            [ -n "$f" ] || continue
+            mkdir -p "/tmp/preserve/$(dirname "$f")"
+            cp -a "$f" "/tmp/preserve/$f"
+          done < /tmp/preserve-list.txt
+          rsync -a --delete \
+            --exclude='.git/' \
+            --exclude='.github/workflows/deploy-v93.yml' \
+            --exclude='quickcv-fixed-v93.zip' \
+            --exclude='.env' --exclude='.env.*' \
+            "$SRC"/ ./
+          if [ -d /tmp/preserve ]; then
+            cp -a /tmp/preserve/. ./ 2>/dev/null || true
+          fi
+          rm -f quickcv-fixed-v93.zip .github/workflows/deploy-v93.yml
+          rmdir .github/workflows .github 2>/dev/null || true
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git status --short
+          if git diff --cached --quiet; then
+            echo "No changes"
+            exit 1
+          fi
+          git commit -m "deploy: QuickCV v93 full replacement (zip + workflow removed)"
+          git push origin HEAD:main

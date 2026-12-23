@@ -1,0 +1,47 @@
+name: Deploy QuickCV v96
+on:
+  push:
+    paths:
+      - '.github/workflows/deploy-v96.yml'
+permissions:
+  contents: write
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Verify and unpack v96
+        shell: bash
+        run: |
+          set -euo pipefail
+          ZIP='quickcv-fixed-v96.zip'
+          EXPECTED='882ab49d003101ad015bc76174f5496e11af564b779a94a2fb574d279531ecf2'
+          ACTUAL="$(sha256sum "$ZIP" | awk '{print $1}')"
+          echo "SHA256: $ACTUAL"
+          test "$ACTUAL" = "$EXPECTED"
+          rm -rf /tmp/quickcv-v96
+          mkdir -p /tmp/quickcv-v96
+          unzip -q "$ZIP" -d /tmp/quickcv-v96
+          chmod -R u+rwX /tmp/quickcv-v96
+          if [ -f /tmp/quickcv-v96/version.json ]; then
+            ROOT=/tmp/quickcv-v96
+          else
+            ROOT="$(find /tmp/quickcv-v96 -mindepth 2 -maxdepth 2 -name version.json -printf '%h\n' | head -n 1)"
+          fi
+          echo "ROOT: $ROOT"
+          test -n "$ROOT"
+          grep -q '"version"[[:space:]]*:[[:space:]]*"v96"' "$ROOT/version.json"
+          test ! -e "$ROOT/.env"
+          test -f "$ROOT/index.html"
+          test "$(find "$ROOT" -type f | wc -l)" -gt 50
+          rm -f .env
+          rsync -a --delete --exclude='.git/' --exclude="$ZIP" --exclude='.github/workflows/deploy-v96.yml' --exclude='.env' "$ROOT/" ./
+          rm -f "$ZIP" .env .github/workflows/deploy-v96.yml
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git diff --cached --stat
+          git commit -m 'deploy: QuickCV v96'
+          git push origin HEAD:main

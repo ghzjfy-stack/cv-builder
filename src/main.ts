@@ -834,7 +834,9 @@ function startCheckoutVerification(started = false) {
   const contact = syncCheckoutPhoneFromForm();
   if (phoneDigits(contact).length < 9) {
     setCheckoutPhoneFieldVisible(true);
-    enableBitButton();
+    setPayButtonsReady(false);
+    const idEl = document.getElementById("manual-order-id"); if (idEl) idEl.textContent = "—";
+    const st = document.getElementById("manual-order-status"); if (st) st.textContent = qcT("payEnterPhone", "הכניסו טלפון כדי להמשיך");
     return;
   }
   void proceedToPayment("bit", { started: Boolean(started) });

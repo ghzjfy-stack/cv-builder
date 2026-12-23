@@ -3,7 +3,7 @@ import { listCategories } from "./lib/categories";
 import { SITE_URL, absUrl } from "./lib/site";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const now = new Date();
+  const now = new Date("2026-12-23");
   return [
     { url: `${SITE_URL}/`, lastModified: now, changeFrequency: "weekly", priority: 1 },
     { url: absUrl("/templates/"), lastModified: now, changeFrequency: "weekly", priority: 0.9 },

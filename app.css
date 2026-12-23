@@ -10088,7 +10088,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
     padding:calc(0.22rem * var(--cv-scale)) calc(0.55rem * var(--cv-scale));
 }
 
-/* v93: mobile de-duplication — dock already offers free/clean/continue,
+/* v94: mobile de-duplication — dock already offers free/clean/continue,
    so hide the in-design download box + microcopy on narrow screens. */
 @media (max-width:1023px){
   .qc-design-download,#form-pay-guarantee{display:none!important}

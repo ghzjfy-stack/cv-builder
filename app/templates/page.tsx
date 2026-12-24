@@ -50,7 +50,7 @@ export default function TemplatesIndexPage() {
         <section className="seo-hero" style={{ gridTemplateColumns: "1fr" }} data-lang-block="en" hidden>
           <div>
             <p className="seo-kicker">Where do you start?</p>
-            <h1 className="seo-h1">Resumes by your role</h1>
+            <h2 className="seo-h1">Resumes by your role</h2>
             <p className="seo-lead">Choose your field and open an example already written in its language. Replace the numbers with yours and download a PDF: free with a QuickCV label, or clean for 10 ILS for 30 days.</p>
           </div>
         </section>

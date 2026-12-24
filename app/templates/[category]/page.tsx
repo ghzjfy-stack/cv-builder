@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { allCategorySlugs, builderPresetUrl, getCategory, listCategories } from "../../lib/categories";
+import { builderPresetUrl, getCategory, listCategories } from "../../lib/categories";
 import { SITE_NAME, SITE_URL, absUrl } from "../../lib/site";
 import { TemplateFaq } from "../TemplateFaq";
 
@@ -10,7 +10,7 @@ type PageProps = {
 };
 
 export function generateStaticParams() {
-  return allCategorySlugs().map((category) => ({ category }));
+  return listCategories().map((cat) => ({ category: cat.slug }));
 }
 
 export const dynamicParams = false;
@@ -177,7 +177,7 @@ export default function TemplateCategoryPage({ params }: PageProps) {
           <section className="seo-hero">
             <div>
               <p className="seo-kicker">{cat.nameEn} resume template</p>
-              <h1 className="seo-h1">{cat.nameEn} resume</h1>
+              <h2 className="seo-h1">{cat.nameEn} resume</h2>
               <p className="seo-lead">{cat.leadEn} Open the example in the studio, replace every detail with your own, and see the full document before you pay.</p>
               <div className="seo-hero-actions">
                 <Link className="seo-cta" href={`${cta.replace("#studio", "")}&lang=en#studio`}>Open the {cat.nameEn} template in the studio</Link>

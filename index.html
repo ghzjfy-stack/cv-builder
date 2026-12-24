@@ -1426,7 +1426,7 @@ fetch('/version.json',{cache:'no-store'}).then(function(r){return r.json()}).the
                         <button type="button" id="btn-pay-paybox-direct" class="pay-deeplink pay-deeplink-paybox">שלמו 10 ש״ח ב-PayBox</button>
                         <div id="paybox-manual-hint" hidden class="text-xs text-slate-300"><span id="paybox-hint-text">לא נפתח? שלמו למספר:</span><strong id="paybox-number" dir="ltr">—</strong><button type="button" id="btn-copy-paybox" class="underline font-bold text-white">העתקת המספר</button><span class="paybox-hint-line"><span id="paybox-hint-note">בהערה כתבו בדיוק ככה:</span> <strong id="paybox-order-code" dir="ltr">—</strong> <span id="paybox-hint-note-2">+ הטלפון שלכם (למשל: CV-1234 + 050-1234567)</span></span></div>
                     </div>
-                    <a id="btn-open-bit" href="#" rel="noopener" class="pay-deeplink pay-deeplink-bit" hidden aria-hidden="true">שלמו 10 ש״ח ב-Bit</a>
+                    <a id="btn-open-bit" href="https://www.bitpay.co.il/app/me/E4F7DC01-399F-3467-8DB6-0EC0B9DF1ACDF11F" rel="noopener" class="pay-deeplink pay-deeplink-bit" hidden aria-hidden="true">שלמו 10 ש״ח ב-Bit</a>
                     <div id="pay-alt-methods" hidden style="display:grid;gap:.5rem;margin-top:.75rem">
                         <button type="button" id="btn-pay-card" hidden class="w-full min-h-12 rounded-xl bg-white text-slate-900 font-extrabold py-3 px-4 text-sm">תשלום בכרטיס אשראי · 10 ש״ח</button>
                         <button type="button" id="btn-pay-paybox" hidden class="w-full min-h-12 rounded-xl bg-white/10 text-white font-extrabold py-3 px-4 text-sm border border-white/20">תשלום ב-PayBox · 10 ש״ח</button>
@@ -2286,7 +2286,8 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
                 homeNavCtaShort: 'צור קו״ח',
                 craftKicker: 'תבניות ועיצובים',
                 step3: 'ראו את העמוד המלא והורידו חינם עם תווית QuickCV. רוצים נקי? 10 ש״ח לגרסה בלי תווית, עם Word ועריכה ל-30 יום.',
-                bitCta: 'העתיקו מספר ל-Bit · 10 ש״ח',
+                bitCta: 'שלמו 10 ש״ח ב-Bit',
+                bitOpened: 'נפתח Bit. שלמו 10 ש״ח וכתבו בהערה את קוד ההזמנה, ואז חזרו לכאן ולחצו ״שילמתי״.',
                 selectedTpl: '✓ נבחר',
                 examplesTitle: 'תבניות ודוגמאות',
                 examplesLead: 'בחרו תבנית שמתאימה לתחום שלכם. אפשר לשנות צבע ופונט מתי שרוצים.',
@@ -2415,7 +2416,8 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
                 homeNavCtaShort: 'Create CV',
                 craftKicker: 'Templates & designs',
                 step3: 'See the full page and download free with a QuickCV label. Want it clean? 10 NIS for the version with no label, plus Word and 30 days of editing.',
-                bitCta: 'Copy number for Bit · 10 NIS',
+                bitCta: 'Pay 10 NIS with Bit',
+                bitOpened: 'Bit opened. Pay 10 NIS, write the order code in the note, then come back and tap “I paid”.',
                 selectedTpl: '✓ Selected',
                 examplesTitle: 'Templates and ready examples',
                 examplesLead: 'Pick a template that fits your field. Change the color and font whenever you like.',
@@ -2894,7 +2896,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
                 });
             });
             const bitCta = document.getElementById('btn-open-bit');
-            if (bitCta) bitCta.textContent = pack.bitCta || (lang === 'en' ? 'Copy number for Bit · 10 NIS' : 'העתיקו מספר ל-Bit · 10 ש״ח');
+            if (bitCta) bitCta.textContent = pack.bitCta || (lang === 'en' ? 'Pay 10 NIS with Bit' : 'שלמו 10 ש״ח ב-Bit');
             setLabel('home-step-3-copy', pack.step3);
             setLabel('home-craft-kicker', pack.craftKicker);
             setLabel('examples-title', pack.examplesTitle);
@@ -6482,10 +6484,8 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
                 if (st && /עוד לא ראינו|לא מצאנו|haven't (seen|found)/i.test(st.textContent||'')) st.textContent = (window.QCCvLang==='en' ? 'After paying, tap “I paid” — your download opens once it is confirmed.' : 'אחרי התשלום לחצו ״שילמתי״.');
                 const fb=document.getElementById('code-feedback'); if (fb) fb.textContent='';
             }
-            const bitBtn = document.getElementById('btn-open-bit');
-            bitBtn?.removeAttribute('disabled');
-            bitBtn?.removeAttribute('aria-disabled');
-            if (bitBtn instanceof HTMLElement) bitBtn.style.pointerEvents = 'auto';
+            /* v101: do not force-enable Bit before a real order code exists;
+               main.ts setPayButtonsReady owns the gate. */
             window.setTimeout(() => document.getElementById('btn-close-modal')?.focus(), 30);
         }
 

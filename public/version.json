@@ -1,5 +1,5 @@
 {
   "app": "QuickCV",
-  "proof": "If this file does not say v100, the deploy merged old files instead of replacing them.",
-  "version": "v100"
+  "proof": "If this file does not say v101, the deploy merged old files instead of replacing them.",
+  "version": "v101"
 }

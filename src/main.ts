@@ -1131,15 +1131,40 @@ function bindDeepLinkAnchor(id, url) {
 }
 
 function openBitApp(e) {
-  /* v88: Bit bridge with amount query showed Bank Hapoalim error on mobile.
-     Primary action is reliable copy-number; clean Bit link is secondary. */
-  e?.preventDefault?.();
+  /* v101: the button says "שלמו ב-Bit", so it must actually open Bit.
+     v88 turned it into copy-only (preventDefault) after the old amount-query
+     bridge errored; the clean personal /me link has no invented query, so
+     let the native anchor navigate — that is what triggers Bit's Universal
+     Link / App Link on the phone. Copy stays as a silent fallback only. */
+  if (!orderCodeReady) {
+    e?.preventDefault?.();
+    if (phoneDigits(requireCheckoutPhone()).length < 9) {
+      setCheckoutPhoneFieldVisible(true);
+      setFeedback(qcT("payEnterPhone", "הכניסו טלפון כדי להמשיך"), false);
+      checkoutPhoneInput()?.focus();
+    } else {
+      setFeedback(qcT("payOrderLoading", "טוען קוד…"), false);
+      startCheckoutVerification();
+    }
+    return;
+  }
+  const el = e?.currentTarget;
+  if (el instanceof HTMLAnchorElement) {
+    el.href = bitAppOpenUrl(CHECKOUT.amountIls);
+    if (prefersSameTabCheckout()) el.removeAttribute("target");
+    else el.target = "_blank";
+    el.rel = "noopener";
+  }
   qcUserSaidPaid = true; (window as any).__qcUserSaidPaid = true;
+  const code = currentOrderCodeForHelp();
+  if (code) persistManualOrderId(code, "PENDING", true);
   showAutoVerifyStatus(waitStatusText());
+  /* keepalive fetch inside createManualOrderSession survives navigation;
+     polling resumes on pageshow/focus when the customer returns. */
   void startCheckoutVerification(true);
-  copyBitPhone(e);
-  showPayFallbackToast(qcT("bitCopiedOpen", "המספר הועתק. פתחו Bit, שלמו 10 ש״ח וכתבו בהערה את קוד ההזמנה."));
-  setFeedback(qcT("bitCopiedOpen", "המספר הועתק. פתחו Bit, שלמו 10 ש״ח וכתבו בהערה את קוד ההזמנה."), true);
+  void copyTextReliable(CHECKOUT.bitPhoneCopy);
+  setFeedback(qcT("bitOpened", "נפתח Bit. שלמו 10 ש״ח וכתבו בהערה את קוד ההזמנה, ואז חזרו לכאן ולחצו ״שילמתי״."), true);
+  /* No preventDefault: native navigation opens the Bit app. */
 }
 
 function readPersonalPhone() {
@@ -1820,7 +1845,7 @@ function applyPackUi() {
   bindDeepLinkAnchor("btn-open-bit", bitAppOpenUrl(amount));
   const bitBtn = document.getElementById("btn-open-bit");
   if (bitBtn) {
-    bitBtn.textContent = qcT("bitCta", "העתיקו מספר ל-Bit · 10 ש״ח");
+    bitBtn.textContent = qcT("bitCta", "שלמו 10 ש״ח ב-Bit");
   }
   enableBitButton();
   const qr = document.getElementById("bit-qr");

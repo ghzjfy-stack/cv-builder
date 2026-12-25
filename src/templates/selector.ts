@@ -93,6 +93,11 @@ function markSelected(key: string): void {
   document.querySelectorAll(".template-card[data-example]").forEach((el) => {
     el.setAttribute("aria-pressed", el.getAttribute("data-example") === key ? "true" : "false");
   });
+  const dockPrice = document.getElementById("qc-dock-template-price");
+  if (dockPrice) {
+    const tpl = key ? TEMPLATES[key] : undefined;
+    dockPrice.textContent = tpl ? `${titleOf(tpl)} · 10 ₪ בהורדה` : "";
+  }
   const sync = (window as Window & { syncPhotoFieldVisibility?: () => void }).syncPhotoFieldVisibility;
   if (typeof sync === "function") sync();
 }

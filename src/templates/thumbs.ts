@@ -434,10 +434,15 @@ export function badgeHtml(tpl: CvTemplate, lang: ThumbLang): string {
 
 export function thumbHtml(tpl: CvTemplate, lang: ThumbLang): string {
   const paper = paperOf(tpl);
+  const inner = innerFor(tpl, lang).replace(/<circle[^>]*r="(?:[5-9]|\d{2,})[^>]*\/>/g, "");
+  const name = lang === "en" ? "Noa Cohen" : "נועה כהן";
+  const exp = lang === "en" ? "Experience" : "ניסיון";
+  const skills = lang === "en" ? "Skills" : "כישורים";
   return `<div class="template-thumb tpl-mini" data-thumb-id="${tpl.id}" data-thumb-layout="${tpl.layout}" aria-hidden="true">
     <svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" style="background:${paper}">
-      ${innerFor(tpl, lang)}
+      ${inner}
     </svg>
+    <span class="tpl-mini-cv"><b>${name}</b><i>${exp}</i><em></em><em></em><i>${skills}</i><em></em></span>
   </div>`;
 }
 

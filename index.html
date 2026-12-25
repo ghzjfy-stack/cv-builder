@@ -87,7 +87,7 @@ fetch('/version.json',{cache:'no-store'}).then(function(r){return r.json()}).the
   sessionStorage.setItem('qc-reloaded-'+d.version,'1');
   var u=new URL(location.href);u.searchParams.set('v',d.version.replace(/\D/g,''));location.replace(u.toString());}
 }).catch(function(){});}catch(e){}})();</script>
-<script src="/lib/analytics.js?v=105" defer></script>
+<script src="/lib/analytics.js?v=106" defer></script>
     <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","name":"QuickCV","url":"https://www.quickcv.co.il/","inLanguage":"he-IL"},{"@type":"SoftwareApplication","name":"QuickCV","applicationCategory":"BusinessApplication","operatingSystem":"Web","url":"https://www.quickcv.co.il/","description":"בונה קורות חיים בעברית: תצוגה חינם, הורדה נקייה ב-10 ש״ח ל-30 יום.","offers":{"@type":"Offer","price":"10","priceCurrency":"ILS"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"זה מנוי?","acceptedAnswer":{"@type":"Answer","text":"לא, אין מנוי. משלמים 10 ש״ח פעם אחת, וזה פתוח ל-30 יום."}},{"@type":"Question","name":"אפשר חינם?","acceptedAnswer":{"@type":"Answer","text":"כן. התצוגה חינם. ההורדה הנקייה ב-10 ש״ח ל-30 יום."}},{"@type":"Question","name":"מה אם הקובץ לא ירד?","acceptedAnswer":{"@type":"Answer","text":"כתבו לנו. נשלח את הקובץ שוב, ואם זה לא מסתדר — תקבלו החזר."}},{"@type":"Question","name":"מתאים ל-ATS?","acceptedAnswer":{"@type":"Answer","text":"המבנה נקי וקריא לאדם. ה-PDF הוא תמונה, לכן להגשה במערכת סינון מומלץ Word. בלי הבטחת קבלה לעבודה."}}]}]}</script>
 
     <script src="/vendor/tailwind-3.4.17.js?v=99"></script>
@@ -113,7 +113,7 @@ fetch('/version.json',{cache:'no-store'}).then(function(r){return r.json()}).the
     <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alef:wght@400;700&family=Assistant:wght@400;600;700&family=Frank+Ruhl+Libre:wght@400;700&family=Heebo:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=Lato:wght@400;700&family=Playfair+Display:wght@500;600;700&family=Rubik:wght@400;500;600;700&family=Secular+One&family=Varela+Round&display=swap"></noscript>
     <link rel="stylesheet" href="/azure-layout.css?v=99">
     <link rel="stylesheet" href="/template-skins.css?v=99">
-    <link rel="stylesheet" href="/app.css?v=105">
+    <link rel="stylesheet" href="/app.css?v=106">
     <link rel="stylesheet" href="/cobalt-layout.css?v=99">
     <link rel="stylesheet" href="/cro.css?v=99">
 <link rel="stylesheet" href="/marketing.css?v=99">
@@ -806,7 +806,7 @@ fetch('/version.json',{cache:'no-store'}).then(function(r){return r.json()}).the
         </div>
     </div>
 
-    <div class="v4-panel no-print" style="max-width:80rem;margin:1rem auto 0;width:calc(100% - 2rem)"><div class="v4-row" style="justify-content:space-between"><h3 id="v4-progress-title">כמה כבר מוכן</h3><span id="v4-progress-label">0% הושלם</span><span id="v4-saved">נשמר אוטומטית</span></div><div class="v4-progress" style="margin:.7rem 0"><i id="v4-progress-bar" style="width:0"></i></div><div class="v4-row"><strong><span id="v4-ats-label">ציון קריאות:</span> <span id="v4-ats-score">–</span></strong><span id="v4-ats-tips"></span></div><div class="v4-checks" id="v4-checks"></div><p class="v4-warn" id="v4-weak" hidden>כתבו מה עשיתם, לא רק איפה עבדתם: הובלתי, הגדלתי, ניהלתי — והוסיפו מספר.</p><div class="v4-row" style="margin-top:.8rem"><span>התחילו מדוגמה לפי התפקיד:</span><button type="button" class="v4-chip" data-v4-role="sales">מכירות</button><button type="button" class="v4-chip" data-v4-role="tech">הייטק</button><button type="button" class="v4-chip" data-v4-role="cs">שירות</button><button type="button" class="v4-chip" data-v4-role="student">ללא ניסיון</button></div></div><div class="studio-workspace">
+    <div class="v4-panel no-print" style="max-width:80rem;margin:1rem auto 0;width:calc(100% - 2rem)"><div class="v4-row" style="justify-content:space-between"><h3 id="v4-progress-title">כמה כבר מוכן</h3><span id="v4-progress-label">0% הושלם</span><span id="v4-saved">נשמר אוטומטית</span></div><div class="v4-progress" style="margin:.7rem 0"><i id="v4-progress-bar" style="width:0"></i></div><div class="v4-row"><strong><span id="v4-ats-label">ציון קריאות:</span> <span id="v4-ats-score">–</span></strong><span id="v4-ats-tips"></span></div><div class="v4-checks" id="v4-checks"></div><p class="v4-warn" id="v4-weak" hidden>כתבו מה עשיתם, לא רק איפה עבדתם: הובלתי, הגדלתי, ניהלתי — והוסיפו מספר.</p></div><div class="studio-workspace">
 
         <div id="studio-form-column" class="no-print space-y-6">
             <div id="download-choice-panel" class="bg-slate-800 p-5 rounded-2xl border border-slate-700 space-y-3 shadow-xl" role="group" aria-label="בחירת הורדה">
@@ -823,6 +823,15 @@ fetch('/version.json',{cache:'no-store'}).then(function(r){return r.json()}).the
                 </div>
                 <p class="text-[10px] text-slate-400" data-template-count-copy="studio">בחרו עיצוב לקורות החיים</p>
                 <div class="template-grid canva-grid" data-template-gallery role="group" aria-label="תבניות קורות חיים"></div>
+                <div class="qc-example-roles">
+                    <p class="qc-example-roles-title">או התחילו מדוגמה מוכנה לעריכה</p>
+                    <div class="qc-example-roles-grid">
+                        <button type="button" class="v4-chip" data-v4-role="tech">הייטק</button>
+                        <button type="button" class="v4-chip" data-v4-role="sales">מכירות</button>
+                        <button type="button" class="v4-chip" data-v4-role="cs">שירות</button>
+                        <button type="button" class="v4-chip" data-v4-role="student">ללא ניסיון</button>
+                    </div>
+                </div>
             </div>
 
             <div id="phrases-panel" class="v4-panel"><h3>משפטים מוכנים לפי תחום</h3><p class="v4-tip">בחרו תחום ולחצו על משפט כדי להוסיף אותו לניסיון.</p><div class="phrase-field-wrap"><button type="button" id="phrase-field-trigger" class="v4-chip" aria-haspopup="listbox" aria-expanded="false"><span id="phrase-field-trigger-label">בחרו תחום</span></button><div id="phrase-field-menu" class="phrase-field-menu" role="listbox" hidden></div><select id="phrase-field" class="sr-only" aria-label="תחום"><option value="">בחרו תחום</option></select></div><div id="phrases-actions" hidden><div id="phrase-chips" class="v4-row"></div><div id="phrase-bullets"></div></div></div>
@@ -1347,6 +1356,7 @@ fetch('/version.json',{cache:'no-store'}).then(function(r){return r.json()}).the
     </div>
 
     <nav id="studio-mobile-dock" class="studio-mobile-nav no-print" aria-label="ניווט סטודיו במובייל">
+        <p id="qc-dock-template-price" class="qc-dock-template-price" aria-hidden="true"></p>
         <div class="studio-mobile-nav-inner" dir="ltr">
             <button type="button" id="btn-mobile-preview-toggle" onclick="toggleMobilePreview()" class="studio-nav-preview" aria-pressed="false" aria-controls="preview-column">
                 <span class="studio-nav-icon" aria-hidden="true">
@@ -1547,7 +1557,7 @@ fetch('/version.json',{cache:'no-store'}).then(function(r){return r.json()}).the
             <button type="button" id="btn-pdf-ready-close" class="w-full min-h-11 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm">סגור</button>
         </div>
     </div>
-    <script src="/lib/core.js?v=105"></script>
+    <script src="/lib/core.js?v=106"></script>
 <script type="module" src="./src/main.ts"></script>
 <script>/* v44 inlined: EN safety + deploy proof (no lib dependency) */
 /* QuickCV v44: deploy proof + EN safety net.
@@ -8060,13 +8070,13 @@ new MutationObserver(soon).observe(document.documentElement,{childList:true,subt
 window.QCV57={run:leafSweep};
 })();
 </script>
-<script src="/lib/app-layers.js?v=105" defer></script>
+<script src="/lib/app-layers.js?v=106" defer></script>
     <script src="/lib/studioExtras.js?v=99" defer></script>
-    <script src="/lib/v79.js?v=105" defer></script>
-    <script src="/lib/v80.js?v=105" defer></script>
-    <script src="/lib/v81.js?v=105" defer></script>
-    <script src="/lib/v82.js?v=105" defer></script>
-    <script src="/lib/v83.js?v=105" defer></script>
-    <script src="/lib/v85.js?v=105" defer></script>
+    <script src="/lib/v79.js?v=106" defer></script>
+    <script src="/lib/v80.js?v=106" defer></script>
+    <script src="/lib/v81.js?v=106" defer></script>
+    <script src="/lib/v82.js?v=106" defer></script>
+    <script src="/lib/v83.js?v=106" defer></script>
+    <script src="/lib/v85.js?v=106" defer></script>
 <script>document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#btn-pay-fallback');if(!b)return;var h=document.getElementById('paybox-manual-hint'),q=document.getElementById('btn-show-qr'),on=h&&h.hidden;if(h)h.hidden=!on;if(q)q.hidden=!on;b.setAttribute('aria-expanded',on?'true':'false');b.textContent=on?'הסתרת אפשרות נוספת':'לא נפתח? אפשרות נוספת';});</script></body>
 </html>

@@ -10,7 +10,7 @@ img,video{max-width:100%}
             --cv-scale: 1;
             --cv-leading: 1.55;
             --cv-density: 1;
-            --qc-selected-tpl: "✓ נבחר";
+            --qc-selected-tpl: "נבחרה";
         }
         html {
             scroll-behavior: smooth;
@@ -10223,4 +10223,46 @@ html.qc-paid .qc-paybar{display:none!important}
   #btn-mobile-continue{background:#0f172a;color:#cbd5e1;border:1px solid rgba(148,163,184,.45);box-shadow:none;font-weight:800}
   #btn-download-pdf-mobile{background:#10b981;color:#022c22;border:0;font-weight:900;font-size:.95rem;box-shadow:0 10px 24px rgba(16,185,129,.3)}
   #btn-download-pdf-mobile:active{transform:translateY(1px)}
+}
+
+/* v106: UI-only mobile template-selection polish (390px checked statically) */
+@media (max-width:1040px){
+  body.on-studio{overflow-x:hidden}
+  .studio-toolbar{padding-top:calc(.85rem + env(safe-area-inset-top,0px))!important;align-items:center}
+  .studio-brand,.studio-toolbar .lang-switch{margin-top:.15rem}
+  .studio-toolbar nav[aria-label]{display:grid!important;grid-template-columns:1fr 1fr 1fr;gap:.45rem;width:100%}
+  .studio-toolbar nav[aria-label]>span[aria-hidden="true"]{display:none}
+  .studio-toolbar .step-btn{width:100%;height:2.75rem;min-height:2.75rem;justify-content:center;border:1.5px solid rgba(148,163,184,.55);background:transparent;color:#cbd5e1;box-sizing:border-box}
+  .studio-toolbar .step-btn.is-current{background:#2563eb!important;border-color:#2563eb;color:#fff!important}
+  /* progress/score card: hidden on design step and while value is 0 */
+  body.on-studio.qc-studio-step-1 #studio-view>.v4-panel,
+  #studio-view>.v4-panel.qc-progress-zero{display:none!important}
+  #v4-checks{display:none!important}
+  /* one tag only on template screen */
+  #templates-panel .ats-badge{display:none!important}
+  #templates-panel{overflow:hidden}
+  #templates-panel .template-grid.canva-grid{max-width:100%}
+  .qc-example-roles{margin-top:.9rem}
+  .qc-example-roles-title{font-size:.85rem;font-weight:800;color:#e2e8f0;margin:0 0 .55rem}
+  .qc-example-roles-grid{display:grid;grid-template-columns:1fr 1fr;gap:.55rem}
+  .qc-example-roles-grid .v4-chip{width:100%;min-height:2.9rem;height:2.9rem;display:flex;align-items:center;justify-content:center;font-size:.9rem;box-sizing:border-box}
+  /* mini real CV inside template thumb */
+  .template-thumb{position:relative}
+  .tpl-mini-cv{position:absolute;inset:auto .45rem .4rem auto;width:58%;background:rgba(255,255,255,.94);border:1px solid rgba(15,23,42,.12);border-radius:.35rem;padding:.32rem .45rem;display:flex;flex-direction:column;gap:.16rem;pointer-events:none;box-shadow:0 2px 8px rgba(15,23,42,.12)}
+  .tpl-mini-cv b{font-size:.62rem;line-height:1.1;color:#0f172a}
+  .tpl-mini-cv i{font-size:.52rem;line-height:1.1;font-style:normal;font-weight:800;color:#047857}
+  .tpl-mini-cv em{display:block;height:.28rem;border-radius:999px;background:#cbd5e1}
+  .tpl-mini-cv em:last-child{width:68%}
+  .template-card[aria-pressed="true"]{border:2px solid #2dd4bf!important;box-shadow:0 0 0 2px rgba(45,212,191,.35)}
+  .template-card .v8-preview-btn{top:.3rem;inset-inline-end:.3rem;min-height:1.55rem;padding:.12rem .45rem;font-size:.62rem;border-radius:.5rem;box-shadow:none}
+  /* bottom bar on design step: continue primary, preview secondary, price as small text */
+  .qc-dock-template-price{display:none}
+  body.on-studio.qc-studio-step-1 #studio-mobile-dock .qc-dock-template-price{display:block;text-align:center;font-size:.72rem;color:#94a3b8;margin:0;padding:.35rem .5rem 0;line-height:1.3}
+  body.on-studio.qc-studio-step-1 #studio-mobile-dock .qc-dock-template-price:empty{display:none}
+  body.on-studio.qc-studio-step-1 #btn-download-pdf-mobile{display:none!important}
+  body.on-studio.qc-studio-step-1 #studio-mobile-dock .studio-mobile-nav-inner{grid-template-columns:1fr 1.6fr!important}
+  body.on-studio.qc-studio-step-1 #btn-mobile-continue{background:#10b981!important;color:#022c22!important;border:0!important;font-weight:900;box-shadow:0 10px 24px rgba(16,185,129,.3)}
+  body.on-studio.qc-studio-step-1 #btn-mobile-preview-toggle{background:#1e293b;color:#e2e8f0;border:1px solid rgba(148,163,184,.45)}
+  .studio-workspace{padding-bottom:calc(7.5rem + env(safe-area-inset-bottom,0px))!important}
+  #studio-form-column{padding-bottom:calc(2rem + env(safe-area-inset-bottom,0px))!important;max-width:100vw;overflow-x:hidden}
 }

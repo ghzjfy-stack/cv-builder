@@ -1,0 +1,98 @@
+name: Deploy QuickCV v110
+on:
+  push:
+    paths:
+      - '.github/workflows/deploy-quickcv-v110.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Verify package SHA-256
+        run: echo "27ccc7717b19f9e67dbe9ed65eb9bea11aec9101b18ed4888651a48696327d21  quickcv-fixed-v110.zip" | sha256sum -c -
+      - name: Full replacement, fold verify-token, remove zip and workflow
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/envbackup /tmp/pkg
+          for f in .env .env.local .env.production .env.development .env.test; do
+            if [ -f "$f" ]; then cp -a "$f" /tmp/envbackup/; echo "Preserved existing $f"; fi
+          done
+          unzip -q quickcv-fixed-v110.zip -d /tmp/pkg
+          rm -rf /tmp/pkg/__MACOSX
+          find /tmp/pkg -name .DS_Store -delete
+          if [ -f /tmp/pkg/index.html ]; then ROOT=/tmp/pkg; else ROOT=$(find /tmp/pkg -mindepth 1 -maxdepth 2 -name index.html | head -1 | xargs -r dirname); fi
+          echo "Package root: $ROOT"
+          test -n "$ROOT"
+          test -f "$ROOT/index.html"
+          ls -la "$ROOT"
+          cat "$ROOT/version.json" || true
+          for f in .env .env.local .env.production .env.development .env.test; do rm -f "$ROOT/$f"; done
+          find . -mindepth 1 -maxdepth 1 ! -name .git ! -name quickcv-fixed-v110.zip -exec rm -rf {} +
+          cp -a "$ROOT"/. .
+          cp -a /tmp/envbackup/. . 2>/dev/null || true
+          rm -f quickcv-fixed-v110.zip .github/workflows/deploy-quickcv-v110.yml
+          python3 << 'PY'
+          import pathlib, re
+          vt = pathlib.Path('api/verify-token.js')
+          vp = pathlib.Path('api/verify-payment.js')
+          if vt.exists():
+              vt_text = vt.read_text()
+              vp_text = vp.read_text()
+              vt_text, n = re.subn(r'export\s+default\s+async\s+function\s+handler', 'async function verifyTokenHandler', vt_text)
+              if n == 0:
+                  vt_text, n = re.subn(r'export\s+default\s+function\s+handler', 'function verifyTokenHandler', vt_text)
+              if n == 0:
+                  raise SystemExit('verify-token handler pattern not found')
+              vp_imports = {l.strip() for l in vp_text.splitlines() if l.strip().startswith('import ')}
+              lines = [l for l in vt_text.splitlines() if not (l.strip().startswith('import ') and l.strip() in vp_imports)]
+              vt_body = '\n'.join(lines).strip()
+              m = re.search(r'(export\s+default\s+async\s+function\s+handler\s*\([^)]*\)\s*\{)', vp_text)
+              if not m:
+                  m = re.search(r'(export\s+default\s+function\s+handler\s*\([^)]*\)\s*\{)', vp_text)
+              if not m:
+                  raise SystemExit('verify-payment handler pattern not found')
+              dispatch = "\n  if (req.query && req.query.action === 'verify-token') return verifyTokenHandler(req, res);\n"
+              vp_text = vp_text[:m.end()] + dispatch + vp_text[m.end():]
+              vp_text = vp_text.rstrip() + '\n\n// Folded verify-token handler (12-function limit).\n' + vt_body + '\n'
+              vp.write_text(vp_text)
+              vt.unlink()
+              print('Folded api/verify-token.js into api/verify-payment.js')
+          else:
+              print('No api/verify-token.js in package; nothing to fold')
+          for p in pathlib.Path('.').rglob('*'):
+              if p.is_file() and '.git' not in p.parts and p.suffix.lower() in {'.js','.jsx','.ts','.tsx','.html','.json','.md'}:
+                  try:
+                      t = p.read_text()
+                  except Exception:
+                      continue
+                  nt = t.replace('/api/verify-token?', '/api/verify-payment?action=verify-token&')
+                  nt = nt.replace('/api/verify-token', '/api/verify-payment?action=verify-token')
+                  if nt != t:
+                      p.write_text(nt)
+                      print('Updated verify-token reference in', p)
+          PY
+          test ! -e api/verify-token.js
+          test ! -e quickcv-fixed-v110.zip
+          test ! -e .github/workflows/deploy-quickcv-v110.yml
+          if grep -R --exclude-dir=.git -n '/api/verify-token' .; then echo 'Stale verify-token reference remains'; exit 1; fi
+          echo 'API files:'; ls -1 api
+          COUNT=$(ls api/*.js | grep -v '/_' | wc -l)
+          echo "Serverless function count: $COUNT"
+          test "$COUNT" -le 12
+          for f in api/*.js; do cp "$f" /tmp/check.mjs; node --check /tmp/check.mjs; echo "Syntax OK: $f"; done
+          cat version.json || true
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A -- ':!.env' ':!.env.local' ':!.env.production' ':!.env.development' ':!.env.test'
+          git status --short
+          if git diff --cached --name-only | grep -E '^\.env($|\.)' | grep -v '\.env\.example'; then echo 'Refusing to commit env file'; exit 1; fi
+          git diff --cached --stat | tail -20
+          if git diff --cached --quiet; then echo 'No changes to commit'; exit 0; fi
+          git commit -m 'Deploy QuickCV v110 (includes v109)'
+          git push origin HEAD:main

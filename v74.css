@@ -2,7 +2,7 @@
    Root cause: #mobile-preview-label / #mobile-download-label were
    pinned at 0.92rem in app.css (bigger than the dock buttons'
    0.74rem) and dock spans carried white-space:nowrap from v18.css,
-   so EN labels ("Preview", "Continue", "Free with label",
+   so EN labels ("Preview", "Continue", "Free preview",
    "Clean 10 NIS") overflowed their ~66-82px grid columns and were
    cut on both sides by the centred flex layout.
    Fix: this layer loads last — labels inherit the button size,

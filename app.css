@@ -10123,3 +10123,104 @@ textarea.v8-textarea{
   #details-panel textarea.experience-desc{min-height:9.5rem}
   #in-job-ad{min-height:9.5rem}
 }
+
+/* v104: pre-payment preview masking + sticky conversion paybar.
+   Preview/payment-button area only. Paid state (html.qc-paid) hides the
+   paybar and the cover-letter lock; masked spans are only rendered
+   pre-payment, so paid PDF/PNG capture full details as before. */
+.qc-masked-contact{filter:blur(.55px)}
+.qc-masked-lock{font-size:.82em;filter:none}
+#cl-preview-wrapper{position:relative}
+.qc-cl-lock-overlay{position:absolute;inset-inline:0;top:40%;bottom:0;z-index:5;display:flex;align-items:flex-start;justify-content:center;padding:16% 1.25rem 0;pointer-events:none;background:linear-gradient(180deg,rgba(255,255,255,0) 0%,rgba(255,255,255,.55) 20%,rgba(255,255,255,.97) 45%);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);-webkit-mask-image:linear-gradient(180deg,transparent 0%,#000 24%);mask-image:linear-gradient(180deg,transparent 0%,#000 24%);print-color-adjust:exact;-webkit-print-color-adjust:exact}
+.qc-cl-lock-text{margin:0;text-align:center;font-weight:800;font-size:1rem;line-height:1.5;color:#0f172a}
+html.qc-paid .qc-cl-lock-overlay{display:none!important}
+.qc-paybar{position:sticky;bottom:0;z-index:30;flex:0 0 auto;margin-top:.65rem;background:#0f172a;border:1px solid #1e293b;border-radius:1rem;padding:.7rem .8rem calc(.7rem + env(safe-area-inset-bottom,0px));box-shadow:0 -10px 30px rgba(2,6,23,.45)}
+.qc-paybar[hidden]{display:none!important}
+html.qc-paid .qc-paybar{display:none!important}
+.qc-paybar-copy{display:grid;grid-template-columns:1fr 1fr;gap:.15rem .8rem;margin-bottom:.55rem}
+.qc-paybar-head{grid-column:1/-1;margin:0;text-align:center;font-weight:900;font-size:.95rem;line-height:1.4;color:#f8fafc}
+.qc-paybar-line{margin:0;font-size:.8rem;font-weight:700;line-height:1.45;color:#cbd5e1}
+.qc-paybar-yes{color:#6ee7b7}
+.qc-paybar-btn{display:block;width:100%;min-height:3.4rem;border:0;border-radius:.9rem;background:#10b981;color:#020617;font-weight:900;font-size:1.05rem;line-height:1.3;padding:.8rem 1rem;cursor:pointer;box-shadow:0 8px 20px rgba(16,185,129,.25)}
+.qc-paybar-btn:hover{background:#34d399}
+.qc-paybar-small{margin:.4rem 0 0;text-align:center;font-size:.72rem;font-weight:600;line-height:1.45;color:#94a3b8}
+#preview-column{scroll-padding-bottom:13rem}
+@media (max-width:1023px){
+  /* sit above the fixed mobile dock; extra end padding so the last
+     preview content can always scroll clear of bar + dock */
+  .qc-paybar{bottom:calc(4.9rem + env(safe-area-inset-bottom,0px))}
+  html:not(.qc-paid) #preview-column.mobile-preview-open{padding-bottom:calc(19rem + env(safe-area-inset-bottom,0px))}
+}
+.qc-preview-download-row{grid-template-columns:1fr}
+
+/* v105: honest offer copy is in markup/i18n; mobile studio is ONE page
+   scroll. The old shell locked html/body to 100dvh and scrolled the form
+   in an inner panel cut mid-screen, with a 5.5rem end spacer + panel
+   bottom padding reading as a huge empty dark area and competing dock
+   buttons. Below 1040px (qc-narrow latch) the document itself scrolls:
+   header static, workspace/form/preview overflow visible, no spacer,
+   preview opens in-flow (form hidden, so no empty column), paybar stays
+   sticky above the fixed dock, and the dock has one primary action.
+   Desktop >=1040px layout is untouched. */
+@media (max-width:1039px){
+  html{scroll-behavior:auto}
+  html.on-studio,html:has(body.on-studio),html.on-studio body,html:has(body.on-studio) body,
+  html.qc-mobile-preview-open,html.qc-mobile-preview-open body{
+    height:auto!important;min-height:100dvh;max-height:none!important;
+    overflow-x:clip!important;overflow-y:visible!important;overscroll-behavior:auto!important;
+  }
+  body.on-studio,body.qc-mobile-preview-open{
+    height:auto!important;min-height:100dvh;max-height:none!important;
+    overflow-x:clip!important;overflow-y:visible!important;overscroll-behavior:auto!important;
+    padding-bottom:0;
+  }
+  body.on-studio #studio-view:not([hidden]){
+    display:flex;flex-direction:column;height:auto;min-height:100dvh;max-height:none;
+    overflow:visible!important;
+  }
+  .studio-workspace{
+    flex:1 1 auto;overflow:visible!important;
+    padding-bottom:calc(6.2rem + env(safe-area-inset-bottom,0px));
+  }
+  #studio-form-column{
+    flex:none!important;height:auto!important;max-height:none!important;
+    overflow:visible!important;overscroll-behavior:auto!important;
+    padding-bottom:1rem!important;scroll-padding-bottom:calc(6.2rem + env(safe-area-inset-bottom,0px));
+  }
+  .studio-form-end-spacer{display:none!important;height:0!important;min-height:0!important}
+  #details-panel,#templates-panel,#design-panel,#download-choice-panel,.v4-panel{scroll-margin-top:1rem!important}
+  body.on-studio.qc-studio-step-1 #design-panel,
+  body.on-studio.qc-studio-step-2 #details-panel{padding-bottom:1.35rem!important}
+  /* preview in normal flow: one scroll, no fixed inner scroller */
+  body.qc-mobile-preview-open #studio-form-column{display:none!important;visibility:visible!important;pointer-events:auto}
+  #preview-column.mobile-preview-open,#preview-column.mobile-preview-leaving{
+    position:static!important;inset:auto!important;width:100%;height:auto!important;max-height:none!important;
+    overflow:visible!important;overscroll-behavior:auto!important;animation:none!important;
+    padding:.55rem .75rem 1rem!important;border-radius:1rem;
+  }
+  html:not(.qc-paid) #preview-column.mobile-preview-open{padding-bottom:1rem!important}
+  #preview-column.mobile-preview-open .cv-preview-stack{overflow:visible!important;animation:none!important}
+  #preview-column.mobile-preview-open .preview-toolbar{
+    position:sticky;top:0;z-index:20;background:#020617;
+    padding:.45rem 0 .55rem;margin:0 0 .6rem;
+  }
+  /* sticky paybar above dock, compact so it covers as little as possible;
+     it is in-flow at the end, so the last content scrolls clear of it */
+  .qc-paybar{bottom:calc(5.35rem + env(safe-area-inset-bottom,0px));padding:.6rem .7rem .65rem}
+  .qc-paybar-head{font-size:.9rem}
+  .qc-paybar-line{font-size:.76rem}
+  .qc-paybar-btn{min-height:3.25rem;font-size:1rem}
+  .qc-paybar-small{font-size:.7rem;margin-top:.3rem}
+  /* dock: one clear primary (clean download), two quiet secondaries */
+  #studio-mobile-dock .studio-mobile-nav-inner{
+    display:grid;grid-template-columns:.82fr 1fr 1.38fr;gap:.5rem;align-items:stretch;
+  }
+  #studio-mobile-dock .studio-mobile-nav-inner>button{
+    min-height:3.6rem;padding:.5rem .35rem;border-radius:1rem;
+    font-size:.88rem;line-height:1.15;touch-action:manipulation;-webkit-tap-highlight-color:transparent;
+  }
+  #btn-mobile-preview-toggle{background:#1e293b;color:#e2e8f0;border:1px solid rgba(148,163,184,.45);box-shadow:none}
+  #btn-mobile-continue{background:#0f172a;color:#cbd5e1;border:1px solid rgba(148,163,184,.45);box-shadow:none;font-weight:800}
+  #btn-download-pdf-mobile{background:#10b981;color:#022c22;border:0;font-weight:900;font-size:.95rem;box-shadow:0 10px 24px rgba(16,185,129,.3)}
+  #btn-download-pdf-mobile:active{transform:translateY(1px)}
+}

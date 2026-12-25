@@ -6,11 +6,11 @@ import { SITE_NAME, absUrl } from "../lib/site";
 export const metadata: Metadata = {
   title: "תבניות קורות חיים לפי תחום | QuickCV",
   description:
-    "תבניות קורות חיים בעברית למכירות, הייטק, סטודנטים ועוד — עם דוגמה כתובה ומשפטים מוכנים לעריכה. PDF חינם עם תווית, או נקי ב-10 ש״ח.",
+    "תבניות קורות חיים בעברית למכירות, הייטק, סטודנטים ועוד — עם דוגמה כתובה ומשפטים מוכנים לעריכה. PDF תצוגה חינם, או נקי ב-10 ש״ח.",
   alternates: { canonical: absUrl("/templates/") },
   openGraph: {
     title: "תבניות קורות חיים לפי תחום",
-    description: "מכירות, הייטק, סטודנטים ושירות לקוחות — דוגמה כתובה לכל תחום. PDF חינם עם תווית, או נקי ב-10 ש״ח ל-30 יום.",
+    description: "מכירות, הייטק, סטודנטים ושירות לקוחות — דוגמה כתובה לכל תחום. תצוגה חינם, הורדה נקייה ב-10 ש״ח ל-30 יום.",
     url: absUrl("/templates/"),
     locale: "he_IL",
     siteName: SITE_NAME,
@@ -51,7 +51,7 @@ export default function TemplatesIndexPage() {
           <div>
             <p className="seo-kicker">Where do you start?</p>
             <h2 className="seo-h1">Resumes by your role</h2>
-            <p className="seo-lead">Choose your field and open an example already written in its language. Replace the numbers with yours and download a PDF: free with a QuickCV label, or clean for 10 ILS for 30 days.</p>
+            <p className="seo-lead">Choose your field and open an example already written in its language. Replace the numbers with yours and see a free preview; the clean download is 10 ILS for 30 days.</p>
           </div>
         </section>
         <section className="seo-section" data-lang-block="he">

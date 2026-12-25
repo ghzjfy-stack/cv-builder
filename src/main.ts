@@ -409,7 +409,7 @@ function syncPaidAccessChrome(paid = isUnlocked()) {
   const unpaidDlPrefix = en ? "Clean, no label · " : "נקי בלי תווית · ";
   const unpaidPayBefore = en ? "Get clean PDF" : "להורדה נקייה";
   const unpaidPayAfter = ""; // v42: price lives in the banner title only
-  const unpaidPromoBefore = en ? "Free with label • Clean " : "חינם עם תווית • נקי ב-";
+  const unpaidPromoBefore = en ? "Free preview • Clean download " : "תצוגה חינם • הורדה נקייה ב-";
   const unpaidPromoAfter = en ? " NIS / 30 days" : " ש״ח ל-30 יום";
   const unpaidGuarantee = en
     ? "One-time payment • No subscription"
@@ -468,6 +468,16 @@ function syncPaidAccessChrome(paid = isUnlocked()) {
 
   // Paid session: header pay CTA is hidden via CSS; keep download path direct.
   document.getElementById("studio-pay-cta")?.classList.toggle("is-paid-session", paid);
+
+  // v104 preview/payment area: Word/PNG buttons exist only once paid;
+  // the sticky conversion bar exists only before payment. Re-render the
+  // preview so masking (pre-payment) / full details (paid) match state.
+  const wordPng = document.getElementById("qc-word-png-group");
+  if (wordPng) wordPng.hidden = !paid;
+  const paybar = document.getElementById("qc-preview-paybar");
+  if (paybar) paybar.hidden = paid;
+  try { (window as any).updateCV?.(); } catch { /* preview not ready */ }
+  try { (window as any).QCCoverLetter?.render?.(); } catch { /* letter not ready */ }
 }
 
 (window as Window & { QCSyncPaidAccessChrome?: (paid?: boolean) => void }).QCSyncPaidAccessChrome = syncPaidAccessChrome;
@@ -1364,7 +1374,7 @@ function showFreeDownloadToast() {
   const en = (window as Window & { QCCvLang?: string }).QCCvLang === "en";
   let el = document.getElementById("qc-toast");
   if (!el) { el = document.createElement("div"); el.id = "qc-toast"; el.setAttribute("role", "status"); el.setAttribute("aria-live", "polite"); document.body.appendChild(el); }
-  el.textContent = en ? "✓ Free PDF downloaded — with the QuickCV label." : "✓ ה-PDF החינמי ירד — עם תווית QuickCV.";
+  el.textContent = en ? "Free preview. The clean download is 10 NIS for 30 days." : "התצוגה חינם. ההורדה הנקייה ב-10 ש״ח ל-30 יום.";
   el.className = "qc-toast show";
   window.setTimeout(() => { if (el) el.className = "qc-toast"; }, 4500);
   const status = document.getElementById("download-status");
@@ -1372,6 +1382,12 @@ function showFreeDownloadToast() {
 }
 
 async function downloadFreePdfFlow() {
+  // v104: no free file before payment. Any stale free-button/pending
+  // action routes to the existing payment flow instead of generating.
+  if (!isUnlocked()) {
+    openCheckoutModal();
+    return;
+  }
   if (!assertFreeDownloadReady()) return;
   if ((window as any).QCPlaceholderWarn && !(window as any).QCPlaceholderWarn()) return;
   const freeButtons = ["btn-download-free", "btn-download-free-mobile", "btn-download-free-2", "btn-download-free-3", "btn-download-free-preview"]
@@ -1953,9 +1969,8 @@ function bindPreviewGuard() {
   const wrap = preview();
   if (!wrap) return;
 
-  wrap.addEventListener("contextmenu", (e) => {
-    if (!isUnlocked()) e.preventDefault();
-  });
+  // v104: right-click is not blocked (spec). Copy/cut/drag/print guards
+  // below are pre-existing and unchanged.
   wrap.addEventListener("copy", (e) => {
     if (isUnlocked()) return;
     e.preventDefault();

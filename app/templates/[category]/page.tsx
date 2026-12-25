@@ -19,7 +19,7 @@ export function generateMetadata({ params }: PageProps): Metadata {
   const cat = getCategory(params.category);
   if (!cat) return { title: "תבנית לא נמצאה" };
   const url = absUrl(`/templates/${cat.slug}/`);
-  const metaDescription = cat.description.replace(/PDF נקי\.?$/, "PDF.") + " הורדה חינם עם תווית QuickCV, או נקי ב-10 ש״ח.";
+  const metaDescription = cat.description.replace(/PDF נקי\.?$/, "PDF.") + " תצוגה חינם, הורדה נקייה ב-10 ש״ח ל-30 יום.";
   return {
     title: cat.title,
     description: metaDescription,
@@ -78,7 +78,7 @@ export default function TemplateCategoryPage({ params }: PageProps) {
   if (!cat) notFound();
 
   const url = absUrl(`/templates/${cat.slug}/`);
-  const metaDescription = cat.description.replace(/PDF נקי\.?$/, "PDF.") + " הורדה חינם עם תווית QuickCV, או נקי ב-10 ש״ח.";
+  const metaDescription = cat.description.replace(/PDF נקי\.?$/, "PDF.") + " תצוגה חינם, הורדה נקייה ב-10 ש״ח ל-30 יום.";
   const cta = builderPresetUrl(cat);
   const allCats = listCategories();
   const catIndex = allCats.findIndex((item) => item.slug === cat.slug);
@@ -210,7 +210,7 @@ export default function TemplateCategoryPage({ params }: PageProps) {
             <p className="seo-kicker">Frequently asked questions</p>
             <h2>Questions about this template</h2>
             <div className="seo-guide">
-              <article><h3>Do I need to sign up?</h3><p>No. Open the example, enter your details and download a free PDF with a QuickCV label. No account and no password.</p></article>
+              <article><h3>Do I need to sign up?</h3><p>No. Open the example, enter your details and see a free preview; the clean download is 10 NIS for 30 days. No account and no password.</p></article>
               <article><h3>What do I get for 10 ILS?</h3><p>A clean PDF with no label, Word and PNG files, a clean cover letter, and editing and downloads for 30 days. One payment, no subscription.</p></article>
               <article><h3>What if the file did not download?</h3><p>Message us through the contact page. We will first re-open the download; if that does not fix it, you get a full refund.</p></article>
             </div>

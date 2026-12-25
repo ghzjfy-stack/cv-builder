@@ -442,7 +442,7 @@ export function thumbHtml(tpl: CvTemplate, lang: ThumbLang): string {
   const exp = lang === "en" ? "Experience" : "ניסיון";
   const skills = lang === "en" ? "Skills" : "כישורים";
   return `<div class="template-thumb tpl-mini" data-thumb-id="${tpl.id}" data-thumb-layout="${tpl.layout}" aria-hidden="true">
-    <svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" style="background:${paper}">
+    <svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMin slice" style="background:${paper}">
       ${inner}
     </svg>
     <span class="tpl-mini-cv"><b>${name.replace(/&/g, "&amp;").replace(/</g, "&lt;")}</b><i>${exp}</i><em></em><em></em><i>${skills}</i><em></em></span>

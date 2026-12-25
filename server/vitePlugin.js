@@ -12,7 +12,7 @@ import { loadEnv } from "./env.js";
 
 const routes = {
   "/api/verify-payment": handleVerifyPaymentRequest,
-  "/api/verify-payment?action=verify-token": handleVerifyTokenRequest,
+  "/api/verify-token": handleVerifyTokenRequest,
   "/api/payment-webhook": handlePaymentWebhookRequest,
   "/api/webhooks/paybox": handlePayboxWebhookRequest,
   "/api/paybox-session": handlePayboxSessionRequest,

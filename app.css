@@ -10311,3 +10311,50 @@ body.on-studio.qc-studio-step-1 #v4-progress-panel,
     background:linear-gradient(180deg,rgba(2,6,23,.96) 0%,#020617 30%);
   }
 }
+
+/* v111: mobile template carousel + dock alignment (customer-view fixes)
+   - vertical page scroll must work when the finger starts on the carousel
+     (was touch-action:pan-x only -> page froze / half-press selection)
+   - card is not full-width: next card peeks, thumb is a filled page top,
+     mini-CV is a full-width strip, not a side box over grey lines
+   - dock buttons fill the bar in every step (was 3 buttons in a 4-col grid,
+     stuck to one side with an empty column) */
+@media (max-width:1040px){
+  #templates-panel .template-grid.canva-grid{
+    touch-action:pan-x pan-y!important;
+    scroll-snap-type:x proximity!important;
+    overscroll-behavior-x:contain;overscroll-behavior-y:auto;
+    padding-inline:.15rem .9rem!important;
+  }
+  #templates-panel .template-card{
+    flex:0 0 min(64vw,14rem)!important;width:min(64vw,14rem)!important;
+    scroll-snap-align:start;
+  }
+  #templates-panel .template-thumb.tpl-mini{
+    aspect-ratio:auto!important;height:min(58vw,16.5rem)!important;
+    overflow:hidden;background:#fff;
+  }
+  #templates-panel .template-thumb.tpl-mini svg{
+    width:100%!important;height:100%!important;display:block;
+  }
+  #templates-panel .tpl-mini-cv{
+    inset:auto .45rem .45rem .45rem!important;width:auto!important;
+    background:rgba(255,255,255,.97)!important;
+    border:1px solid rgba(15,23,42,.14);border-radius:.5rem;
+    padding:.4rem .55rem;box-shadow:0 4px 14px rgba(15,23,42,.16);
+  }
+  #templates-panel .tpl-mini-cv b{font-size:.72rem}
+  #templates-panel .tpl-mini-cv i{font-size:.6rem}
+  .template-card,.template-use-btn{-webkit-tap-highlight-color:transparent}
+  #studio-mobile-dock .studio-mobile-nav-inner{
+    display:grid!important;grid-template-columns:.82fr 1fr 1.38fr!important;
+    width:100%;max-width:40rem;margin-inline:auto;box-sizing:border-box;
+  }
+  body.on-studio.qc-studio-step-1 #studio-mobile-dock .studio-mobile-nav-inner{
+    grid-template-columns:1fr 1.6fr!important;
+  }
+  body.on-studio.qc-studio-step-3 #studio-mobile-dock .studio-mobile-nav-inner{
+    grid-template-columns:1fr 1.6fr!important;
+  }
+  #studio-mobile-dock .studio-mobile-nav-inner>button{min-width:0;width:100%}
+}

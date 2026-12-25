@@ -38,53 +38,68 @@ jobs:
           echo "Package root: $src"
           test -f "$src/index.html"
           test -f "$src/version.json"
+          cat "$src/version.json"
           grep -q 'v111' "$src/version.json"
-          grep -q 'v111' "$src/index.html" || echo "Note: index.html does not mention v111; version.json is authoritative"
           find "$src" -maxdepth 1 -type f -name '.env*' ! -name '.env.example' -delete
           rm -rf "$src/.git" "$src/.github"
+          echo "API files before fold:"
+          ls -1 "$src/api"
           if [ -f "$src/api/verify-token.js" ]; then
             echo "Folding api/verify-token.js into api/verify-payment.js to stay within 12 Vercel functions"
+            echo "--- api/verify-token.js ---"
+            cat "$src/api/verify-token.js"
+            echo "--- api/verify-payment.js (before) ---"
+            cat "$src/api/verify-payment.js"
             test -f "$src/api/verify-payment.js"
             python3 - "$src" <<'PY'
-          import pathlib, sys
+          import pathlib, sys, re
           root = pathlib.Path(sys.argv[1])
           vp = root / 'api/verify-payment.js'
           vt = root / 'api/verify-token.js'
           s = vp.read_text()
+          t = vt.read_text()
           if 'verify-token' not in s:
-              handler = r'''
-          // Folded from api/verify-token.js during deploy to stay within Vercel Hobby's 12-function limit.
-          async function handleVerifyToken(req, res) {
-            const body = await readBody(req);
-            const token = body.token || req.query.token;
-            if (!token) return res.status(400).json({ error: 'missing token' });
-            try {
-              const payload = verifyToken(token);
-              return res.status(200).json({ valid: true, payload });
-            } catch (e) {
-              return res.status(401).json({ valid: false, error: e.message });
-            }
-          }
-          '''
-              marker = 'module.exports = async (req, res) => {'
-              if marker not in s:
-                  raise SystemExit('verify-payment.js export marker not found; refusing to guess')
-              s = s.replace(marker, handler + '\n' + marker, 1)
-              needle = "  try {"
-              inject = "  try {\n    if (action === 'verify-token') return handleVerifyToken(req, res);"
-              if needle not in s:
-                  raise SystemExit('verify-payment.js try marker not found; refusing to guess')
-              s = s.replace(needle, inject, 1)
-              vp.write_text(s)
+              m = re.search(r'import\s*\{([^}]+)\}\s*from\s*["\']([^"\']*verifyToken[^"\']*)["\'];?', t)
+              if m and 'export default' in s:
+                  imported = m.group(1).strip()
+                  local = imported.split(' as ')[-1].strip()
+                  import_line = 'import { ' + imported + ' } from "' + m.group(2) + '";'
+                  if import_line not in s:
+                      s = import_line + '\n' + s
+                  hm = re.search(r'(export\s+default\s+(?:async\s+)?(?:function\s+\w*\s*)?\([^)]*\)\s*(?:=>\s*)?\{)', s)
+                  if not hm:
+                      raise SystemExit('ESM handler opening not found in verify-payment.js; refusing to guess')
+                  dispatch = "\n  if (req.query && req.query.action === 'verify-token') return " + local + "(req, res);"
+                  s = s[:hm.end()] + dispatch + s[hm.end():]
+                  vp.write_text(s)
+                  print('ESM verify-token folded into verify-payment via', local)
+              elif 'module.exports = async (req, res) => {' in s:
+                  handler = "\nasync function handleVerifyToken(req, res) {\n  const body = await readBody(req);\n  const token = body.token || req.query.token;\n  if (!token) return res.status(400).json({ error: 'missing token' });\n  try { const payload = verifyToken(token); return res.status(200).json({ valid: true, payload }); } catch (e) { return res.status(401).json({ valid: false, error: e.message }); }\n}\n"
+                  marker = 'module.exports = async (req, res) => {'
+                  s = s.replace(marker, handler + '\n' + marker, 1)
+                  needle = '  try {'
+                  if needle not in s:
+                      raise SystemExit('verify-payment.js try marker not found; refusing to guess')
+                  s = s.replace(needle, needle + "\n    if (action === 'verify-token') return handleVerifyToken(req, res);", 1)
+                  vp.write_text(s)
+                  print('CJS verify-token folded into verify-payment')
+              else:
+                  raise SystemExit('No recognised verify-payment.js structure; refusing to guess')
           for p in root.rglob('*'):
-              if p.is_file() and p.suffix.lower() in {'.html', '.js', '.json'} and 'api' not in p.parts:
-                  t = p.read_text(errors='ignore')
-                  nt = t.replace('/api/verify-token', '/api/verify-payment?action=verify-token')
-                  if nt != t:
+              if p.is_file() and p.suffix.lower() in {'.html', '.js', '.json'} and 'api' not in p.parts and 'server' not in p.parts:
+                  txt = p.read_text(errors='ignore')
+                  nt = txt.replace('/api/verify-token', '/api/verify-payment?action=verify-token')
+                  if nt != txt:
                       p.write_text(nt)
+                      print('rewrote verify-token reference in', p.relative_to(root))
           vt.unlink()
-          print('verify-token folded into verify-payment')
+          print('verify-token.js removed')
           PY
+            echo "--- api/verify-payment.js (after) ---"
+            cat "$src/api/verify-payment.js"
+            grep -q 'verify-token' "$src/api/verify-payment.js"
+            cp "$src/api/verify-payment.js" /tmp/verify-payment-check.mjs
+            node --check /tmp/verify-payment-check.mjs && echo "verify-payment.js syntax OK"
           fi
           count="$(find "$src/api" -maxdepth 1 -type f -name '*.js' | wc -l)"
           echo "API function count: $count"

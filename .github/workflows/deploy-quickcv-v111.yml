@@ -1,0 +1,102 @@
+name: Deploy QuickCV v111
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/deploy-quickcv-v111.yml'
+      - 'quickcv-fixed-v111.zip'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: deploy-quickcv-v111
+  cancel-in-progress: false
+jobs:
+  deploy:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Replace site with QuickCV v111 package
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -f quickcv-fixed-v111.zip
+          echo "7a3b6ba9da218be96d0dd62eae6b8e940224610b4986eab5d04acfbd65bcfd05  quickcv-fixed-v111.zip" | sha256sum -c -
+          rm -rf /tmp/quickcv-v111 /tmp/quickcv-preserved
+          mkdir -p /tmp/quickcv-v111 /tmp/quickcv-preserved
+          find . -maxdepth 1 -type f -name '.env*' ! -name '.env.example' -exec cp -a {} /tmp/quickcv-preserved/ \; || true
+          unzip -q quickcv-fixed-v111.zip -d /tmp/quickcv-v111
+          src=/tmp/quickcv-v111
+          if [ ! -f "$src/index.html" ]; then
+            found="$(find "$src" -maxdepth 3 -name index.html -printf '%h\n' | head -n1)"
+            test -n "$found"
+            src="$found"
+          fi
+          echo "Package root: $src"
+          test -f "$src/index.html"
+          test -f "$src/version.json"
+          grep -q 'v111' "$src/version.json"
+          grep -q 'v111' "$src/index.html" || echo "Note: index.html does not mention v111; version.json is authoritative"
+          find "$src" -maxdepth 1 -type f -name '.env*' ! -name '.env.example' -delete
+          rm -rf "$src/.git" "$src/.github"
+          if [ -f "$src/api/verify-token.js" ]; then
+            echo "Folding api/verify-token.js into api/verify-payment.js to stay within 12 Vercel functions"
+            test -f "$src/api/verify-payment.js"
+            python3 - "$src" <<'PY'
+          import pathlib, sys
+          root = pathlib.Path(sys.argv[1])
+          vp = root / 'api/verify-payment.js'
+          vt = root / 'api/verify-token.js'
+          s = vp.read_text()
+          if 'verify-token' not in s:
+              handler = r'''
+          // Folded from api/verify-token.js during deploy to stay within Vercel Hobby's 12-function limit.
+          async function handleVerifyToken(req, res) {
+            const body = await readBody(req);
+            const token = body.token || req.query.token;
+            if (!token) return res.status(400).json({ error: 'missing token' });
+            try {
+              const payload = verifyToken(token);
+              return res.status(200).json({ valid: true, payload });
+            } catch (e) {
+              return res.status(401).json({ valid: false, error: e.message });
+            }
+          }
+          '''
+              marker = 'module.exports = async (req, res) => {'
+              if marker not in s:
+                  raise SystemExit('verify-payment.js export marker not found; refusing to guess')
+              s = s.replace(marker, handler + '\n' + marker, 1)
+              needle = "  try {"
+              inject = "  try {\n    if (action === 'verify-token') return handleVerifyToken(req, res);"
+              if needle not in s:
+                  raise SystemExit('verify-payment.js try marker not found; refusing to guess')
+              s = s.replace(needle, inject, 1)
+              vp.write_text(s)
+          for p in root.rglob('*'):
+              if p.is_file() and p.suffix.lower() in {'.html', '.js', '.json'} and 'api' not in p.parts:
+                  t = p.read_text(errors='ignore')
+                  nt = t.replace('/api/verify-token', '/api/verify-payment?action=verify-token')
+                  if nt != t:
+                      p.write_text(nt)
+          vt.unlink()
+          print('verify-token folded into verify-payment')
+          PY
+          fi
+          count="$(find "$src/api" -maxdepth 1 -type f -name '*.js' | wc -l)"
+          echo "API function count: $count"
+          find "$src/api" -maxdepth 1 -type f -name '*.js' -printf '%f\n' | sort
+          test "$count" -le 12
+          test ! -f "$src/api/verify-token.js"
+          rsync -a --delete --exclude='.git/' --exclude='.github/' --exclude='quickcv-fixed-v111.zip' --exclude='.env*' "$src/" ./
+          if [ -n "$(ls -A /tmp/quickcv-preserved)" ]; then cp -a /tmp/quickcv-preserved/. ./; fi
+          rm -f quickcv-fixed-v111.zip .github/workflows/deploy-quickcv-v111.yml
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git status --short
+          git commit -m 'Deploy QuickCV v111'
+          git push origin HEAD:main

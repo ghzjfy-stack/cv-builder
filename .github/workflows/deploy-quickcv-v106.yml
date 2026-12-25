@@ -1,0 +1,172 @@
+name: Deploy QuickCV v106
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - quickcv-fixed-v106.zip
+
+permissions:
+  contents: write
+
+concurrency:
+  group: deploy-quickcv-v106
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.repository == 'ghzjfy-stack/cv-builder' && github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - name: Verify package, fold verify-token, full replacement
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "c8d83b84e4b6b5f3075919eb8f06b67c6695494d117172692737bcac5b14bc55  quickcv-fixed-v106.zip" | sha256sum -c -
+          rm -rf /tmp/quickcv-v106 /tmp/preserve-server
+          mkdir -p /tmp/quickcv-v106 /tmp/preserve-server
+          if [ -d server ]; then cp -a server/. /tmp/preserve-server/ || true; fi
+          unzip -q quickcv-fixed-v106.zip -d /tmp/quickcv-v106
+          if [ ! -f /tmp/quickcv-v106/index.html ]; then
+            root=$(find /tmp/quickcv-v106 -mindepth 2 -maxdepth 3 -name index.html -printf '%h\n' | head -1)
+            test -n "$root"
+            mkdir -p /tmp/quickcv-v106-root
+            cp -a "$root"/. /tmp/quickcv-v106-root/
+            rm -rf /tmp/quickcv-v106
+            mv /tmp/quickcv-v106-root /tmp/quickcv-v106
+          fi
+          test -f /tmp/quickcv-v106/index.html
+          test -f /tmp/quickcv-v106/vercel.json
+          test -f /tmp/quickcv-v106/api/verify-payment.js
+          echo '--- package top level ---'
+          ls -la /tmp/quickcv-v106
+          echo '--- package api ---'
+          find /tmp/quickcv-v106/api -type f | sort
+          echo '--- version markers in index.html ---'
+          grep -nE 'v106|VERSION[^0-9]{0,12}106|version[^0-9]{0,12}106' /tmp/quickcv-v106/index.html | head -20 || echo 'NO v106 marker found in index.html'
+          python3 - <<'PY'
+          import json, pathlib, re, shutil, sys
+          root = pathlib.Path('/tmp/quickcv-v106')
+          api = root / 'api'
+          server = root / 'server'
+          server.mkdir(exist_ok=True)
+          preserve = pathlib.Path('/tmp/preserve-server')
+
+          def read(p):
+              return p.read_text(encoding='utf-8')
+
+          def write(p, s):
+              p.parent.mkdir(parents=True, exist_ok=True)
+              p.write_text(s, encoding='utf-8')
+
+          def to_named(src, name, label):
+              s = src
+              s = re.sub(r"(from\s+['\"])\./", r'\1../api/', s)
+              s = re.sub(r"(import\s+['\"])\./", r'\1../api/', s)
+              s = re.sub(r"(require\(['\"])\./", r'\1../api/', s)
+              s2, n = re.subn(r'export\s+default\s+(async\s+function|function)\s+\w+', r'export \1 ' + name, s)
+              if n: return s2
+              s2, n = re.subn(r'export\s+default\s+(async\s+function|function)\s*\(', r'export \1 ' + name + '(', s)
+              if n: return s2
+              s2, n = re.subn(r'export\s+default\s+(async\s*)?(\([^)]*\)|\w+)\s*=>', r'export const ' + name + r' = \1\2 =>', s)
+              if n: return s2
+              m = re.search(r'export\s+default\s+(\w+)\s*;?', s)
+              if m:
+                  return s[:m.start()] + s[m.end():] + '\nexport { ' + m.group(1) + ' as ' + name + ' };\n'
+              s2, n = re.subn(r'module\.exports\s*=\s*(async\s+function|function)\s*\w*\s*\(', r'export \1 ' + name + '(', s)
+              if n: return s2
+              s2, n = re.subn(r'module\.exports\s*=\s*(async\s*)?(\([^)]*\)|\w+)\s*=>', r'export const ' + name + r' = \1\2 =>', s)
+              if n: return s2
+              m = re.search(r'module\.exports\s*=\s*(\w+)\s*;?', s)
+              if m:
+                  return s[:m.start()] + s[m.end():] + '\nexport { ' + m.group(1) + ' as ' + name + ' };\n'
+              s2, n = re.subn(r'exports\.handler\s*=', 'export const ' + name + ' =', s)
+              if n: return s2
+              sys.exit('Cannot fold ' + label + ': no recognised default export')
+
+          def ensure_server(fname, export_name):
+              p = server / fname
+              if p.exists() and export_name in read(p):
+                  return
+              old = preserve / fname
+              if old.exists() and export_name in read(old):
+                  print('Restoring preserved server/' + fname + ' (absent/incomplete in package)')
+                  write(p, read(old))
+                  return
+              sys.exit('Missing server/' + fname + ' exporting ' + export_name)
+
+          vt_api = api / 'verify-token.js'
+          if vt_api.exists():
+              src = read(vt_api)
+              if 'server/verifyToken' in src or 'handleVerifyTokenRequest' in src:
+                  print('api/verify-token.js is a wrapper over server/verifyToken.js; removing it')
+              else:
+                  print('Folding api/verify-token.js into server/verifyToken.js')
+                  write(server / 'verifyToken.js', to_named(src, 'handleVerifyTokenRequest', 'api/verify-token.js'))
+              vt_api.unlink()
+          ensure_server('verifyToken.js', 'handleVerifyTokenRequest')
+
+          vp_api = api / 'verify-payment.js'
+          vp_src = read(vp_api)
+          if '__route' in vp_src and 'handleVerifyTokenRequest' in vp_src:
+              print('api/verify-payment.js already routes __route=verify-token')
+          else:
+              if 'server/verifyPayment' in vp_src or 'handleVerifyPaymentRequest' in vp_src:
+                  print('verify-payment wrapper without route; rewriting wrapper')
+              else:
+                  print('Folding api/verify-payment.js body into server/verifyPayment.js')
+                  write(server / 'verifyPayment.js', to_named(vp_src, 'handleVerifyPaymentRequest', 'api/verify-payment.js'))
+              write(vp_api, "import { handleVerifyPaymentRequest } from '../server/verifyPayment.js';\nimport { handleVerifyTokenRequest } from '../server/verifyToken.js';\n\nexport default async function handler(req, res) {\n  const route = req.query?.__route || new URL(req.url || '/', 'http://localhost').searchParams.get('__route');\n  if (route === 'verify-token') return handleVerifyTokenRequest(req, res);\n  return handleVerifyPaymentRequest(req, res);\n}\n")
+          ensure_server('verifyPayment.js', 'handleVerifyPaymentRequest')
+
+          vj_path = root / 'vercel.json'
+          vj = json.loads(read(vj_path))
+          rewrites = vj.get('rewrites') or []
+          entry = {'source': '/api/verify-token', 'destination': '/api/verify-payment?__route=verify-token'}
+          rewrites = [r for r in rewrites if not (isinstance(r, dict) and r.get('source') == '/api/verify-token')]
+          rewrites.insert(0, entry)
+          vj['rewrites'] = rewrites
+          write(vj_path, json.dumps(vj, ensure_ascii=False, indent=2) + '\n')
+          print('vercel.json rewrite ensured:', entry)
+
+          funcs = sorted(str(p.relative_to(root)) for p in api.rglob('*') if p.is_file() and p.suffix in ('.js', '.mjs', '.cjs', '.ts') and not p.name.startswith('_') and '_lib' not in p.parts and '_shared' not in p.parts)
+          print('API function count:', len(funcs))
+          for f in funcs: print(' -', f)
+          if len(funcs) > 12:
+              sys.exit('More than 12 Vercel Hobby functions after fold: ' + str(len(funcs)))
+          if (api / 'verify-token.js').exists():
+              sys.exit('api/verify-token.js still present')
+          PY
+          for f in /tmp/quickcv-v106/api/verify-payment.js /tmp/quickcv-v106/server/verifyToken.js /tmp/quickcv-v106/server/verifyPayment.js; do
+            cp "$f" /tmp/check.mjs && node --check /tmp/check.mjs && echo "syntax OK: $f"
+          done
+          rm -f /tmp/quickcv-v106/*.zip
+          rsync -a --delete \
+            --exclude='.git' \
+            --exclude='.github' \
+            --exclude='quickcv-fixed-v106.zip' \
+            --exclude='.env' \
+            --exclude='.env.*' \
+            /tmp/quickcv-v106/ ./
+          git rm -f --ignore-unmatch quickcv-fixed-v106.zip .github/workflows/deploy-quickcv-v106.yml
+          rm -f quickcv-fixed-v106.zip .github/workflows/deploy-quickcv-v106.yml
+          test ! -e api/verify-token.js
+          grep -q '__route' api/verify-payment.js
+          grep -q 'verify-payment?__route=verify-token' vercel.json
+          echo '--- final api ---'
+          find api -type f | sort
+          echo "final function count: $(find api -type f \( -name '*.js' -o -name '*.mjs' -o -name '*.ts' \) ! -name '_*' | wc -l)"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git status --short
+          if git diff --cached --quiet; then
+            echo 'No changes to commit'
+            exit 0
+          fi
+          git commit -m 'Deploy QuickCV v106 UI-only'
+          git push origin HEAD:main

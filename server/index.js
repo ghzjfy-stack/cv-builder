@@ -7,6 +7,7 @@ import { handleVerifyCodeAndDownloadRequest } from "./verifyCodeDownload.js";
 import { handleSendPdfWhatsappRequest } from "./sendPdfWhatsapp.js";
 import { handleTelegramWebhookRequest } from "./telegramBot.js";
 import { handleVerifyPaymentRequest } from "./verifyPayment.js";
+import { handleVerifyTokenRequest } from "./verifyToken.js";
 import { handleHandoffRequest } from "./handoff.js";
 import { loadEnv } from "./env.js";
 
@@ -16,6 +17,7 @@ const PORT = Number(process.env.PORT || 8787);
 
 const routes = {
   "/api/verify-payment": handleVerifyPaymentRequest,
+  "/api/verify-token": handleVerifyTokenRequest,
   "/api/payment-webhook": handlePaymentWebhookRequest,
   "/api/webhooks/paybox": handlePayboxWebhookRequest,
   "/api/paybox-session": handlePayboxSessionRequest,

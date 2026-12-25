@@ -3,7 +3,7 @@
  * WYSIWYG high-res PDF: captures the live #cv-target (all layouts/templates)
  * via html2canvas → jsPDF, then downloads reliably on desktop + mobile.
  */
-import { isUnlocked } from "../access/gate.js";
+import { isUnlocked, verifyServerUnlock } from "../access/gate.js";
 
 const PAGE_W_MM = 210;
 const PAGE_H_MM = 297;
@@ -1302,14 +1302,23 @@ function addCanvasPages(pdf, canvas, links, hostWidth, hostHeight, opts = {}) {
     ctx.fillStyle = "#ffffff";
     ctx.fillRect(0, 0, out.width, out.height);
     ctx.drawImage(imgCanvas, 0, 0, out.width, contentPagePxH);
+    // Dense full-page tile baked into the JPEG: overlaps every text block,
+    // so removing it with AI/image cleanup also damages the CV text itself.
     ctx.save();
+    ctx.beginPath(); ctx.rect(0, 0, out.width, contentPagePxH); ctx.clip();
     ctx.translate(out.width / 2, contentPagePxH / 2);
-    ctx.rotate(-18 * Math.PI / 180);
-    ctx.font = `900 ${Math.round(out.width * 0.082)}px Rubik, Arial, sans-serif`;
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillStyle = "rgba(4,120,87,.10)";
-    ctx.fillText("QuickCV", 0, 0);
+    ctx.rotate(-24 * Math.PI / 180);
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    const stepX = out.width * 0.34, stepY = contentPagePxH * 0.105;
+    let row = 0;
+    for (let y = -contentPagePxH * 0.72; y <= contentPagePxH * 0.72; y += stepY, row++) {
+      for (let x = -out.width * 0.78 + (row % 2) * stepX * 0.5; x <= out.width * 0.78; x += stepX) {
+        const long = (row + Math.round(x / stepX)) % 3 === 0;
+        ctx.font = `900 ${Math.round(out.width * (long ? 0.032 : 0.052))}px Rubik, Arial, sans-serif`;
+        ctx.fillStyle = row % 2 ? "rgba(4,120,87,.18)" : "rgba(4,120,87,.14)";
+        ctx.fillText(long ? "QuickCV · quickcv.co.il" : "QuickCV", x, y);
+      }
+    }
     ctx.restore();
     ctx.fillStyle = "#047857";
     ctx.fillRect(0, contentPagePxH, out.width, labelBandPx);
@@ -1506,7 +1515,7 @@ async function captureToCanvas(el) {
 
 export async function exportHighResPdf(opts = {}) {
   const free = !!opts.free;
-  if (!free && !isUnlocked()) {
+  if (!free && !(await verifyServerUnlock())) {
     throw new Error("payment required");
   }
   if (window.__qcPdfBusy) {
@@ -1640,6 +1649,6 @@ export async function exportHighResPdf(opts = {}) {
 }
 
 window.QCHighResPdf = async function gatedHighResPdf() {
-  if (!isUnlocked()) throw new Error("payment required");
+  if (!(await verifyServerUnlock())) throw new Error("payment required");
   return exportHighResPdf();
 };

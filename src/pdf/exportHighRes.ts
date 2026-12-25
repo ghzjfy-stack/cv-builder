@@ -3,7 +3,7 @@
  * WYSIWYG high-res PDF: captures the live #cv-target (all layouts/templates)
  * via html2canvas → jsPDF, then downloads reliably on desktop + mobile.
  */
-import { isUnlocked } from "../access/gate.js";
+import { isUnlocked, verifyServerUnlock } from "../access/gate.js";
 
 const PAGE_W_MM = 210;
 const PAGE_H_MM = 297;
@@ -1466,7 +1466,7 @@ async function captureToCanvas(el) {
 
 export async function exportHighResPdf(opts = {}) {
   const free = !!opts.free;
-  if (!free && !isUnlocked()) {
+  if (!free && !(await verifyServerUnlock())) {
     throw new Error("payment required");
   }
   if (window.__qcPdfBusy) {
@@ -1513,10 +1513,17 @@ export async function exportHighResPdf(opts = {}) {
       if (sheetEl) {
         if (getComputedStyle(sheetEl).position === "static") sheetEl.style.position = "relative";
         const en = window.QCCvLang === "en";
-        const diag = document.createElement("div");
-        diag.textContent = "QuickCV";
-        diag.style.cssText = "position:absolute;top:46%;left:50%;transform:translate(-50%,-50%) rotate(-18deg);font-size:64px;font-weight:900;letter-spacing:2px;color:rgba(4,120,87,.10);z-index:4;pointer-events:none;white-space:nowrap;font-family:Rubik,Arial,sans-serif";
-        sheetEl.appendChild(diag);
+        // Dense full-page tile: overlaps text everywhere so AI cleanup damages CV text.
+        const tile = document.createElement("div");
+        tile.setAttribute("aria-hidden", "true");
+        tile.style.cssText = "position:absolute;inset:-18% -22%;z-index:4;pointer-events:none;overflow:hidden;transform:rotate(-24deg);display:flex;flex-wrap:wrap;align-content:space-between;justify-content:space-between;gap:54px 34px;padding:18px;font-family:Rubik,Arial,sans-serif";
+        for (let i = 0; i < 42; i++) {
+          const mark = document.createElement("span");
+          mark.textContent = i % 3 === 0 ? "QuickCV · www.quickcv.co.il" : "QuickCV";
+          mark.style.cssText = "font-size:" + (i % 3 === 0 ? 25 : 38) + "px;font-weight:900;letter-spacing:1px;color:rgba(4,120,87," + (i % 2 ? .17 : .13) + ");white-space:nowrap;text-shadow:0 0 1px rgba(4,120,87,.25)";
+          tile.appendChild(mark);
+        }
+        sheetEl.appendChild(tile);
         const tag = document.createElement("div");
         tag.textContent = en ? "Created with QuickCV  ·  www.quickcv.co.il" : "נוצר ב-QuickCV  ·  www.quickcv.co.il";
         tag.style.cssText = "position:absolute;bottom:0;left:0;right:0;text-align:center;font-size:14px;font-weight:800;letter-spacing:.02em;color:#fff;background:#047857;padding:11px 16px 12px;z-index:5;pointer-events:none;font-family:Rubik,Arial,sans-serif;direction:" + (en ? "ltr" : "rtl");
@@ -1607,6 +1614,6 @@ export async function exportHighResPdf(opts = {}) {
 }
 
 window.QCHighResPdf = async function gatedHighResPdf() {
-  if (!isUnlocked()) throw new Error("payment required");
+  if (!(await verifyServerUnlock())) throw new Error("payment required");
   return exportHighResPdf();
 };

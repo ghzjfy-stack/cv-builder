@@ -96,6 +96,46 @@ export function unlockWithPaymentToken(token: string): void {
   }
 }
 
+let serverVerifiedUntil = 0;
+
+/**
+ * Server-side re-verification of the signed payment token.
+ * `quickcv_paid_until` alone is only UI state — a forged future timestamp
+ * must never unlock a clean download. Cached in memory for 5 minutes.
+ */
+export async function verifyServerUnlock(): Promise<boolean> {
+  if (serverVerifiedUntil > Date.now()) return true;
+  const token = getPaymentToken();
+  if (!token || !isUnlocked()) return false;
+  try {
+    const res = await fetch("/api/verify-token", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ token }),
+    });
+    const data = await res.json().catch(() => null);
+    if (res.ok && data?.ok) {
+      serverVerifiedUntil = Date.now() + 5 * 60 * 1000;
+      return true;
+    }
+    if (res.status === 401) {
+      // Forged/expired token: drop the local paid state entirely.
+      serverVerifiedUntil = 0;
+      memoryUnlocked = false;
+      memoryPaidUntil = 0;
+      try {
+        localStore()?.removeItem(PAID_UNTIL_KEY);
+        localStore()?.removeItem(PAYMENT_TOKEN_KEY);
+        sessionStore()?.removeItem(PAYMENT_TOKEN_KEY);
+        sessionStore()?.removeItem(UNLOCK_STORAGE_KEY);
+      } catch { /* ignore */ }
+    }
+    return false;
+  } catch {
+    return false; // network error: keep token, just refuse this download
+  }
+}
+
 export function getPaymentToken(): string | null {
   try {
     return localStore()?.getItem(PAYMENT_TOKEN_KEY) || sessionStore()?.getItem(PAYMENT_TOKEN_KEY) || null;

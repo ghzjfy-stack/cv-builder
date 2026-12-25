@@ -3,7 +3,7 @@ import { createRoot } from "react-dom/client";
 import { createElement } from "react";
 import App from "./App.jsx";
 import { initTemplateSelector } from "./templates/selector";
-import { clearPersistedUnlock, getPaidRemainingMs, getPaidUntil, isUnlocked, unlock, unlockWithPaymentToken, PAID_SESSION_MS } from "./access/gate.js";
+import { clearPersistedUnlock, getPaidRemainingMs, getPaidUntil, isUnlocked, verifyServerUnlock, unlock, unlockWithPaymentToken, PAID_SESSION_MS } from "./access/gate.js";
 import {
   CHECKOUT,
   REF_CODE_KEY,
@@ -1473,7 +1473,7 @@ async function onPdfReadyWhatsApp(e) {
 async function sendPdfToWhatsApp(e) {
   e?.preventDefault?.();
   e?.stopPropagation?.();
-  if (!isUnlocked()) {
+  if (!(await verifyServerUnlock())) {
     openCheckoutModal();
     return;
   }
@@ -1579,7 +1579,7 @@ async function copyReferralLink(e) {
 async function downloadCoverLetter(e?) {
   e?.preventDefault?.();
   const status = document.getElementById("download-status");
-  if (!isUnlocked()) {
+  if (!(await verifyServerUnlock())) {
     if (status) status.textContent = qcT("coverLocked", "המכתב המקדים נפתח להורדה אחרי התשלום.");
     openCheckoutModal();
     return;
@@ -1789,7 +1789,7 @@ function onDownloadPdfClick(e) {
   openCheckoutModal();
 }
 
-function downloadFormat(kind) {
+async function downloadFormat(kind) {
   if (!assertCheckoutReady()) return;
   if (kind === "pdf" && window.__qcPdfBusy) {
     const busyAt = Number(window.__qcPdfBusyAt || 0);
@@ -1798,7 +1798,7 @@ function downloadFormat(kind) {
       return;
     }
   }
-  if (!isUnlocked()) {
+  if (!(await verifyServerUnlock())) {
     openCheckoutModal();
     setFeedback(qcT("needPayBeforeDl", "יש לאמת תשלום או קוד לפני ההורדה."), false);
     return;

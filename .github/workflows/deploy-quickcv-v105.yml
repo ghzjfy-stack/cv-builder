@@ -46,6 +46,10 @@ jobs:
           test -f "$ROOT/api/verify-token.js"
           test -f "$ROOT/api/verify-payment.js"
           test -f "$ROOT/server/verifyToken.js"
+          echo "--- api/verify-token.js ---"
+          cat "$ROOT/api/verify-token.js"
+          echo "--- server/verifyToken.js exports ---"
+          grep -n '^export' "$ROOT/server/verifyToken.js" || true
           rsync -a --delete --exclude '.git' --exclude '.github' --exclude '.vercel' --include '.env.example' --exclude '.env' --exclude '.env.*' --exclude 'node_modules' --exclude 'dist' --exclude "$ZIP" "$ROOT"/ ./
           python3 <<'PY'
           import json, re, pathlib, sys
@@ -56,20 +60,25 @@ jobs:
           assert server_path.exists(), 'server/verifyToken.js missing after rsync'
           server = server_path.read_text()
           vp = vp_path.read_text()
-          if '__route' not in vp or 'verifyTokenHandler' not in vp:
-              if 'verifyTokenHandler' in server:
-                  imp = "import { verifyTokenHandler } from '../server/verifyToken.js';\n"
-              elif 'export default' in server:
-                  imp = "import verifyTokenHandler from '../server/verifyToken.js';\n"
-              else:
-                  sys.exit('server/verifyToken.js exports no verifyTokenHandler/default')
-              if 'verifyTokenHandler' not in vp:
+          m = re.search(r'export\s+(?:async\s+)?function\s+(\w+)', server) or re.search(r'export\s+const\s+(\w+)\s*=', server)
+          if m:
+              name = m.group(1)
+              imp = "import { " + name + " } from '../server/verifyToken.js';\n"
+          elif 'export default' in server:
+              name = 'verifyTokenHandler'
+              imp = "import verifyTokenHandler from '../server/verifyToken.js';\n"
+          else:
+              sys.exit('server/verifyToken.js has no usable export')
+          print('verify-token handler export:', name)
+          if '__route' not in vp:
+              if name not in vp:
                   vp = imp + vp
               patterns = [r'(export\s+default\s+async\s+function\s+\w+\s*\(\s*req\s*,\s*res\s*\)\s*\{)', r'(export\s+default\s+function\s+\w+\s*\(\s*req\s*,\s*res\s*\)\s*\{)', r'(export\s+default\s+async\s*\(\s*req\s*,\s*res\s*\)\s*=>\s*\{)', r'(export\s+default\s*\(\s*req\s*,\s*res\s*\)\s*=>\s*\{)']
+              dispatch = "\n  if (req.query?.__route === 'verify-token') return " + name + "(req, res);"
               done = False
               for pat in patterns:
                   if re.search(pat, vp):
-                      vp = re.sub(pat, lambda m: m.group(1) + "\n  if (req.query?.__route === 'verify-token') return verifyTokenHandler(req, res);", vp, count=1)
+                      vp = re.sub(pat, lambda mm: mm.group(1) + dispatch, vp, count=1)
                       done = True
                       break
               if not done:

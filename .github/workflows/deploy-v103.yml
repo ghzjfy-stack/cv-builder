@@ -62,7 +62,7 @@ jobs:
           done < <(find . -path ./.git -prune -o -type f \( -name '.env' -o -name '.env.*' \) ! -name '.env.example' -print0)
           echo "Preserved .env files: $preserved"
           echo "Stripping .env files from package (except .env.example):"
-          find "$SRC" -type f \( -name '.env' -o -name '.env.*' \) ! -name '.env.example' -print -delete
+          find "$SRC" -depth -type f \( -name '.env' -o -name '.env.*' \) ! -name '.env.example' -print -delete
           find . -mindepth 1 -maxdepth 1 ! -name '.git' ! -name '.github' ! -name "$ZIP" -exec rm -rf {} +
           cp -a "$SRC"/. ./
           rm -f "$ZIP" .github/workflows/deploy-v103.yml
@@ -71,7 +71,7 @@ jobs:
           fi
           cp -a /tmp/preserve-env/. ./
           if [ "$preserved" = "0" ]; then
-            find . -path ./.git -prune -o -type f \( -name '.env' -o -name '.env.*' \) ! -name '.env.example' -print -delete
+            find . -depth -type f \( -name '.env' -o -name '.env.*' \) ! -name '.env.example' ! -path './.git/*' -print -delete
             echo "No pre-existing .env in repo; none added. Vercel env vars untouched."
           fi
           echo "--- root after replacement ---"

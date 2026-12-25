@@ -940,7 +940,7 @@ async function proceedToPayment(method = "bit", opts = {}) {
       const idEl2 = document.getElementById("manual-order-id");
       if (idEl2) idEl2.textContent = qcT("payOrderFailed", "לא נטען — נסו שוב");
       const codeEl2 = document.getElementById("paybox-order-code");
-      if (codeEl2) codeEl2.textContent = "—";
+      if (codeEl2) codeEl2.textContent = qcT("payOrderFailed", "לא נטען — נסו שוב");
       setTransferWaiting(true, "", message);
       showPayStep();
       const retryBtn = document.getElementById("btn-pay-retry");

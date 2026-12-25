@@ -204,7 +204,7 @@ async function supabaseRequest(path, { method = "GET", body, prefer, cfg } = {})
   if (!auth) return { ok: false, skipped: true, error: "not_configured" };
 
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 2500);
+  const timer = setTimeout(() => controller.abort(), 1800);
   try {
     const res = await fetch(`${auth.url}/rest/v1/${path}`, {
       method,
@@ -329,7 +329,7 @@ async function confirmViaSignedRpc(order, approve) {
   }
 
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 2500);
+  const timer = setTimeout(() => controller.abort(), 1800);
   try {
     const res = await fetch(`${url}/rest/v1/rpc/confirm_manual_order`, {
       method: "POST",

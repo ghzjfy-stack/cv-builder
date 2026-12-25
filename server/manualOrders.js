@@ -389,9 +389,12 @@ export async function createManualOrder(input) {
     paid_at: null,
     exp_date: addDaysIso(createdAt, 30),
   };
+  // v107: Supabase existing-row check runs in parallel with the KV write
+  // instead of serially after it (order-code latency).
+  const existingSbPromise = getSupabaseOrder(orderId).catch(() => null);
   const stored = await writeOrderVerified(orderId, record);
   try {
-    const existingSb = await getSupabaseOrder(orderId).catch(() => null);
+    const existingSb = await existingSbPromise;
     const alreadyApproved =
       existingSb &&
       (existingSb.confirm === "yes" ||
@@ -610,7 +613,7 @@ export async function sendManualOrderTelegram(order) {
   void ensureTelegramWebhook().catch(() => {});
 
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 6000);
+  const timer = setTimeout(() => controller.abort(), 4500);
   try {
     const res = await fetch(`https://api.telegram.org/bot${cfg.token}/sendMessage`, {
       method: "POST",

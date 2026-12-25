@@ -31,7 +31,7 @@ function memorySet(key, value, ttlSec) {
 
 async function restCommandOnce(cfg, command) {
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 2500);
+  const timer = setTimeout(() => controller.abort(), 1200);
   try {
     const res = await fetch(cfg.url, {
       method: "POST",
@@ -56,18 +56,9 @@ async function restCommandOnce(cfg, command) {
 }
 
 async function restCommand(cfg, command) {
-  let lastErr;
-  for (let attempt = 0; attempt < 2; attempt += 1) {
-    try {
-      return await restCommandOnce(cfg, command);
-    } catch (err) {
-      lastErr = err;
-      if (attempt < 1) {
-        await new Promise((r) => setTimeout(r, 120 * (attempt + 1)));
-      }
-    }
-  }
-  throw lastErr || new Error("kv_error");
+  // v107: single attempt. Callers fall back to the local store on KV error,
+  // so a retry only doubled the order-code wait when KV was slow.
+  return restCommandOnce(cfg, command);
 }
 
 function encode(value) {

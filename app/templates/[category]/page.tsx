@@ -82,7 +82,7 @@ export default function TemplateCategoryPage({ params }: PageProps) {
   const cta = builderPresetUrl(cat);
   const allCats = listCategories();
   const catIndex = allCats.findIndex((item) => item.slug === cat.slug);
-  const related = Array.from({ length: 6 }, (_, i) => allCats[(catIndex + 1 + i) % allCats.length]);
+  const related = Array.from({ length: 3 }, (_, i) => allCats[(catIndex + 1 + i) % allCats.length]);
   const skillChips = cat.skills.split(",").map((s) => s.trim()).filter(Boolean);
 
   return (
@@ -108,6 +108,7 @@ export default function TemplateCategoryPage({ params }: PageProps) {
             <p className="seo-kicker">{cat.kicker}</p>
             <h1 className="seo-h1">{cat.h1}</h1>
             <p className="seo-lead">{cat.lead}</p>
+            <p className="seo-price-line">תצוגה חינם, הורדה נקייה ב־10 ש״ח ל־30 יום, בלי מנוי.</p>
             <div className="seo-hero-actions">
               <Link className="seo-cta" href={cta}>
                 {cat.ctaHe}
@@ -179,6 +180,7 @@ export default function TemplateCategoryPage({ params }: PageProps) {
               <p className="seo-kicker">{cat.nameEn} resume template</p>
               <h2 className="seo-h1">{cat.nameEn} resume</h2>
               <p className="seo-lead">{cat.leadEn} Open the example in the studio, replace every detail with your own, and see the full document before you pay.</p>
+              <p className="seo-price-line">Free preview, clean download for 10 ILS for 30 days. No subscription.</p>
               <div className="seo-hero-actions">
                 <Link className="seo-cta" href={`${cta.replace("#studio", "")}&lang=en#studio`}>Open the {cat.nameEn} template in the studio</Link>
                 <Link className="seo-cta-ghost" href="/templates/?lang=en">All fields</Link>
@@ -221,13 +223,14 @@ export default function TemplateCategoryPage({ params }: PageProps) {
               {related.map((item) => (
                 <Link key={item.slug} href={`/templates/${item.slug}/?lang=en`}>{item.nameEn}</Link>
               ))}
+              <Link href="/templates/?lang=en">All fields</Link>
             </nav>
           </section>
         </div>
 
         <footer className="seo-footer">
           <p><span data-lang-block="he">QuickCV · קורות חיים בעברית, בלי כאב ראש</span><span data-lang-block="en" hidden>QuickCV · Resumes in Hebrew and English, no headache</span></p>
-          <p className="seo-footer-links"><Link href="/"><span data-lang-block="he">חזרה לדף הבית</span><span data-lang-block="en" hidden>Back home</span></Link><Link href="/cv-example"><span data-lang-block="he">דוגמה</span><span data-lang-block="en" hidden>Sample</span></Link><Link href="/terms.html"><span data-lang-block="he">תקנון</span><span data-lang-block="en" hidden>Terms</span></Link><Link href="/privacy.html"><span data-lang-block="he">פרטיות</span><span data-lang-block="en" hidden>Privacy</span></Link><Link href="/refund.html"><span data-lang-block="he">החזר</span><span data-lang-block="en" hidden>Refunds</span></Link><Link href="/contact.html"><span data-lang-block="he">צור קשר</span><span data-lang-block="en" hidden>Contact</span></Link></p>
+          <p className="seo-footer-links"><Link href="/"><span data-lang-block="he">חזרה לדף הבית</span><span data-lang-block="en" hidden>Back home</span></Link><Link href="/cv-example"><span data-lang-block="he">דוגמה</span><span data-lang-block="en" hidden>Sample</span></Link>{cat.slug === "sales" ? <Link href="/cv-sales"><span data-lang-block="he">דוגמת מכירות</span><span data-lang-block="en" hidden>Sales example</span></Link> : cat.slug === "hi-tech" ? <Link href="/cv-tech"><span data-lang-block="he">דוגמת הייטק</span><span data-lang-block="en" hidden>Hi-tech example</span></Link> : cat.slug === "students" ? <Link href="/cv-no-experience"><span data-lang-block="he">דוגמה ללא ניסיון</span><span data-lang-block="en" hidden>No-experience example</span></Link> : null}<Link href="/terms.html"><span data-lang-block="he">תקנון</span><span data-lang-block="en" hidden>Terms</span></Link><Link href="/privacy.html"><span data-lang-block="he">פרטיות</span><span data-lang-block="en" hidden>Privacy</span></Link><Link href="/refund.html"><span data-lang-block="he">החזר</span><span data-lang-block="en" hidden>Refunds</span></Link><Link href="/contact.html"><span data-lang-block="he">צור קשר</span><span data-lang-block="en" hidden>Contact</span></Link></p>
         </footer>
       </div>
     </div>

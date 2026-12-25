@@ -38,10 +38,6 @@
   },
   "rewrites": [
     {
-      "source": "/api/verify-token",
-      "destination": "/api/verify-payment?__route=verify-token"
-    },
-    {
       "source": "/en",
       "destination": "/index.html?lang=en"
     },
@@ -72,6 +68,10 @@
     {
       "source": "/((?!api/|version\\.json$|version\\.txt$).*)",
       "destination": "/index.html"
+    },
+    {
+      "source": "/api/verify-token",
+      "destination": "/api/verify-payment?__route=verify-token"
     }
   ],
   "headers": [

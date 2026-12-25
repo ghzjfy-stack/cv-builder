@@ -60,28 +60,35 @@ export async function createManualOrderSession(input: {
     amount_ils: input.amountIls,
     order_id: String(input.orderId || "").trim(),
   };
-  const tryNotify = async (url: string) =>
-    fetch(url, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-      // Survives same-tab navigation into the Bit app.
-      keepalive: true,
-      // v99: never hang on 'טוען קוד…' — fail fast so the UI can offer retry.
-      signal: AbortSignal.timeout(9000),
-    });
+  // v107: one create attempt only. telegram-notify and order-session are
+  // the same handler; the old timeout-then-fallback chain created a second
+  // order + second Telegram request and doubled the 'טוען קוד…' wait.
+  // Manual AbortController (AbortSignal.timeout is missing on older Safari).
+  const tryNotify = async (url: string) => {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 12000);
+    try {
+      return await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+        // Survives same-tab navigation into the Bit app.
+        keepalive: true,
+        signal: controller.signal,
+      });
+    } finally {
+      clearTimeout(timer);
+    }
+  };
   let res;
   try {
     res = await tryNotify("/api/telegram-notify");
     if (!res.ok && (res.status === 404 || res.status === 405 || res.status === 501)) {
+      // Route missing only (fast failure): the identical handler lives here.
       res = await tryNotify("/api/order-session");
     }
   } catch {
-    try {
-      res = await tryNotify("/api/order-session");
-    } catch {
-      return { ok: false, error: FAIL_CREATE };
-    }
+    return { ok: false, error: FAIL_CREATE };
   }
   let data: ManualOrderSessionResponse | null = null;
   try {

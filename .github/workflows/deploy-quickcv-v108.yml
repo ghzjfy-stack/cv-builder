@@ -49,7 +49,7 @@ jobs:
           done
           find . -mindepth 1 -maxdepth 1 ! -name '.git' ! -name '.env' ! -name '.env.local' ! -name '.env.production' ! -name '.env.development' -exec rm -rf {} +
           cp -a "$ROOT"/. .
-          rm -rf __MACOSX
+          rm -rf __MACOSX .vercel
           find . -name '.DS_Store' -delete
           rm -f .env .env.local .env.production .env.development .env.example
           for f in .env .env.local .env.production .env.development .env.example; do
@@ -62,6 +62,48 @@ jobs:
           test -f version.json
           grep -q 'v108' version.json
           cat version.json
+          if [ -f api/verify-token.js ]; then
+            python3 - <<'PY'
+          from pathlib import Path
+          import re
+          vt = Path('api/verify-token.js').read_text()
+          vp_path = Path('api/verify-payment.js')
+          vp = vp_path.read_text()
+          vt_body = re.sub(r'export\s+default\s+async\s+function\s+handler', 'async function verifyTokenHandler', vt)
+          vt_body = re.sub(r'export\s+default\s+function\s+handler', 'function verifyTokenHandler', vt_body)
+          vp_imports = set(re.findall(r"^import .*;$", vp, flags=re.M))
+          vt_lines = []
+          for line in vt_body.splitlines():
+              if line.startswith('import ') and line.strip() in vp_imports:
+                  continue
+              vt_lines.append(line)
+          vt_body = '\n'.join(vt_lines)
+          dispatch = "  if (req.query && req.query.__route === 'verify-token') return verifyTokenHandler(req, res);\n"
+          m = re.search(r'(export\s+default\s+async\s+function\s+handler\s*\([^)]*\)\s*\{)', vp)
+          if not m:
+              m = re.search(r'(export\s+default\s+function\s+handler\s*\([^)]*\)\s*\{)', vp)
+          if not m:
+              raise SystemExit('verify-payment handler not found')
+          vp_new = vp[:m.end()] + '\n' + dispatch + vp[m.end():]
+          vp_new = vp_new + '\n\n// --- folded from api/verify-token.js ---\n' + vt_body + '\n'
+          vp_path.write_text(vp_new)
+          Path('api/verify-token.js').unlink()
+          for p in [Path('index.html'), Path('vercel.json')]:
+              if p.exists():
+                  t = p.read_text(errors='ignore')
+                  t = t.replace('/api/verify-token', '/api/verify-payment?__route=verify-token')
+                  p.write_text(t)
+          for p in Path('src').rglob('*'):
+              if p.is_file():
+                  try:
+                      t = p.read_text()
+                  except Exception:
+                      continue
+                  if '/api/verify-token' in t:
+                      p.write_text(t.replace('/api/verify-token', '/api/verify-payment?__route=verify-token'))
+          print('verify-token folded into verify-payment')
+          PY
+          fi
           test ! -e api/verify-token.js
           echo "API functions:"
           ls -1 api/*.js

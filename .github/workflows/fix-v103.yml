@@ -1,0 +1,71 @@
+name: Fix QuickCV v103 function limit (one-off)
+"on":
+  push:
+    branches: [main]
+    paths: [".github/workflows/fix-v103.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Fold verify-token into verify-payment (12-function Hobby limit)
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, pathlib
+          vp = pathlib.Path('api/verify-payment.js')
+          vt = pathlib.Path('api/verify-token.js')
+          assert vt.exists(), 'api/verify-token.js missing'
+          assert '/api/verify-payment' in vp.read_text()
+          assert '/api/verify-token' in vt.read_text()
+          vp.write_text("""import { createHandler } from '../server/index.js';
+
+          // Vercel Hobby allows at most 12 Serverless Functions per deployment.
+          // v103 added /api/verify-token as a 13th function, so it is folded into
+          // this existing function and reached via a rewrite in vercel.json:
+          //   /api/verify-token -> /api/verify-payment?__route=verify-token
+          const verifyPayment = createHandler('/api/verify-payment');
+          const verifyToken = createHandler('/api/verify-token');
+
+          export default async function handler(req, res) {
+            const url = new URL(req.url || '', 'http://localhost');
+            if (url.pathname.endsWith('/verify-token') || url.searchParams.get('__route') === 'verify-token') {
+              return verifyToken(req, res);
+            }
+            return verifyPayment(req, res);
+          }
+          """)
+          vt.unlink()
+          cfg = json.loads(pathlib.Path('vercel.json').read_text())
+          rewrites = cfg.get('rewrites', [])
+          rewrite = {'source': '/api/verify-token', 'destination': '/api/verify-payment?__route=verify-token'}
+          if rewrite not in rewrites:
+            rewrites.insert(0, rewrite)
+          cfg['rewrites'] = rewrites
+          cfg.get('functions', {}).pop('api/verify-token.js', None)
+          pathlib.Path('vercel.json').write_text(json.dumps(cfg, indent=2) + '\n')
+          funcs = sorted(str(p) for p in pathlib.Path('api').rglob('*.js'))
+          print('API functions:', len(funcs))
+          for f in funcs:
+            print(' -', f)
+          assert len(funcs) == 12, funcs
+          PY
+          cp api/verify-payment.js /tmp/check.mjs
+          node --check /tmp/check.mjs
+          python3 -m json.tool vercel.json > /dev/null
+          cat api/verify-payment.js
+          rm -f .github/workflows/fix-v103.yml
+          rmdir .github/workflows .github 2>/dev/null || true
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git status --short
+          git diff --cached --stat
+          git commit -m "fix: fold verify-token into verify-payment (Hobby 12-function limit)"
+          git push origin HEAD:main

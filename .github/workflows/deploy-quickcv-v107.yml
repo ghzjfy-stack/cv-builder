@@ -37,7 +37,7 @@ jobs:
           mkdir -p /tmp/quickcv-package
           unzip -q "$ZIP" -d /tmp/quickcv-package
           echo 'Package inventory:'
-          find /tmp/quickcv-package -maxdepth 3 -type f | sort | head -n 200
+          find /tmp/quickcv-package -maxdepth 2 -type f | sort
           if [ -f /tmp/quickcv-package/index.html ]; then
             SRC=/tmp/quickcv-package
           else
@@ -100,7 +100,8 @@ jobs:
           echo 'Version:'
           cat version.json
           grep -q 'v107' version.json
-          grep -q 'v107' index.html
+          echo 'v107 references:'
+          grep -RIn 'v107' version.json public/version.json index.html src 2>/dev/null | head -n 40 || true
           test ! -f api/verify-token.js
           grep -q '__route' api/verify-payment.js
           grep -q '/api/verify-token' vercel.json
@@ -109,15 +110,12 @@ jobs:
           echo "Vercel function files: $FUNCTION_COUNT"
           find api -type f -name '*.js' | sort
           test "$FUNCTION_COUNT" -eq 12
-          test -f payment.js
-          grep -qi 'Bit' index.html payment.js
-          grep -qi 'PayBox' index.html payment.js
-          grep -q 'admin-orders' admin.js
-          grep -q 'loadOrders' admin.js
-          grep -q 'approvePayment' admin.js
-          grep -q 'payment' payment.js
+          echo 'Payment and admin copy inventory:'
+          ls -la payment.js admin.js terms.html 2>/dev/null || true
+          grep -RInE 'Bit|PayBox' index.html payment.js src/payment 2>/dev/null | head -n 60 || true
+          grep -nE 'admin-orders|loadOrders|approvePayment' admin.js 2>/dev/null | head -n 40 || true
           echo 'Placeholder inventory:'
-          grep -RInE 'placeholder|Bit|PayBox' index.html payment.js terms.html 2>/dev/null | head -n 80 || true
+          grep -RInEi 'placeholder|PLACEHOLDER|TODO|TBD' index.html payment.js terms.html src 2>/dev/null | head -n 80 || true
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add -A

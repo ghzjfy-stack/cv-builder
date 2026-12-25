@@ -87,7 +87,7 @@ fetch('/version.json',{cache:'no-store'}).then(function(r){return r.json()}).the
   sessionStorage.setItem('qc-reloaded-'+d.version,'1');
   var u=new URL(location.href);u.searchParams.set('v',d.version.replace(/\D/g,''));location.replace(u.toString());}
 }).catch(function(){});}catch(e){}})();</script>
-<script src="/lib/analytics.js?v=107" defer></script>
+<script src="/lib/analytics.js?v=108" defer></script>
     <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","name":"QuickCV","url":"https://www.quickcv.co.il/","inLanguage":"he-IL"},{"@type":"SoftwareApplication","name":"QuickCV","applicationCategory":"BusinessApplication","operatingSystem":"Web","url":"https://www.quickcv.co.il/","description":"בונה קורות חיים בעברית: תצוגה חינם, הורדה נקייה ב-10 ש״ח ל-30 יום.","offers":{"@type":"Offer","price":"10","priceCurrency":"ILS"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"זה מנוי?","acceptedAnswer":{"@type":"Answer","text":"לא, אין מנוי. משלמים 10 ש״ח פעם אחת, וזה פתוח ל-30 יום."}},{"@type":"Question","name":"אפשר חינם?","acceptedAnswer":{"@type":"Answer","text":"כן. התצוגה חינם. ההורדה הנקייה ב-10 ש״ח ל-30 יום."}},{"@type":"Question","name":"מה אם הקובץ לא ירד?","acceptedAnswer":{"@type":"Answer","text":"כתבו לנו. נשלח את הקובץ שוב, ואם זה לא מסתדר — תקבלו החזר."}},{"@type":"Question","name":"מתאים ל-ATS?","acceptedAnswer":{"@type":"Answer","text":"המבנה נקי וקריא לאדם. ה-PDF הוא תמונה, לכן להגשה במערכת סינון מומלץ Word. בלי הבטחת קבלה לעבודה."}}]}]}</script>
 
     <script src="/vendor/tailwind-3.4.17.js?v=99"></script>
@@ -113,7 +113,7 @@ fetch('/version.json',{cache:'no-store'}).then(function(r){return r.json()}).the
     <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alef:wght@400;700&family=Assistant:wght@400;600;700&family=Frank+Ruhl+Libre:wght@400;700&family=Heebo:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=Lato:wght@400;700&family=Playfair+Display:wght@500;600;700&family=Rubik:wght@400;500;600;700&family=Secular+One&family=Varela+Round&display=swap"></noscript>
     <link rel="stylesheet" href="/azure-layout.css?v=99">
     <link rel="stylesheet" href="/template-skins.css?v=99">
-    <link rel="stylesheet" href="/app.css?v=107">
+    <link rel="stylesheet" href="/app.css?v=108">
     <link rel="stylesheet" href="/cobalt-layout.css?v=99">
     <link rel="stylesheet" href="/cro.css?v=99">
 <link rel="stylesheet" href="/marketing.css?v=99">
@@ -625,7 +625,7 @@ fetch('/version.json',{cache:'no-store'}).then(function(r){return r.json()}).the
                         <p id="home-offer-lead">משלמים ב-PayBox או Bit, פעם אחת ל-30 יום.</p>
                         <p id="home-offer-foot">אחרי אישור ההורדה נפתחת לבד, בדרך כלל תוך דקות.</p>
                         <button type="button" class="home-cta" id="home-offer-cta" onclick="showStudio()">התחילו בחינם</button>
-                        <button type="button" id="btn-download-pdf-offer" class="home-cta-ghost qc-pay-cta-home" onclick="showStudio();setTimeout(function(){if(window.QCCheckoutGate&&QCCheckoutGate({silent:true})){openPaymentModal()}else{goStep(2);if(window.showStudioToast)showStudioToast(window.QCCvLang==='en'?'Add your full name and a real phone or email first — then the clean version opens.':'מלאו קודם שם מלא וטלפון או אימייל אמיתיים — ואז הגרסה הנקייה תיפתח.');}},80)">נקי בלי תווית · <span data-price>10</span> ש״ח</button>
+                        <button type="button" id="btn-download-pdf-offer" class="home-cta-ghost qc-pay-cta-home" onclick="showStudio();setTimeout(function(){openPaymentModal()},80)">נקי בלי תווית · <span data-price>10</span> ש״ח</button>
                         <p class="home-price-foot" id="home-offer-note">תצוגה חינם, הורדה נקייה ב־10 ש״ח ל־30 יום, בלי מנוי.</p><table class="qc-free-paid-table" style="width:100%;border-collapse:collapse;margin:1rem 0;font-size:.92rem"><thead><tr><th style="text-align:right;padding:.5rem;border-bottom:2px solid #cbd5e1">חינם</th><th style="text-align:right;padding:.5rem;border-bottom:2px solid #047857">10 ש״ח ל־30 יום, בלי מנוי</th></tr></thead><tbody><tr><td style="padding:.5rem;vertical-align:top">תצוגה מקדימה מלאה<br>כל התבניות והצבעים<br>ייבוא מקובץ Word קיים<br>התאמה למודעת דרושים<br>גרסה נפרדת לכל משרה</td><td style="padding:.5rem;vertical-align:top">הורדה נקייה: PDF בלי תווית<br>Word ו־PNG<br>מכתב מקדים נקי<br>עריכה והורדות ל־30 יום</td></tr></tbody></table>
                     </div>
                     <div class="home-price-side" id="home-price-side" aria-label="מה כלול">
@@ -800,7 +800,7 @@ fetch('/version.json',{cache:'no-store'}).then(function(r){return r.json()}).the
                 <p id="handoff-banner-lead" class="handoff-banner-lead">שלחו לעצמכם קישור אישי לוואטסאפ או לאימייל, והמשיכו במחשב מאותו מקום.</p>
             </div>
             <div class="handoff-banner-actions">
-                <button type="button" id="btn-handoff-open" class="handoff-banner-cta">שלחו קישור להמשך</button>
+                <button type="button" id="btn-handoff-open" class="handoff-banner-cta">המשך במחשב או במכשיר אחר</button>
                 <button type="button" id="btn-handoff-dismiss" class="handoff-banner-dismiss" aria-label="הסתרת ההצעה">לא עכשיו</button>
             </div>
         </div>
@@ -1387,6 +1387,12 @@ fetch('/version.json',{cache:'no-store'}).then(function(r){return r.json()}).the
                 <label class="block text-xs font-semibold text-slate-300 mb-1" for="handoff-email" id="handoff-email-label">אימייל להמשך</label>
                 <input type="email" id="handoff-email" autocomplete="email" inputmode="email" dir="ltr" class="w-full studio-field bg-slate-950 border border-slate-700 p-2.5 text-sm rounded-xl text-white outline-none min-h-11" placeholder="name@email.com">
             </div>
+            <div id="handoff-link-box" class="handoff-link-box" hidden>
+                <label class="block text-xs font-semibold text-slate-300 mb-1" for="handoff-link" id="handoff-link-label">קישור להמשך</label>
+                <input type="text" id="handoff-link" readonly dir="ltr" class="w-full studio-field bg-slate-950 border border-slate-700 p-2.5 text-xs rounded-xl text-white outline-none min-h-11" value="">
+                <div id="handoff-qr" class="handoff-qr" aria-hidden="true"></div>
+                <p id="handoff-warning" class="handoff-warning">הקישור פעיל עד 24 שעות. כל מי שיש לו את הקישור יכול לראות את הטיוטה. הקישור מעביר טיוטה בלבד — הוא לא פותח הורדה נקייה במכשיר אחר ולא מעביר זכאות תשלום.</p>
+            </div>
             <p id="handoff-status" class="handoff-status" role="status" aria-live="polite"></p>
             <div class="flex flex-col gap-2">
                 <button type="button" id="btn-handoff-whatsapp" class="handoff-action handoff-action-wa min-h-12">שלחו לוואטסאפ</button>
@@ -1423,6 +1429,20 @@ fetch('/version.json',{cache:'no-store'}).then(function(r){return r.json()}).the
         </div>
     </div>
 
+    <div id="prepay-modal" class="qc-modal no-print fixed inset-0 hidden flex-col p-3 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="prepay-title" aria-hidden="true" style="z-index:10060">
+        <button type="button" class="examples-backdrop" aria-label="סגירה"></button>
+        <div class="qc-modal-panel relative bg-slate-900 text-slate-100 rounded-3xl max-w-md w-full mx-auto p-5 sm:p-6 space-y-4 shadow-2xl border border-slate-700">
+            <button type="button" id="btn-prepay-close" class="qc-modal-close" aria-label="סגירה">✕</button>
+            <h3 id="prepay-title" class="text-lg font-extrabold pe-10">רגע לפני תשלום</h3>
+            <p id="prepay-lead" class="text-sm text-slate-300 leading-relaxed">כמה דברים שכדאי לתקן קודם. לחצו על פריט כדי לקפוץ אליו.</p>
+            <ul id="prepay-issues" class="prepay-issues"></ul>
+            <div class="flex flex-col gap-2">
+                <button type="button" id="btn-prepay-fix" class="min-h-12 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm">לתקן עכשיו</button>
+                <button type="button" id="btn-prepay-continue" class="min-h-12 rounded-xl bg-white/10 hover:bg-white/15 text-white font-bold text-sm border border-white/15">להמשיך לתשלום בכל זאת</button>
+            </div>
+        </div>
+    </div>
+
     <div id="payment-modal" class="qc-modal qc-pay-modal no-print fixed inset-0 hidden flex-col items-center justify-center" role="dialog" aria-modal="true" aria-labelledby="pay-title" aria-hidden="true" style="z-index:10050;pointer-events:auto;background:rgba(2,6,23,0.72);backdrop-filter:blur(14px);">
         <div class="pay-card qc-modal-panel text-slate-100 rounded-3xl w-full text-center relative" style="z-index:10000;pointer-events:auto;">
             <button type="button" id="btn-close-modal" class="qc-modal-close" aria-label="סגור תשלום" onclick="closePaymentModal(event)">✕</button>
@@ -1456,6 +1476,10 @@ fetch('/version.json',{cache:'no-store'}).then(function(r){return r.json()}).the
                     <button type="button" id="btn-pay-fallback" class="pay-show-qr" aria-expanded="false">לא נפתח? אפשרות נוספת</button><button type="button" id="btn-show-qr" hidden class="pay-show-qr" aria-expanded="false">QR לביט (ממכשיר אחר)</button>
                     <button type="button" id="btn-paybox-paid" class="w-full min-h-11 rounded-xl bg-white/10 text-white font-extrabold py-2.5 px-4 text-sm border border-white/20" style="margin-top:.85rem">שילמתי — בדקו את התשלום</button>
                     <div id="pay-live-status" class="pay-live-status" aria-live="polite">
+                        <div id="pay-wait-panel" hidden>
+                            <p id="pay-wait-title" class="pay-wait-title" role="status">ממתין לאישור התשלום</p>
+                            <p id="pay-wait-note" class="pay-wait-note">אפשר לסגור ולחזור באותו מכשיר ובאותו דפדפן — הגישה נשמרת כאן, וההורדה תיפתח אחרי האישור.</p>
+                        </div>
                         <div id="manual-order-panel" aria-hidden="false">
                             <p class="qc-order-code-line" style="margin:0 0 .35rem;font-size:.8rem;color:#cbd5e1"><span id="manual-order-label">קוד הזמנה:</span> <strong id="manual-order-id" dir="ltr" style="color:#fff">—</strong> <button type="button" id="btn-copy-order-code" class="pay-copy-code">העתיקו קוד</button></p>
                         </div>
@@ -1467,6 +1491,7 @@ fetch('/version.json',{cache:'no-store'}).then(function(r){return r.json()}).the
                         <div class="pay-live-row" hidden>
                         </div>
                     </div>
+                    <button type="button" id="btn-pay-wait-back" class="pay-wait-back" hidden>חזרה לאפשרויות תשלום</button>
                     <a id="pay-help-wa" class="pay-help-wa" href="https://wa.me/972543554888?text=%D7%94%D7%99%D7%99%2C%20%D7%A9%D7%99%D7%9C%D7%9E%D7%AA%D7%99%20%D7%91-QuickCV%20%D7%95%D7%94%D7%94%D7%95%D7%A8%D7%93%D7%94%20%D7%9C%D7%90%20%D7%A0%D7%A4%D7%AA%D7%97%D7%94.%20%D7%A7%D7%95%D7%93%20%D7%94%D7%96%D7%9E%D7%A0%D7%94%3A%20" target="_blank" rel="noopener">עזרה בוואטסאפ</a>
                 </div>
             </div>
@@ -1558,7 +1583,7 @@ fetch('/version.json',{cache:'no-store'}).then(function(r){return r.json()}).the
             <button type="button" id="btn-pdf-ready-close" class="w-full min-h-11 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm">סגור</button>
         </div>
     </div>
-    <script src="/lib/core.js?v=107"></script>
+    <script src="/lib/core.js?v=108"></script>
 <script type="module" src="./src/main.ts"></script>
 <script>/* v44 inlined: EN safety + deploy proof (no lib dependency) */
 /* QuickCV v44: deploy proof + EN safety net.
@@ -8071,13 +8096,15 @@ new MutationObserver(soon).observe(document.documentElement,{childList:true,subt
 window.QCV57={run:leafSweep};
 })();
 </script>
-<script src="/lib/app-layers.js?v=107" defer></script>
+<script src="/lib/app-layers.js?v=108" defer></script>
+<script src="/lib/qrLocal.js?v=108" defer></script>
+<script src="/lib/v108.js?v=108" defer></script>
     <script src="/lib/studioExtras.js?v=99" defer></script>
-    <script src="/lib/v79.js?v=107" defer></script>
-    <script src="/lib/v80.js?v=107" defer></script>
-    <script src="/lib/v81.js?v=107" defer></script>
-    <script src="/lib/v82.js?v=107" defer></script>
-    <script src="/lib/v83.js?v=107" defer></script>
-    <script src="/lib/v85.js?v=107" defer></script>
+    <script src="/lib/v79.js?v=108" defer></script>
+    <script src="/lib/v80.js?v=108" defer></script>
+    <script src="/lib/v81.js?v=108" defer></script>
+    <script src="/lib/v82.js?v=108" defer></script>
+    <script src="/lib/v83.js?v=108" defer></script>
+    <script src="/lib/v85.js?v=108" defer></script>
 <script>document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#btn-pay-fallback');if(!b)return;var h=document.getElementById('paybox-manual-hint'),q=document.getElementById('btn-show-qr'),on=h&&h.hidden;if(h)h.hidden=!on;if(q)q.hidden=!on;b.setAttribute('aria-expanded',on?'true':'false');b.textContent=on?'הסתרת אפשרות נוספת':'לא נפתח? אפשרות נוספת';});</script></body>
 </html>

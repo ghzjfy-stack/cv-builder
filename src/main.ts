@@ -58,6 +58,11 @@ let checkoutPhoneTimer = 0;
 
 const WAIT_STATUS = "בודקים את התשלום, רגע…";
 let qcUserSaidPaid = false;
+/* v108 waiting screen state */
+let qcPayMethod = "";
+let qcWaitLock = false;
+let qcWaitStartedAt = 0;
+let qcWaitHighlightTimer = 0;
 
 function qcT(key: string, fallback = ""): string {
   try {
@@ -570,6 +575,65 @@ function showAutoVerifyStatus(statusText) {
   if (statusEl) statusEl.textContent = statusText || payStartText();
 }
 
+/* v108: waiting screen inside the existing payment modal. Polling stays
+   the existing waitForManualOrderPaid mechanism; approval swaps this same
+   modal to the existing download step with no refresh. */
+function setWaitPanel(state) {
+  const panel = document.getElementById("pay-wait-panel");
+  const title = document.getElementById("pay-wait-title");
+  const note = document.getElementById("pay-wait-note");
+  const back = document.getElementById("btn-pay-wait-back");
+  const wa = document.getElementById("pay-help-wa");
+  const en = (window as any).QCCvLang === "en" || document.documentElement.lang === "en";
+  window.clearTimeout(qcWaitHighlightTimer);
+  if (!state || state === "off") {
+    qcWaitLock = false;
+    if (panel) panel.hidden = true;
+    if (back) back.hidden = true;
+    wa?.classList.remove("is-highlighted");
+    modal()?.classList.remove("is-waiting-approval", "is-wait-problem");
+    enableBitButton();
+    return;
+  }
+  if (panel) panel.hidden = false;
+  if (back) {
+    back.hidden = state === "approved";
+    back.textContent = en ? "Back to payment options" : "חזרה לאפשרויות תשלום";
+  }
+  if (title) {
+    title.textContent = state === "approved"
+      ? (en ? "Payment approved" : "התשלום אושר")
+      : state === "problem"
+        ? (en ? "There is a problem approving the payment" : "יש בעיה באישור התשלום")
+        : (en ? "Waiting for payment approval" : "ממתין לאישור התשלום");
+  }
+  if (note) {
+    note.textContent = state === "problem"
+      ? (en
+          ? "Check that 10 NIS was sent to the right number with the order code in the note, or message us on WhatsApp with the code."
+          : "בדקו ש-10 ש״ח נשלחו למספר הנכון עם קוד ההזמנה בהערה, או כתבו לנו בוואטסאפ עם הקוד.")
+      : (en
+          ? "You can close this and come back on the same device and browser — your access is saved here, and the download opens after approval."
+          : "אפשר לסגור ולחזור באותו מכשיר ובאותו דפדפן — הגישה נשמרת כאן, וההורדה תיפתח אחרי האישור.");
+  }
+  modal()?.classList.toggle("is-waiting-approval", state === "waiting");
+  modal()?.classList.toggle("is-wait-problem", state === "problem");
+  if (state === "waiting") {
+    if (!qcWaitStartedAt) qcWaitStartedAt = Date.now();
+    qcWaitLock = true;
+    setPayButtonsReady(orderCodeReady);
+    const waitMs = Math.max(0, 3 * 60 * 1000 - (Date.now() - qcWaitStartedAt));
+    qcWaitHighlightTimer = window.setTimeout(() => {
+      document.getElementById("pay-help-wa")?.classList.add("is-highlighted");
+    }, waitMs);
+  } else {
+    qcWaitLock = false;
+    if (state === "problem") wa?.classList.add("is-highlighted");
+    enableBitButton();
+  }
+  updatePayHelpWaLink();
+}
+
 /* v87: payment-modal WhatsApp help link must carry the CURRENT order code.
    The static href ended with "קוד הזמנה: " and no code, so customers sent
    a message without the one detail support needs. Refresh deterministically
@@ -600,9 +664,11 @@ function updatePayHelpWaLink(orderId?: string) {
   if (!(link instanceof HTMLAnchorElement)) return;
   const code = currentOrderCodeForHelp(orderId);
   const en = document.documentElement.lang === "en";
+  const methodHe = qcPayMethod === "paybox" ? " ב-PayBox" : qcPayMethod === "bit" ? " ב-Bit" : "";
+  const methodEn = qcPayMethod === "paybox" ? " with PayBox" : qcPayMethod === "bit" ? " with Bit" : "";
   const text = en
-    ? `Hi, I paid on QuickCV and the download did not open.${code ? ` Order code: ${code}` : ""}`
-    : `היי, שילמתי ב-QuickCV וההורדה לא נפתחה.${code ? ` קוד הזמנה: ${code}` : ""}`;
+    ? `Hi, I paid 10 NIS${methodEn}. Order code: ${code || ""}. I would appreciate approval and the download.`
+    : `היי, שילמתי 10 ש״ח${methodHe}. קוד הזמנה: ${code || ""}. אשמח לאישור והורדה.`;
   link.href = `https://wa.me/${CHECKOUT.whatsappNumber}?text=${encodeURIComponent(text)}`;
 }
 
@@ -648,6 +714,7 @@ async function startManualOrderPolling(orderId, options = {}) {
   stopManualOrderPoll();
   persistManualOrderId(orderId, "PENDING", options.started ? true : undefined, identity);
   setManualOrderUi(orderId, options.started ? waitStatusText() : payStartText(), Boolean(options.started));
+  if (options.started) setWaitPanel("waiting");
   if (!quiet || modal()?.classList.contains("flex")) {
     showWaitStep();
   }
@@ -677,6 +744,7 @@ async function startManualOrderPolling(orderId, options = {}) {
         document.getElementById("btn-pay-retry")?.setAttribute("hidden", "");
         return;
       }
+      setWaitPanel("problem");
       document.querySelector("#payment-modal .pay-wait-spinner")?.setAttribute("hidden", "");
       const statusEl = document.getElementById("manual-order-status");
       if (statusEl) statusEl.textContent = qcT("orderRejected", "עדיין לא מצאנו את התשלום. אם שילמתם עכשיו, חכו רגע ולחצו ״בדקו שוב״, או כתבו לנו בוואטסאפ עם קוד ההזמנה.");
@@ -692,6 +760,7 @@ async function startManualOrderPolling(orderId, options = {}) {
     }
     if (result.status === "EXPIRED") {
       persistManualOrderId("");
+      setWaitPanel("problem");
       setTransferWaiting(false);
       const statusEl = document.getElementById("manual-order-status");
       if (statusEl) statusEl.textContent = qcT("accessExpired", "פג תוקף הגישה.");
@@ -704,6 +773,7 @@ async function startManualOrderPolling(orderId, options = {}) {
         : result.error;
       setManualOrderUi(orderId, soft, Boolean(options.started));
       if (!/kv|redis|אחסון|database/i.test(String(result.error))) {
+        setWaitPanel("problem");
         setFeedback(result.error, false);
       }
     }
@@ -722,10 +792,11 @@ function resumePendingManualOrderIfNeeded() {
 
 function setPayButtonsReady(ready) {
   orderCodeReady = Boolean(ready);
+  const effectiveReady = orderCodeReady && !qcWaitLock;
   for (const id of ["btn-open-bit", "btn-pay-paybox-direct", "btn-paybox-paid"]) {
     const el = document.getElementById(id);
     if (!el) continue;
-    if (orderCodeReady) {
+    if (effectiveReady) {
       el.removeAttribute("disabled");
       el.removeAttribute("aria-disabled");
       if (el instanceof HTMLElement) { el.style.pointerEvents = "auto"; el.style.opacity = ""; }
@@ -971,6 +1042,8 @@ function setHostedPayStatus(_text) {
 }
 
 function applyPaidUnlock(token, message) {
+  qcWaitStartedAt = 0;
+  setWaitPanel("approved");
   try { window.dispatchEvent(new CustomEvent("qc:payment-success")); } catch { /* ignore */ }
   window.QCRateLimit?.reset();
   if (token) unlockWithPaymentToken(token);
@@ -1056,6 +1129,7 @@ function openDeepLink(url) {
 function dismissCheckout(e) {
   e?.preventDefault?.();
   e?.stopPropagation?.();
+  window.clearTimeout(qcWaitHighlightTimer);
   stopManualOrderPoll();
   closeModal();
 }
@@ -1099,6 +1173,7 @@ function copyPayboxNumber(e) {
 
 function openPayboxDirect(e) {
   e?.preventDefault?.();
+  qcPayMethod = "paybox"; updatePayHelpWaLink();
   if (!orderCodeReady) { setFeedback(qcT("payOrderLoading", "טוען קוד…"), false); return; }
   /* PayBox is the primary option (Yonatan, 2026-12-23): the button opens
      the QuickCV PayBox group link (fixed 10 NIS). The manual number-copy
@@ -1124,6 +1199,8 @@ function openPayboxDirect(e) {
 function payboxPaid(e) {
   e?.preventDefault?.();
   if (!orderCodeReady) { setFeedback(qcT("payOrderLoading", "טוען קוד…"), false); return; }
+  if (!qcPayMethod) qcPayMethod = "paybox";
+  setWaitPanel("waiting");
   qcUserSaidPaid = true; (window as any).__qcUserSaidPaid = true;
   showAutoVerifyStatus(waitStatusText());
   void proceedToPayment("paybox", { started: true });
@@ -1166,6 +1243,8 @@ function openBitApp(e) {
     el.rel = "noopener";
   }
   qcUserSaidPaid = true; (window as any).__qcUserSaidPaid = true;
+  qcPayMethod = "bit";
+  setWaitPanel("waiting");
   const code = currentOrderCodeForHelp();
   if (code) persistManualOrderId(code, "PENDING", true);
   showAutoVerifyStatus(waitStatusText());
@@ -1675,12 +1754,12 @@ function prefillCheckoutContact() {
 }
 
 function triggerPDFDownload() {
-  if (!assertCheckoutReady()) return;
   if (!isUnlocked()) {
     openCheckoutModal();
     return;
   }
 
+  if (!assertCheckoutReady()) return;
   setPaidUi(true);
   closeModal();
   void runHighResExport();
@@ -1693,9 +1772,9 @@ function assertCheckoutReady(): boolean {
 }
 
 function openCheckoutModal() {
-  if (!assertCheckoutReady()) return;
   // Valid 30-day paid session: show the post-pay success screen (download / WhatsApp), never Bit.
   if (isUnlocked()) {
+    if (!assertCheckoutReady()) return;
     setPaidUi(true);
     openModal();
     setFeedback("", false);
@@ -1703,6 +1782,15 @@ function openCheckoutModal() {
     showDownloadStep();
     startPaidSessionTimer();
     return;
+  }
+  /* v108: local pre-payment check before a new order is created. An
+     existing pending order skips it (the order already exists). */
+  if (!readPersistedManualOrderId() && !(window as any).__qcPrepayBypass && (window as any).QCPrepayCheck) {
+    const proceed = () => {
+      (window as any).__qcPrepayBypass = true;
+      try { openCheckoutModal(); } finally { (window as any).__qcPrepayBypass = false; }
+    };
+    if (!(window as any).QCPrepayCheck.check(proceed)) return;
   }
   openModal();
   setFeedback("", false);
@@ -1800,7 +1888,7 @@ async function syncAltPayButtons() {
 function onDownloadPdfClick(e) {
   e?.preventDefault?.();
   e?.stopPropagation?.();
-  if (!assertCheckoutReady()) return;
+  if (isUnlocked() && !assertCheckoutReady()) return;
   // Paid or unpaid: open checkout/success UI (Bit only when unpaid).
   openCheckoutModal();
 }
@@ -2107,6 +2195,11 @@ function bind() {
     const btn = document.getElementById("btn-copy-order-code");
     const done = () => flashCopyButton(btn);
     if (code && code !== "—") void navigator.clipboard.writeText(code).then(done, done);
+  });
+  document.getElementById("btn-pay-wait-back")?.addEventListener("click", () => {
+    qcWaitStartedAt = 0;
+    setWaitPanel("off");
+    showPayStep();
   });
   document.getElementById("btn-pay-paybox-direct")?.addEventListener("click", openPayboxDirect);
   document.getElementById("btn-paybox-paid")?.addEventListener("click", payboxPaid);

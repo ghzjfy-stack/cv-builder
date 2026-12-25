@@ -16,6 +16,9 @@ const STRING_LIMITS = {
   "in-experience": 12000,
   "in-education": 4000,
   "in-military": 2500,
+  "in-projects": 4000,
+  "in-certifications": 2000,
+  "in-volunteering": 2500,
   "in-skills": 800,
   "in-languages": 400,
   "in-references": 2500,
@@ -59,6 +62,7 @@ function sanitizeDraft(raw) {
     if (value) out[key] = value;
   });
   if (typeof raw.includeCoverLetter === "boolean") out.includeCoverLetter = raw.includeCoverLetter;
+  if (typeof raw.photoHidden === "boolean") out.photoHidden = raw.photoHidden;
   return Object.keys(out).length ? out : null;
 }
 

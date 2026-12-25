@@ -68,10 +68,6 @@
     {
       "source": "/((?!api/|version\\.json$|version\\.txt$).*)",
       "destination": "/index.html"
-    },
-    {
-      "source": "/api/verify-token",
-      "destination": "/api/verify-payment?__route=verify-token"
     }
   ],
   "headers": [

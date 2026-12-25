@@ -1,0 +1,108 @@
+name: Deploy QuickCV v105
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'quickcv-fixed-v105.zip'
+      - '.github/workflows/deploy-quickcv-v105.yml'
+permissions:
+  contents: write
+concurrency:
+  group: deploy-quickcv-v105
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Deploy v105 full replacement with verify-token fold
+        run: |
+          set -euo pipefail
+          ZIP="quickcv-fixed-v105.zip"
+          EXPECTED="a2817e75c0dbcff29c8855b0aca723e0e91ff8e4554c01438461212fcc3cc3cb"
+          test -f "$ZIP"
+          ACTUAL="$(sha256sum "$ZIP" | awk '{print $1}')"
+          echo "zip sha256: $ACTUAL"
+          if [ "$ACTUAL" != "$EXPECTED" ]; then echo "::error::SHA256 mismatch"; exit 1; fi
+          rm -rf /tmp/quickcv-v105 && mkdir -p /tmp/quickcv-v105
+          unzip -q "$ZIP" -d /tmp/quickcv-v105
+          ROOT=/tmp/quickcv-v105
+          if [ ! -f "$ROOT/package.json" ]; then
+            FOUND="$(find "$ROOT" -maxdepth 2 -name package.json | head -n 1)"
+            test -n "$FOUND"
+            ROOT="$(dirname "$FOUND")"
+          fi
+          echo "source root: $ROOT"
+          ls -la "$ROOT"
+          echo "--- source version files ---"
+          grep -R --exclude-dir=node_modules --exclude-dir=dist --include='version.json' -n 'v105' "$ROOT" || echo "WARNING: no v105 version.json found in source"
+          if find "$ROOT" -name version.json -not -path '*/node_modules/*' | grep -q .; then grep -R --exclude-dir=node_modules --exclude-dir=dist --include='version.json' -q 'v105' "$ROOT"; fi
+          test -d "$ROOT/api"
+          echo "--- source api functions ---"
+          find "$ROOT/api" -name '*.js' | sort
+          echo "source count: $(find "$ROOT/api" -name '*.js' ! -path "$ROOT/api/_*" | wc -l)"
+          test -f "$ROOT/api/verify-token.js"
+          test -f "$ROOT/api/verify-payment.js"
+          test -f "$ROOT/server/verifyToken.js"
+          rsync -a --delete --exclude '.git' --exclude '.github' --exclude '.vercel' --include '.env.example' --exclude '.env' --exclude '.env.*' --exclude 'node_modules' --exclude 'dist' --exclude "$ZIP" "$ROOT"/ ./
+          python3 <<'PY'
+          import json, re, pathlib, sys
+          vp_path = pathlib.Path('api/verify-payment.js')
+          vt_path = pathlib.Path('api/verify-token.js')
+          server_path = pathlib.Path('server/verifyToken.js')
+          assert vp_path.exists(), 'api/verify-payment.js missing after rsync'
+          assert server_path.exists(), 'server/verifyToken.js missing after rsync'
+          server = server_path.read_text()
+          vp = vp_path.read_text()
+          if '__route' not in vp or 'verifyTokenHandler' not in vp:
+              if 'verifyTokenHandler' in server:
+                  imp = "import { verifyTokenHandler } from '../server/verifyToken.js';\n"
+              elif 'export default' in server:
+                  imp = "import verifyTokenHandler from '../server/verifyToken.js';\n"
+              else:
+                  sys.exit('server/verifyToken.js exports no verifyTokenHandler/default')
+              if 'verifyTokenHandler' not in vp:
+                  vp = imp + vp
+              patterns = [r'(export\s+default\s+async\s+function\s+\w+\s*\(\s*req\s*,\s*res\s*\)\s*\{)', r'(export\s+default\s+function\s+\w+\s*\(\s*req\s*,\s*res\s*\)\s*\{)', r'(export\s+default\s+async\s*\(\s*req\s*,\s*res\s*\)\s*=>\s*\{)', r'(export\s+default\s*\(\s*req\s*,\s*res\s*\)\s*=>\s*\{)']
+              done = False
+              for pat in patterns:
+                  if re.search(pat, vp):
+                      vp = re.sub(pat, lambda m: m.group(1) + "\n  if (req.query?.__route === 'verify-token') return verifyTokenHandler(req, res);", vp, count=1)
+                      done = True
+                      break
+              if not done:
+                  sys.exit('default handler signature not found in api/verify-payment.js')
+              vp_path.write_text(vp)
+          if vt_path.exists():
+              vt_path.unlink()
+          vj_path = pathlib.Path('vercel.json')
+          data = json.loads(vj_path.read_text()) if vj_path.exists() else {}
+          rewrites = [r for r in data.get('rewrites', []) if r.get('source') != '/api/verify-token']
+          rewrites.insert(0, {'source': '/api/verify-token', 'destination': '/api/verify-payment?__route=verify-token'})
+          data['rewrites'] = rewrites
+          if isinstance(data.get('functions'), dict):
+              data['functions'].pop('api/verify-token.js', None)
+          vj_path.write_text(json.dumps(data, indent=2) + '\n')
+          print('folded verify-token into verify-payment')
+          PY
+          echo "--- deployed api functions ---"
+          find api -name '*.js' | sort
+          COUNT="$(find api -name '*.js' ! -path 'api/_*' | wc -l)"
+          echo "function count: $COUNT"
+          test "$COUNT" -le 12
+          test ! -f api/verify-token.js
+          grep -n '__route' api/verify-payment.js
+          grep -n 'verify-token' vercel.json
+          cp api/verify-payment.js /tmp/verify-payment-check.mjs
+          node --check /tmp/verify-payment-check.mjs
+          python3 -m json.tool vercel.json > /dev/null
+          rm -f "$ZIP" .github/workflows/deploy-quickcv-v105.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git status --short
+          if git diff --cached --quiet; then echo "No changes"; exit 0; fi
+          git commit -m "Deploy QuickCV v105 (fold verify-token, 12 functions)"
+          git push

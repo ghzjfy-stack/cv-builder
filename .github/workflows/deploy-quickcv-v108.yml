@@ -1,0 +1,76 @@
+name: Deploy QuickCV v108 package
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/deploy-quickcv-v108.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Replace repository contents with QuickCV v108 package
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -f quickcv-fixed-v108.zip
+          echo "a361d2b8faa1e38bf8924b631b99b303d39e42e7606d0b30ccb0d33c326542e4  quickcv-fixed-v108.zip" | sha256sum -c -
+          rm -rf /tmp/quickcv-package /tmp/quickcv-env-backup
+          mkdir -p /tmp/quickcv-package /tmp/quickcv-env-backup
+          python3 - <<'PY'
+          import zipfile
+          with zipfile.ZipFile('quickcv-fixed-v108.zip') as z:
+              for name in z.namelist():
+                  parts = name.replace(chr(92), '/').split('/')
+                  if name.startswith('/') or '..' in parts:
+                      raise SystemExit('Unsafe zip path: ' + name)
+              z.extractall('/tmp/quickcv-package')
+          PY
+          ROOT=/tmp/quickcv-package
+          if [ ! -f "$ROOT/index.html" ]; then
+            FOUND=$(find "$ROOT" -maxdepth 3 -name index.html | head -n 1)
+            test -n "$FOUND"
+            ROOT=$(dirname "$FOUND")
+          fi
+          echo "Package root: $ROOT"
+          find "$ROOT" -maxdepth 2 -type f | sort | sed -n '1,200p'
+          test -f "$ROOT/index.html"
+          grep -Eiq 'QuickCV|quickcv' "$ROOT/index.html"
+          for f in .env .env.local .env.production .env.development .env.example; do
+            if [ -f "$f" ]; then cp -a "$f" "/tmp/quickcv-env-backup/$f"; fi
+          done
+          find . -mindepth 1 -maxdepth 1 ! -name '.git' ! -name '.env' ! -name '.env.local' ! -name '.env.production' ! -name '.env.development' -exec rm -rf {} +
+          cp -a "$ROOT"/. .
+          rm -rf __MACOSX
+          find . -name '.DS_Store' -delete
+          rm -f .env .env.local .env.production .env.development .env.example
+          for f in .env .env.local .env.production .env.development .env.example; do
+            if [ -f "/tmp/quickcv-env-backup/$f" ]; then cp -a "/tmp/quickcv-env-backup/$f" "$f"; fi
+          done
+          rm -f quickcv-fixed-v108.zip .github/workflows/deploy-quickcv-v108.yml
+          rmdir .github/workflows .github 2>/dev/null || true
+          test -f index.html
+          grep -Eiq 'QuickCV|quickcv' index.html
+          test -f version.json
+          grep -q 'v108' version.json
+          cat version.json
+          test ! -e api/verify-token.js
+          echo "API functions:"
+          ls -1 api/*.js
+          COUNT=$(ls -1 api/*.js | wc -l)
+          echo "Function count: $COUNT"
+          test "$COUNT" -eq 12
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git status --short
+          git commit -m 'Deploy QuickCV v108 package'
+          git push origin HEAD:main

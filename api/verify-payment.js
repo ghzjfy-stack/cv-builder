@@ -10,7 +10,7 @@ export const config = {
 };
 
 export default async function handler(req, res) {
-  if (req.query && req.query.__route === 'verify-token') return verifyTokenHandler(req, res);
+  if (req.query && req.query.action === 'verify-token') return verifyTokenHandler(req, res);
 
   try {
     await handleVerifyPaymentRequest(req, res);
@@ -23,8 +23,7 @@ export default async function handler(req, res) {
   }
 }
 
-
-// --- folded from api/verify-token.js ---
+// Folded verify-token handler (12-function limit).
 import { handleVerifyTokenRequest } from "../server/verifyToken.js";
 
 async function verifyTokenHandler(req, res) {

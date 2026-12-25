@@ -17,7 +17,7 @@ const PORT = Number(process.env.PORT || 8787);
 
 const routes = {
   "/api/verify-payment": handleVerifyPaymentRequest,
-  "/api/verify-token": handleVerifyTokenRequest,
+  "/api/verify-payment?action=verify-token": handleVerifyTokenRequest,
   "/api/payment-webhook": handlePaymentWebhookRequest,
   "/api/webhooks/paybox": handlePayboxWebhookRequest,
   "/api/paybox-session": handlePayboxSessionRequest,

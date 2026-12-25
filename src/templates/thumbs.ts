@@ -435,14 +435,17 @@ export function badgeHtml(tpl: CvTemplate, lang: ThumbLang): string {
 export function thumbHtml(tpl: CvTemplate, lang: ThumbLang): string {
   const paper = paperOf(tpl);
   const inner = innerFor(tpl, lang).replace(/<circle[^>]*r="(?:[5-9]|\d{2,})[^>]*\/>/g, "");
-  const name = lang === "en" ? "Noa Cohen" : "נועה כהן";
+  /* v109: mini-CV name must match the card caption (sub), not a hardcoded
+     different person. */
+  const sub = lang === "en" ? tpl.subEn || tpl.subHe : tpl.subHe || tpl.subEn;
+  const name = String(sub || "").split(/[·•]/)[0].trim() || (lang === "en" ? "Noa Cohen" : "נועה כהן");
   const exp = lang === "en" ? "Experience" : "ניסיון";
   const skills = lang === "en" ? "Skills" : "כישורים";
   return `<div class="template-thumb tpl-mini" data-thumb-id="${tpl.id}" data-thumb-layout="${tpl.layout}" aria-hidden="true">
     <svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" style="background:${paper}">
       ${inner}
     </svg>
-    <span class="tpl-mini-cv"><b>${name}</b><i>${exp}</i><em></em><em></em><i>${skills}</i><em></em></span>
+    <span class="tpl-mini-cv"><b>${name.replace(/&/g, "&amp;").replace(/</g, "&lt;")}</b><i>${exp}</i><em></em><em></em><i>${skills}</i><em></em></span>
   </div>`;
 }
 

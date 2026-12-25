@@ -15,9 +15,9 @@ export const metadata: Metadata = {
     locale: "he_IL",
     siteName: SITE_NAME,
     type: "website",
-    images: [{ url: "/og-v50.jpg", width: 1200, height: 630 }],
+    images: [{ url: "/og-v110.jpg", width: 1200, height: 630, alt: "QuickCV — תבניות קורות חיים בעברית לפי תחום" }],
   },
-  twitter: { card: "summary_large_image", images: ["/og-v50.jpg"] },
+  twitter: { card: "summary_large_image", title: "תבניות קורות חיים לפי תחום | QuickCV", description: "תצוגה חינם, הורדה נקייה ב-10 ש״ח ל-30 יום, בלי מנוי.", images: ["/og-v110.jpg"] },
 };
 
 export default function TemplatesIndexPage() {

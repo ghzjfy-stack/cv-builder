@@ -19,6 +19,15 @@ let filters: FilterState = { category: "all" };
 let bound = false;
 
 function lang(): Lang {
+  /* v109: QCCvLang is the CV language and can differ from the site UI
+     language (that mix put "Signature Pro" in the Hebrew dock). Prefer the
+     document/site language when it is set. */
+  const doc = document.documentElement.lang;
+  if (doc === "en" || doc === "he") return doc;
+  try {
+    const saved = localStorage.getItem("qc-lang");
+    if (saved === "en" || saved === "he") return saved;
+  } catch { /* ignore */ }
   return (window as Window & { QCCvLang?: string }).QCCvLang === "en" ? "en" : "he";
 }
 
@@ -96,7 +105,7 @@ function markSelected(key: string): void {
   const dockPrice = document.getElementById("qc-dock-template-price");
   if (dockPrice) {
     const tpl = key ? TEMPLATES[key] : undefined;
-    dockPrice.textContent = tpl ? `${titleOf(tpl)} · 10 ₪ בהורדה` : "";
+    dockPrice.textContent = tpl ? `${titleOf(tpl)} · 10 ₪ ${lang() === "en" ? "on download" : "בהורדה"}` : "";
   }
   const sync = (window as Window & { syncPhotoFieldVisibility?: () => void }).syncPhotoFieldVisibility;
   if (typeof sync === "function") sync();

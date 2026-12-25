@@ -689,10 +689,12 @@ function setTransferWaiting(on, orderId, statusText, waiting = false) {
   if (idEl && orderId) idEl.textContent = orderId;
   const codeEl = document.getElementById("paybox-order-code");
   if (codeEl && orderId && orderId !== "…") codeEl.textContent = orderId;
-  if (/^CV-\d{4}$/i.test(String(orderId || ""))) setPayButtonsReady(true);
+  /* v109: only a real code enables payment buttons. The old unconditional
+     enableBitButton() restored a stale orderCodeReady=true from a previous
+     order while a new code was still loading. */
+  setPayButtonsReady(/^CV-\d{4}$/i.test(String(orderId || "")));
   updatePayHelpWaLink(orderId);
   showAutoVerifyStatus(statusText || payStartText());
-  enableBitButton();
 }
 
 function setManualOrderUi(orderId, statusText, waiting = false) {
@@ -820,6 +822,21 @@ function cleanPhoneSource(raw) {
   return String(raw || "").replace(/^📞\s*/, "").trim();
 }
 
+/* v109: example/preset phones must never prefill the payment dialog —
+   the payer phone identifies the transfer, so a sample number would
+   strand approval. Covers pack examples + placeholders. */
+const QC_SAMPLE_PHONES = new Set([
+  "0501234567","0500000000","0509876543","0501122334","0525550188",
+  "0543311220","0509988771","0506677881","0534411220","0523304411",
+  "0542201188","0532203344","0523344556","0542203344","0503344556",
+  "0547788123","0524455667","0526677001",
+]);
+function isSamplePhone(raw) {
+  let d = phoneDigits(raw);
+  if (d.startsWith("972")) d = "0" + d.slice(3);
+  return QC_SAMPLE_PHONES.has(d);
+}
+
 function isMobilePayView() {
   return (
     prefersSameTabCheckout() ||
@@ -870,9 +887,9 @@ let checkoutPhoneEdited = false;
 function requireCheckoutPhone() {
   const form = readCvFormPhone();
   const checkout = readCheckoutContact();
-  if (checkoutPhoneEdited && phoneDigits(checkout).length >= 9) return checkout;
-  if (phoneDigits(form).length >= 9) return form;
-  if (phoneDigits(checkout).length >= 9) return checkout;
+  if (checkoutPhoneEdited && phoneDigits(checkout).length >= 9 && !isSamplePhone(checkout)) return checkout;
+  if (phoneDigits(form).length >= 9 && !isSamplePhone(form)) return form;
+  if (phoneDigits(checkout).length >= 9 && !isSamplePhone(checkout)) return checkout;
   return String(checkout || form || "").trim();
 }
 
@@ -897,6 +914,7 @@ function setCheckoutPhoneFieldVisible(_visible) {
 function syncCheckoutPhoneFromForm() {
   const el = checkoutPhoneInput();
   const fromForm = readCvFormPhone();
+  if (el && !checkoutPhoneEdited && isSamplePhone(el.value)) el.value = "";
   if (el && fromForm && !checkoutPhoneEdited) el.value = fromForm;
   const phone = requireCheckoutPhone();
   setCheckoutPhoneFieldVisible(phoneDigits(phone).length < 9);
@@ -974,10 +992,31 @@ async function proceedToPayment(method = "bit", opts = {}) {
       return { ok: true, order_id: existingId };
     }
     setFeedback("", false);
-    if (!existingId) setPayButtonsReady(false);
+    setPayButtonsReady(Boolean(existingId));
     document.getElementById("btn-pay-retry")?.setAttribute("hidden", "");
     setTransferWaiting(true, existingId || (qcT("payOrderLoading","טוען קוד…")), opts.started ? waitStatusText() : payStartText(), Boolean(opts.started));
     showWaitStep();
+    /* v109: if code creation drags, surface the retry control instead of
+       leaving a dead "טוען קוד…" with no way out. Clicking while the
+       request is still in flight is a no-op (checkoutInflight guard);
+       once it fails/times out the same button starts a fresh attempt. */
+    const qcRetryWatchdog = window.setTimeout(() => {
+      const idNow = document.getElementById("manual-order-id")?.textContent || "";
+      if (/^CV-\d{4}$/i.test(idNow.trim())) return;
+      const retryBtn = document.getElementById("btn-pay-retry");
+      if (retryBtn) {
+        retryBtn.textContent = qcT("payOrderRetry", "נסו שוב לטעון קוד");
+        retryBtn.removeAttribute("hidden");
+        retryBtn.onclick = () => {
+          if (checkoutInflight) {
+            setFeedback(qcT("payOrderLoading", "טוען קוד…"), false);
+            return;
+          }
+          retryBtn.setAttribute("hidden", "");
+          void proceedToPayment(method, opts);
+        };
+      }
+    }, 9000);
     let created;
     try {
       created = await createManualOrderSession({
@@ -991,6 +1030,7 @@ async function proceedToPayment(method = "bit", opts = {}) {
     } catch {
       created = { ok: false, error: qcT("orderOpenFail", "לא הצלחנו לפתוח הזמנה. נסו שוב.") };
     }
+    window.clearTimeout(qcRetryWatchdog);
     if (!created.ok || !created.order_id) {
       if (existingId) {
         void startManualOrderPolling(existingId, { started: Boolean(opts.started), identity: manualOrderIdentity(contact, readCustomerName()) });
@@ -1741,7 +1781,7 @@ function readCvFormPhone() {
   }
   for (const raw of candidates) {
     const value = cleanPhoneSource(raw);
-    if (phoneDigits(value).length >= 9) return value;
+    if (phoneDigits(value).length >= 9 && !isSamplePhone(value)) return value;
   }
   return "";
 }

@@ -99,6 +99,14 @@ export async function handleOrderSessionRequest(req, res) {
       }
     }
     const methodChanged = Boolean(order && order.status === "PENDING" && String(order.payment_method || "bit").toLowerCase() !== paymentMethod);
+    /* v109: Telegram notify starts as soon as the order record is stored,
+       in parallel with the Supabase write, not after it. */
+    let earlyNotify = null;
+    const onStored = (storedOrder) => {
+      if (!earlyNotify && storedOrder && storedOrder.status === "PENDING" && !preExistingPending && (!storedOrder.telegram_message_id || methodChanged)) {
+        earlyNotify = sendManualOrderTelegram(storedOrder).catch((err) => ({ sent: false, error: err?.message || "telegram_failed" }));
+      }
+    };
     if (order && order.status === "PAID") {
       // Already approved (e.g. customer clicked "שילמתי" again after the
       // Telegram Yes): return THIS order so the client unlocks. Creating a
@@ -123,6 +131,7 @@ export async function handleOrderSessionRequest(req, res) {
         paymentMethod,
         amountIls,
         pack,
+        onStored,
       });
     } else {
       order = await createManualOrder({
@@ -134,14 +143,17 @@ export async function handleOrderSessionRequest(req, res) {
         paymentMethod,
         amountIls,
         pack,
+        onStored,
       });
     }
     if (!order || !order.order_id) throw new Error("order_missing");
 
     const shouldNotify = order.status === "PENDING" && !preExistingPending && (!order.telegram_message_id || methodChanged);
-    const notify = shouldNotify
-      ? await sendManualOrderTelegram(order)
-      : { sent: false, skipped: true };
+    const notify = earlyNotify
+      ? await earlyNotify
+      : shouldNotify
+        ? await sendManualOrderTelegram(order)
+        : { sent: false, skipped: true };
     if (shouldNotify && !notify.sent && notify.error && notify.error !== "not_configured") {
       console.error("[quickcv] manual order telegram failed:", notify.error);
     }

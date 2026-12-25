@@ -10299,3 +10299,15 @@ body.on-studio.qc-studio-step-1 #v4-progress-panel,
 @media (max-width:480px){
   #prepay-modal .qc-modal-panel,#handoff-modal .qc-modal-panel{max-height:calc(100dvh - 2rem);overflow:auto}
 }
+
+/* v109: sticky dock must never cover the example-roles heading/content.
+   Extra end padding on the design step + opaque dock top so text scrolling
+   under it does not read as overlapped. */
+@media (max-width:1040px){
+  body.on-studio.qc-studio-step-1 .studio-workspace{padding-bottom:calc(9.5rem + env(safe-area-inset-bottom,0px))!important}
+  body.on-studio.qc-studio-step-1 #templates-panel{padding-bottom:1.25rem}
+  .qc-example-roles{scroll-margin-bottom:calc(9.5rem + env(safe-area-inset-bottom,0px))}
+  body.on-studio.qc-studio-step-1 #studio-mobile-dock{
+    background:linear-gradient(180deg,rgba(2,6,23,.96) 0%,#020617 30%);
+  }
+}

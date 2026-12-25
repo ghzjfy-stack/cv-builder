@@ -66,7 +66,7 @@ export async function createManualOrderSession(input: {
   // Manual AbortController (AbortSignal.timeout is missing on older Safari).
   const tryNotify = async (url: string) => {
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 12000);
+    const timer = setTimeout(() => controller.abort(), 10000);
     try {
       return await fetch(url, {
         method: "POST",

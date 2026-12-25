@@ -31,13 +31,13 @@ export function generateMetadata({ params }: PageProps): Metadata {
       locale: "he_IL",
       type: "website",
       siteName: SITE_NAME,
-      images: [{ url: "/og-v50.jpg", width: 1200, height: 630, alt: "QuickCV — קורות חיים בעברית שמוכנים ב-3 דקות" }],
+      images: [{ url: `/og-v110-${cat.slug}.jpg`, width: 1200, height: 630, alt: `QuickCV — קורות חיים ל${cat.nameHe}, תצוגה חינם` }],
     },
     twitter: {
       card: "summary_large_image",
       title: cat.ogTitle,
       description: metaDescription,
-      images: ["/og-v50.jpg"],
+      images: [`/og-v110-${cat.slug}.jpg`],
     },
   };
 }

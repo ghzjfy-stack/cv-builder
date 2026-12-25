@@ -60,14 +60,6 @@
     {
       "source": "/cv-example",
       "destination": "/cv-example.html"
-    },
-    {
-      "source": "/cv-templates/:path*",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/((?!api/|version\\.json$|version\\.txt$).*)",
-      "destination": "/index.html"
     }
   ],
   "headers": [
@@ -254,12 +246,480 @@
           "value": "no-store"
         }
       ]
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "preset"
+        }
+      ],
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, follow"
+        }
+      ]
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "lang"
+        }
+      ],
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, follow"
+        }
+      ]
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "order"
+        }
+      ],
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, follow"
+        }
+      ]
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "handoff"
+        }
+      ],
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, follow"
+        }
+      ]
+    },
+    {
+      "source": "/templates/:path*",
+      "has": [
+        {
+          "type": "query",
+          "key": "preset"
+        }
+      ],
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, follow"
+        }
+      ]
+    },
+    {
+      "source": "/templates/:path*",
+      "has": [
+        {
+          "type": "query",
+          "key": "lang"
+        }
+      ],
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, follow"
+        }
+      ]
+    },
+    {
+      "source": "/templates/:path*",
+      "has": [
+        {
+          "type": "query",
+          "key": "order"
+        }
+      ],
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, follow"
+        }
+      ]
+    },
+    {
+      "source": "/templates/:path*",
+      "has": [
+        {
+          "type": "query",
+          "key": "handoff"
+        }
+      ],
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, follow"
+        }
+      ]
+    },
+    {
+      "source": "/cv-sales",
+      "has": [
+        {
+          "type": "query",
+          "key": "preset"
+        }
+      ],
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, follow"
+        }
+      ]
+    },
+    {
+      "source": "/cv-sales",
+      "has": [
+        {
+          "type": "query",
+          "key": "lang"
+        }
+      ],
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, follow"
+        }
+      ]
+    },
+    {
+      "source": "/cv-sales",
+      "has": [
+        {
+          "type": "query",
+          "key": "order"
+        }
+      ],
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, follow"
+        }
+      ]
+    },
+    {
+      "source": "/cv-sales",
+      "has": [
+        {
+          "type": "query",
+          "key": "handoff"
+        }
+      ],
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, follow"
+        }
+      ]
+    },
+    {
+      "source": "/cv-tech",
+      "has": [
+        {
+          "type": "query",
+          "key": "preset"
+        }
+      ],
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, follow"
+        }
+      ]
+    },
+    {
+      "source": "/cv-tech",
+      "has": [
+        {
+          "type": "query",
+          "key": "lang"
+        }
+      ],
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, follow"
+        }
+      ]
+    },
+    {
+      "source": "/cv-tech",
+      "has": [
+        {
+          "type": "query",
+          "key": "order"
+        }
+      ],
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, follow"
+        }
+      ]
+    },
+    {
+      "source": "/cv-tech",
+      "has": [
+        {
+          "type": "query",
+          "key": "handoff"
+        }
+      ],
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, follow"
+        }
+      ]
+    },
+    {
+      "source": "/cv-no-experience",
+      "has": [
+        {
+          "type": "query",
+          "key": "preset"
+        }
+      ],
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, follow"
+        }
+      ]
+    },
+    {
+      "source": "/cv-no-experience",
+      "has": [
+        {
+          "type": "query",
+          "key": "lang"
+        }
+      ],
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, follow"
+        }
+      ]
+    },
+    {
+      "source": "/cv-no-experience",
+      "has": [
+        {
+          "type": "query",
+          "key": "order"
+        }
+      ],
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, follow"
+        }
+      ]
+    },
+    {
+      "source": "/cv-no-experience",
+      "has": [
+        {
+          "type": "query",
+          "key": "handoff"
+        }
+      ],
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, follow"
+        }
+      ]
+    },
+    {
+      "source": "/cv-example",
+      "has": [
+        {
+          "type": "query",
+          "key": "preset"
+        }
+      ],
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, follow"
+        }
+      ]
+    },
+    {
+      "source": "/cv-example",
+      "has": [
+        {
+          "type": "query",
+          "key": "lang"
+        }
+      ],
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, follow"
+        }
+      ]
+    },
+    {
+      "source": "/cv-example",
+      "has": [
+        {
+          "type": "query",
+          "key": "order"
+        }
+      ],
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, follow"
+        }
+      ]
+    },
+    {
+      "source": "/cv-example",
+      "has": [
+        {
+          "type": "query",
+          "key": "handoff"
+        }
+      ],
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, follow"
+        }
+      ]
     }
   ],
   "crons": [
     {
       "path": "/api/order-status?order=CV-0000",
       "schedule": "0 6 * * *"
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "quickcv.co.il"
+        }
+      ],
+      "destination": "https://www.quickcv.co.il/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/index.html",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/cv-sales.html",
+      "destination": "/cv-sales",
+      "permanent": true
+    },
+    {
+      "source": "/cv-tech.html",
+      "destination": "/cv-tech",
+      "permanent": true
+    },
+    {
+      "source": "/cv-no-experience.html",
+      "destination": "/cv-no-experience",
+      "permanent": true
+    },
+    {
+      "source": "/cv-example.html",
+      "destination": "/cv-example",
+      "permanent": true
+    },
+    {
+      "source": "/terms",
+      "destination": "/terms.html",
+      "permanent": true
+    },
+    {
+      "source": "/privacy",
+      "destination": "/privacy.html",
+      "permanent": true
+    },
+    {
+      "source": "/refund",
+      "destination": "/refund.html",
+      "permanent": true
+    },
+    {
+      "source": "/contact",
+      "destination": "/contact.html",
+      "permanent": true
+    },
+    {
+      "source": "/cv-templates/sales",
+      "destination": "/templates/sales/",
+      "permanent": true
+    },
+    {
+      "source": "/cv-templates/students",
+      "destination": "/templates/students/",
+      "permanent": true
+    },
+    {
+      "source": "/cv-templates/tech",
+      "destination": "/templates/hi-tech/",
+      "permanent": true
+    },
+    {
+      "source": "/cv-templates/:path*",
+      "destination": "/templates/",
+      "permanent": true
+    },
+    {
+      "source": "/templates",
+      "destination": "/templates/",
+      "permanent": true
+    },
+    {
+      "source": "/templates/:slug",
+      "destination": "/templates/:slug/",
+      "permanent": true
+    },
+    {
+      "source": "/cv-sales/",
+      "destination": "/cv-sales",
+      "permanent": true
+    },
+    {
+      "source": "/cv-tech/",
+      "destination": "/cv-tech",
+      "permanent": true
+    },
+    {
+      "source": "/cv-no-experience/",
+      "destination": "/cv-no-experience",
+      "permanent": true
+    },
+    {
+      "source": "/cv-example/",
+      "destination": "/cv-example",
+      "permanent": true
     }
   ]
 }

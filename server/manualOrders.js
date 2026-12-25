@@ -393,6 +393,12 @@ export async function createManualOrder(input) {
   // instead of serially after it (order-code latency).
   const existingSbPromise = getSupabaseOrder(orderId).catch(() => null);
   const stored = await writeOrderVerified(orderId, record);
+  /* v109: let the caller start the Telegram notify in parallel with the
+     Supabase check/upsert below instead of serially after it — that serial
+     chain was most of the intermittent 'טוען קוד…' wait. */
+  if (typeof input.onStored === "function") {
+    try { input.onStored(stored); } catch { /* notify is best-effort here */ }
+  }
   try {
     const existingSb = await existingSbPromise;
     const alreadyApproved =
@@ -613,7 +619,7 @@ export async function sendManualOrderTelegram(order) {
   void ensureTelegramWebhook().catch(() => {});
 
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 4500);
+  const timer = setTimeout(() => controller.abort(), 3000);
   try {
     const res = await fetch(`https://api.telegram.org/bot${cfg.token}/sendMessage`, {
       method: "POST",

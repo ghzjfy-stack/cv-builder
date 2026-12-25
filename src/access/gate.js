@@ -108,7 +108,7 @@ export async function verifyServerUnlock() {
   const token = getPaymentToken();
   if (!token || !isUnlocked()) return false;
   try {
-    const res = await fetch("/api/verify-payment?__route=verify-token", {
+    const res = await fetch("/api/verify-payment?action=verify-token", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ token }),

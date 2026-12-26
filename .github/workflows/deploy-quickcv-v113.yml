@@ -1,0 +1,68 @@
+name: Deploy QuickCV v113
+on:
+  push:
+    paths:
+      - 'quickcv-fixed-v113.zip'
+      - '.github/workflows/deploy-quickcv-v113.yml'
+permissions:
+  contents: write
+concurrency:
+  group: deploy-quickcv-v113
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Verify uploaded ZIP and deploy source
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -f quickcv-fixed-v113.zip
+          echo "38492779697f02b38fde1093031c70d97f181b8ae96847c208176824998cece9  quickcv-fixed-v113.zip" | sha256sum -c -
+          rm -rf /tmp/quickcv-v113 /tmp/preserve-env
+          mkdir -p /tmp/quickcv-v113 /tmp/preserve-env
+          unzip -q quickcv-fixed-v113.zip -d /tmp/quickcv-v113
+          SRC=""
+          for candidate in /tmp/quickcv-v113 /tmp/quickcv-v113/*; do
+            if [ -f "$candidate/version.json" ]; then SRC="$candidate"; break; fi
+          done
+          test -n "$SRC"
+          grep -Eq '"version"[[:space:]]*:[[:space:]]*"v113"' "$SRC/version.json"
+          find . -path './.git' -prune -o -type f \( -name '.env' -o -name '.env.*' \) -print0 | while IFS= read -r -d '' f; do mkdir -p "/tmp/preserve-env/$(dirname "$f")"; cp -a "$f" "/tmp/preserve-env/$f"; done
+          find "$SRC" -name '.env' -delete
+          find "$SRC" -name '.env.*' -delete
+          rsync -a --delete --exclude='.git/' --exclude='.github/' --exclude='.env' --exclude='.env.*' --exclude='quickcv-fixed-v113.zip' "$SRC/" ./
+          if [ -d /tmp/preserve-env ]; then rsync -a /tmp/preserve-env/ ./; fi
+          if [ -f api/verify-token.js ]; then
+            test -f lib/verify-token.js
+            python3 - <<'PY'
+          import pathlib, re
+          p = pathlib.Path('api/verify-payment.js')
+          s = p.read_text()
+          s2 = re.sub(r"from\s+(['\"])(?:\./)?verify-token\.js\1", r"from \1../lib/verify-token.js\1", s)
+          if s2 == s and '../lib/verify-token.js' not in s:
+              raise SystemExit('verify-payment import not recognised')
+          p.write_text(s2)
+          PY
+            rm -f api/verify-token.js
+          fi
+          python3 - <<'PY'
+          import pathlib, re
+          p = pathlib.Path('vercel.json')
+          s = p.read_text()
+          s2 = re.sub(r'("destination"\s*:\s*")/api/verify-token(")', r'\1/api/verify-payment?action=verify-token\2', s)
+          if '/api/verify-payment?action=verify-token' not in s2:
+              raise SystemExit('verify-token route not recognised')
+          p.write_text(s2)
+          PY
+          rm -f quickcv-fixed-v113.zip .github/workflows/deploy-quickcv-v113.yml
+          rmdir .github/workflows .github 2>/dev/null || true
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          if git diff --cached --quiet; then echo 'No changes to deploy.'; exit 0; fi
+          git commit -m 'Deploy QuickCV v113'
+          git push origin HEAD:main

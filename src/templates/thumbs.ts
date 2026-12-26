@@ -449,7 +449,7 @@ export function thumbHtml(tpl: CvTemplate, lang: ThumbLang): string {
     <svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMin slice" style="background:${paper}">
       ${inner}
     </svg>
-    <span class="tpl-mini-cv"><b>${name.replace(/&/g, "&amp;").replace(/</g, "&lt;")}</b><u>${role.replace(/&/g, "&amp;").replace(/</g, "&lt;")}</u><i>${exp}</i><s>${bullet}</s><s>${bullet2}</s><i>${skills}</i><span class="tpl-chips"><em>Excel</em><em>CRM</em><em>${lang === "en" ? "Team lead" : "ניהול צוות"}</em></span><small>054-***-**88 · g***@gmail.com</small></span><span class="tpl-wow">${wow}</span>
+    <span class="tpl-mini-cv"><b>${name.replace(/&/g, "&amp;").replace(/</g, "&lt;")}</b><u>${role.replace(/&/g, "&amp;").replace(/</g, "&lt;")}</u><small>054-***-**88 · g***@gmail.com</small><i>${exp}</i><s>${bullet}</s><s>${bullet2}</s><i>${skills}</i><span class="tpl-chips"><em>Excel</em><em>CRM</em><em>${lang === "en" ? "Team lead" : "ניהול צוות"}</em></span></span><span class="tpl-wow">${wow}</span>
   </div>`;
 }
 

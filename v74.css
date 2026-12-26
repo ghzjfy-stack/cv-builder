@@ -14,7 +14,7 @@
 }
 #studio-mobile-dock .studio-mobile-nav-inner {
   display: grid !important;
-  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  grid-template-columns: .82fr 1fr 1.38fr !important;
   gap: 0.3rem !important;
   width: 100% !important;
   max-width: 40rem;

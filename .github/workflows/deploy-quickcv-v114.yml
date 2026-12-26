@@ -1,0 +1,80 @@
+name: Deploy QuickCV v114
+on:
+  push:
+    paths: [".github/workflows/deploy-quickcv-v114.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  deploy:
+    if: github.repository == 'ghzjfy-stack/cv-builder'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Unpack v114, preserve secrets, fold verify-token
+        run: |
+          set -euo pipefail
+          echo "2a683efe32275bbe6b1f264de8b14db836b666e523d3257c42c26531e61871a1  quickcv-fixed-v114.zip" | sha256sum -c -
+          rm -rf /tmp/q114 /tmp/envkeep
+          mkdir -p /tmp/q114 /tmp/envkeep
+          unzip -q quickcv-fixed-v114.zip -d /tmp/q114
+          echo "Archive top level:"
+          ls -la /tmp/q114
+          find /tmp/q114 -maxdepth 3 -name version.json -print
+          SRC=""
+          for d in /tmp/q114 /tmp/q114/* /tmp/q114/*/*; do
+            if [ -d "$d" ] && [ -f "$d/index.html" ] && { [ -f "$d/public/version.json" ] || [ -f "$d/version.json" ]; }; then SRC="$d"; break; fi
+          done
+          if [ -z "$SRC" ]; then echo "ERROR: no app root (index.html + version.json) in v114 zip - stopping, no changes"; find /tmp/q114 -maxdepth 3 | head -n 100; exit 1; fi
+          echo "SRC=$SRC"
+          ls -la "$SRC"
+          OK=0
+          for v in "$SRC/public/version.json" "$SRC/version.json"; do if [ -f "$v" ]; then echo "$v:"; cat "$v"; echo; if grep -q "v114" "$v"; then OK=1; fi; fi; done
+          if [ "$OK" != "1" ]; then echo "ERROR: version marker is not v114 - stopping, no mixing"; exit 1; fi
+          for f in .env .env.local .env.production .env.example; do if [ -f "$f" ]; then cp -a "$f" /tmp/envkeep/; echo "preserved $f"; fi; done
+          find "$SRC" -maxdepth 2 -name ".env*" -type f -delete
+          rm -f "$SRC"/quickcv-fixed-*.zip
+          rsync -a --delete --exclude ".git" --exclude ".github" --exclude "quickcv-fixed-*.zip" --exclude "node_modules" --exclude "dist" --exclude ".next" "$SRC"/ ./
+          for f in /tmp/envkeep/.env*; do if [ -e "$f" ]; then cp -a "$f" ./; echo "restored $(basename "$f")"; fi; done
+          if [ -f api/verify-token.js ]; then
+            mkdir -p lib
+            if [ ! -f lib/verify-token.js ]; then cp api/verify-token.js lib/verify-token.js; echo "folded api/verify-token.js to lib/verify-token.js"; fi
+            rm -f api/verify-token.js
+          else
+            echo "api/verify-token.js absent - already folded"
+          fi
+          python3 - <<'PY'
+          import json, pathlib
+          p = pathlib.Path("api/verify-payment.js")
+          if p.exists():
+              s = p.read_text()
+              s = s.replace("./verify-token.js", "../lib/verify-token.js").replace("./verify-token", "../lib/verify-token")
+              p.write_text(s)
+              print("verify-payment import checked")
+          v = pathlib.Path("vercel.json")
+          if v.exists():
+              data = json.loads(v.read_text() or "{}")
+              rewrites = data.get("rewrites") or []
+              rule = {"source": "/api/verify-token", "destination": "/api/verify-payment?mode=verify-token"}
+              if rule not in rewrites:
+                  rewrites.insert(0, rule)
+                  data["rewrites"] = rewrites
+                  v.write_text(json.dumps(data, indent=2) + "\n")
+                  print("vercel rewrite added")
+              else:
+                  print("vercel rewrite already present")
+          PY
+          echo "API functions:"
+          ls -1 api/*.js
+          COUNT=$(find api -maxdepth 1 -name "*.js" | wc -l)
+          echo "api function count=$COUNT"
+          if [ "$COUNT" -gt 12 ]; then echo "ERROR: more than 12 api functions - stopping before commit"; exit 1; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git status --short
+          if git diff --cached --quiet; then echo "No changes to deploy"; exit 0; fi
+          git commit -m "Deploy QuickCV v114"
+          git push origin HEAD:main

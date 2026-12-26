@@ -9,13 +9,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Audit greps
+      - name: Audit snippets
         shell: bash
         run: |
-          echo ===TREE===; find . -maxdepth 2 -not -path './.git*' | sort | head -160
-          echo ===PKG===; cat package.json
-          echo ===REFUND===; grep -rn 'refund' --exclude-dir=.git . | head -60 || true
-          echo ===CLOUD===; grep -rln 'Cloudlane' --exclude-dir=.git . | head -20 || true
-          echo ===IMPORT===; grep -rln 'החליפו את הטיוטה' --exclude-dir=.git . | head -20 || true
-          echo ===COMPANYLABEL===; grep -rln 'שם חברה' --exclude-dir=.git . | head -20 || true
-          echo ===LANGFILES===; grep -rln 'lang=he' --exclude-dir=.git . | head -20 || true
+          echo ===REFUNDSCTX===; grep -n -C 2 'refunds' index.html lib/*.js | head -60 || true
+          echo ===EXPEDITOR===; cat lib/experienceEditor.js
+          echo ===IMPORTCTX===; grep -n -C 6 'החליפו את הטיוטה' index.html | head -140 || true
+          echo ===LANGCTX===; grep -n -C 4 'lang=he\|qc-lang\|setLanguage' index.html lib/*.js | head -160 || true
+          echo ===FREEPDF===; grep -rn -C 3 'downloadFreePdf\|הורידו.*סימן מים\|דוגמה.*הורד' index.html lib components | head -160 || true
+          echo ===OLDFREE===; grep -rn 'חינם עם תווית\|הורדה חינם\|חינם לגמרי\|free download\|completely free\|labelled free' --exclude-dir=.git . | head -60 || true

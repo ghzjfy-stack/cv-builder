@@ -1,0 +1,33 @@
+name: Audit QuickCV v122
+on:
+  push:
+    paths: [".github/workflows/audit-v122.yml"]
+  workflow_dispatch:
+jobs:
+  audit:
+    if: github.repository == 'ghzjfy-stack/cv-builder'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Locate import education sample code
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import pathlib, re
+          roots=['index.html','lib','src','components']
+          files=[]
+          for r in roots:
+              p=pathlib.Path(r)
+              files += [p] if p.is_file() else [x for x in p.rglob('*') if x.suffix in ('.js','.jsx','.ts','.tsx','.html')]
+          keys=['הדבקת טקסט','מלאו מהטקסט','החליפו','מזגו','מוסד לימודים','שם המוסד','תואר / מסלול','הורד PDF','downloadFree','samplePreview','qc-import','importCv','parseCvText','applyImport']
+          for k in keys:
+              print('===KEY',k,'===')
+              hits=0
+              for f in files:
+                  try: lines=f.read_text(errors='ignore').splitlines()
+                  except: continue
+                  for i,l in enumerate(lines):
+                      if k in l and hits<12:
+                          print(f'{f}:{i+1}:',l.strip()[:280]); hits+=1
+              if not hits: print('none')
+          PY

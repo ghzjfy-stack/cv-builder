@@ -31,13 +31,11 @@ jobs:
               print(a, s.count(a)); s=s.replace(a,b)
           p.write_text(s)
           PY
-          grep -n -A3 -B3 'rest\[0\]\|parsed.role = plain\|parsed.role = line\|job.role = line' lib/experienceEditor.js | head -80 || true
-          echo ===SERIALIZE===; sed -n '/function serializeJob/,/^  }/p' lib/experienceEditor.js | head -40
           echo ===EDU===; grep -rn 'מוסד לימודים' index.html lib components | head -20 || true
           echo ===IMPORTFILES===; grep -rln 'החליפו' index.html lib components || true
           echo ===SAMPLEBTN===; grep -rn 'עם סימן מים' index.html lib components | head -30 || true
           node --check lib/experienceEditor.js
-          node -e "global.window=global; require('./lib/experienceEditor.js'); const E=global.QCExperienceEditor; const j=E.parseJobs('2022 - נוכחי | Cloudlane\\nמפתח Full-Stack\\n• הובלתי צוות'); console.log(JSON.stringify(j)); if(!j[0]||j[0].employer!=='Cloudlane'||!/Full-Stack/.test(j[0].role||'')) process.exit(2); console.log('PARSE_OK'); console.log(E.serializeJobs(j));"
+          node -e "global.window=global; global.document={readyState:'complete',addEventListener(){},querySelectorAll(){return[]},querySelector(){return null}}; require('./lib/experienceEditor.js'); const E=global.QCExperienceEditor; const j=E.parseJobs('2022 - נוכחי | Cloudlane\\nמפתח Full-Stack\\n• הובלתי צוות'); console.log(JSON.stringify(j)); if(!j[0]||j[0].employer!=='Cloudlane'||!/Full-Stack/.test(j[0].role||'')) process.exit(2); console.log('PARSE_OK'); console.log(E.serializeJobs(j));"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add lib/experienceEditor.js

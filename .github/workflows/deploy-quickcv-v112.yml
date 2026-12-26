@@ -92,32 +92,44 @@ jobs:
         if: steps.already.outputs.applied != 'true'
         shell: bash
         run: |
-          if [ -f api/verify-token.js ]; then
-            node <<'NODE'
+          ls -la api || true
+          node <<'NODE'
           const fs = require('fs');
-          let verify = fs.readFileSync('api/verify-token.js', 'utf8');
-          const mainPath = 'api/index.js';
+          const candidates = fs.readdirSync('api').filter(f => f.endsWith('.js') && f !== 'verify-token.js').map(f => 'api/' + f);
+          console.log('API files: ' + candidates.join(', '));
+          let mainPath = candidates.find(p => fs.readFileSync(p, 'utf8').includes('const action = req.query.action'));
+          if (!mainPath) mainPath = candidates.find(p => fs.readFileSync(p, 'utf8').includes('req.query.action'));
+          if (!mainPath) throw new Error('Could not find main API handler among: ' + candidates.join(', '));
+          console.log('Main API handler: ' + mainPath);
+          if (process.env.GITHUB_ENV) fs.appendFileSync(process.env.GITHUB_ENV, 'MAIN_API=' + mainPath + '\n');
           let main = fs.readFileSync(mainPath, 'utf8');
-          verify = verify.replace(/module\.exports\s*=\s*async\s*\(req,\s*res\)\s*=>/, 'async function verifyTokenHandler(req, res)');
-          verify = verify.replace(/export\s+default\s+async\s+function\s+handler\s*\(req,\s*res\)/, 'async function verifyTokenHandler(req, res)');
-          verify = verify.replace(/export\s+default\s+async\s*\(req,\s*res\)\s*=>/, 'async function verifyTokenHandler(req, res)');
-          if (!verify.includes('async function verifyTokenHandler(req, res)')) {
-            throw new Error('Could not convert verify-token handler');
+          if (fs.existsSync('api/verify-token.js')) {
+            let verify = fs.readFileSync('api/verify-token.js', 'utf8');
+            verify = verify.replace(/module\.exports\s*=\s*async\s+function\s+\w+\s*\(req,\s*res\)/, 'async function verifyTokenHandler(req, res)');
+            verify = verify.replace(/module\.exports\s*=\s*async\s*\(req,\s*res\)\s*=>/, 'async function verifyTokenHandler(req, res)');
+            verify = verify.replace(/export\s+default\s+async\s+function\s+\w+\s*\(req,\s*res\)/, 'async function verifyTokenHandler(req, res)');
+            verify = verify.replace(/export\s+default\s+async\s*\(req,\s*res\)\s*=>/, 'async function verifyTokenHandler(req, res)');
+            verify = verify.replace(/export\s+default\s+function\s+\w+\s*\(req,\s*res\)/, 'async function verifyTokenHandler(req, res)');
+            if (!verify.includes('async function verifyTokenHandler(req, res)')) {
+              verify = verify.replace(/async\s+function\s+handler\s*\(req,\s*res\)/, 'async function verifyTokenHandler(req, res)');
+              verify = verify.replace(/export\s+default\s+handler\s*;?/, '');
+              verify = verify.replace(/module\.exports\s*=\s*handler\s*;?/, '');
+            }
+            if (!verify.includes('async function verifyTokenHandler(req, res)')) {
+              throw new Error('Could not convert verify-token handler');
+            }
+            if (!main.includes('verifyTokenHandler')) {
+              main = verify + '\n\n' + main;
+            }
+            if (!main.includes("'verify-token'")) {
+              const match = main.match(/const\s+(\w+)\s*=\s*req\.query\.action[^\n]*\n/);
+              if (!match) throw new Error('Could not find action marker in ' + mainPath);
+              main = main.replace(match[0], match[0] + "  if (" + match[1] + " === 'verify-token') return verifyTokenHandler(req, res);\n");
+            }
+            fs.writeFileSync(mainPath, main);
+            fs.unlinkSync('api/verify-token.js');
           }
-          if (!main.includes('verifyTokenHandler')) {
-            main = verify + '\n\n' + main;
-          }
-          if (!main.includes("'verify-token'")) {
-            const marker = "const action = req.query.action;";
-            if (!main.includes(marker)) throw new Error('Could not find action marker in api/index.js');
-            main = main.replace(marker, marker + "\n  if (action === 'verify-token') return verifyTokenHandler(req, res);");
-          }
-          fs.writeFileSync(mainPath, main);
           NODE
-            rm api/verify-token.js
-          fi
-          grep -q "verify-token" api/index.js
-          grep -q "verifyTokenHandler" api/index.js
 
       - name: Verify deployed files
         if: steps.already.outputs.applied != 'true'
@@ -125,7 +137,10 @@ jobs:
         run: |
           grep -q 'v112' version.json
           test ! -f api/verify-token.js
-          node --check api/index.js
+          test -n "$MAIN_API"
+          grep -q "verify-token" "$MAIN_API"
+          grep -q "verifyTokenHandler" "$MAIN_API"
+          node --check "$MAIN_API"
           rm -f quickcv-fixed-v112.zip
           rm -f .github/workflows/deploy-quickcv-v112.yml
 

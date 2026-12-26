@@ -9,10 +9,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Print import education sample sections
+      - name: Print import handler and education parser
         shell: bash
         run: |
-          echo ===V8_90_280===; sed -n '90,280p' lib/v8.js
-          echo ===ENTRY===; cat lib/entryEditor.js
-          echo ===MAIN_FREE===; grep -n -A35 -B5 'downloadFreePdfFlow\|__qcMainDownloadFreePdf\|btn-free-preview' src/main.ts index.html | head -220
-          echo ===SAMPLEWRAP===; sed -n '6630,6720p' index.html
+          echo ===V8_198_390===; sed -n '198,390p' lib/v8.js
+          echo ===ENTRY_PARSE===; grep -n -A45 -B5 'function parseHeader\|function parseEntries\|function serializeEntry\|function toFormEntry' lib/entryEditor.js | head -220
+          echo ===MAIN_FREE===; grep -n -A30 -B5 'downloadFreePdfFlow\|btn-free-preview' src/main.ts | head -160

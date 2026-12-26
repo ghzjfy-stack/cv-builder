@@ -213,7 +213,7 @@ export default function TemplateCategoryPage({ params }: PageProps) {
             <h2>Questions about this template</h2>
             <div className="seo-guide">
               <article><h3>Do I need to sign up?</h3><p>No. Open the example, enter your details and see a free preview; the clean download is 10 NIS for 30 days. No account and no password.</p></article>
-              <article><h3>What do I get for 10 ILS?</h3><p>A clean PDF with no label, Word and PNG files, a clean cover letter, and editing and downloads for 30 days. One payment, no subscription.</p></article>
+              <article><h3>What do I get for 10 ILS?</h3><p>A clean PDF with no watermark, Word and PNG files, a clean cover letter, and editing and downloads for 30 days. One payment, no subscription.</p></article>
               <article><h3>What if the file did not download?</h3><p>Message us through the contact page. We will first re-open the download; if that does not fix it, you get a full refund.</p></article>
             </div>
           </section>

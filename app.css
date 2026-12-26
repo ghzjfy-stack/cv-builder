@@ -9873,7 +9873,7 @@ html.qc-narrow body.on-studio.qc-studio-step-3 #job-match-panel{display:none!imp
 /* doc tabs always visible */
 .preview-toolbar .doc-switch{display:flex!important;flex:0 1 auto}
 .preview-toolbar .doc-switch button{white-space:nowrap;padding-inline:.7rem}
-/* order code one line, colon stays with label */
+/* order code one line, colon stays with watermark */
 .qc-order-code-line{display:flex;align-items:center;justify-content:center;gap:.45rem;flex-wrap:nowrap;white-space:nowrap}
 #manual-order-label{white-space:nowrap}
 #manual-order-id,#paybox-order-code{white-space:nowrap;unicode-bidi:isolate}
@@ -10401,3 +10401,18 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 /* v119 sample text must not flash away */
 .sample-pdf-sheet,.sample-pdf-sheet *{opacity:1!important;visibility:visible!important;animation:none!important}
 #sample-pdf-frame,.sample-cv-target{transform:none!important}
+
+/* v120: sample/preview paybar must never hide the CV. It was sticky
+   above the mobile dock and covered most of the page (only the name
+   showed). Now it sits in normal flow after the preview: scroll to
+   it, nothing is covered, on mobile or desktop. Copy no longer
+   mentions a label download (there is none): free preview carries
+   a watermark + masked contact, paid file is clean. */
+.qc-paybar{position:static!important;bottom:auto!important;box-shadow:none}
+.qc-paybar-copy{grid-template-columns:1fr;text-align:center}
+.qc-paybar-line{text-align:center}
+#preview-column{scroll-padding-bottom:1rem}
+@media (max-width:1039px){
+  html:not(.qc-paid) #preview-column.mobile-preview-open{padding-bottom:1rem!important}
+  .qc-paybar{padding:.6rem .7rem .65rem}
+}

@@ -34,7 +34,6 @@ jobs:
           find "$ROOT" -maxdepth 1 -name '.env*' ! -name '.env.example' -delete || true
           rsync -a --delete --exclude '.git/' --exclude '.github/' --exclude '.env*' --exclude 'quickcv-fixed-v112.zip' "$ROOT/" ./
           cp -a /tmp/qcv-preserve/. ./ 2>/dev/null || true
-          # Fold verify-token into verify-payment (Vercel Hobby function limit) so function count stays within limit.
           python3 <<'PY'
           import os, re, sys
           vt='api/verify-token.js'; vp='api/verify-payment.js'
@@ -46,8 +45,10 @@ jobs:
                       names=[x.strip() for x in m.group(1).split(',') if x.strip()]
                       local=None
                       for n in names:
-                          if 'verifyToken' in n:
+                          if 'verifytoken' in n.lower():
                               local=n.split(' as ')[-1].strip()
+                      if not local and names:
+                          local=names[0].split(' as ')[-1].strip()
                       if not local:
                           sys.exit('Could not identify verifyToken import in api/verify-token.js')
                       import_line='import { '+', '.join(names)+' } from "'+m.group(2)+'";'
@@ -59,14 +60,7 @@ jobs:
                       dispatch="\n  if (req.query && req.query.action === 'verify-token') return "+local+"(req, res);"
                       s=s[:hm.end()]+dispatch+s[hm.end():]
                   else:
-                      if 'verifyToken' not in s:
-                          sys.exit('Could not find verifyToken import in api/verify-token.js or api/verify-payment.js')
-                      handler="\nasync function handleVerifyToken(req, res) {\n  const body = await readBody(req);\n  const token = body.token || req.query.token;\n  if (!token) return res.status(400).json({ error: 'missing token' });\n  try { const payload = verifyToken(token); return res.status(200).json({ valid: true, payload }); } catch (e) { return res.status(401).json({ valid: false, error: e.message }); }\n}\n"
-                      needle="const action = req.query.action;"
-                      if needle not in s:
-                          sys.exit('Could not find action dispatch in api/verify-payment.js')
-                      s=s.replace(needle, needle+"\n    if (action === 'verify-token') return handleVerifyToken(req, res);",1)
-                      s=s.replace('export default', handler+'\nexport default',1)
+                      sys.exit('Could not find verifyToken import in api/verify-token.js')
                   open(vp,'w').write(s)
               os.remove(vt)
           print('verify-token folded into verify-payment')

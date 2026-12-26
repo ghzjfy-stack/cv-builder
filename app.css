@@ -10397,3 +10397,7 @@ body.on-studio.qc-studio-step-1 #v4-progress-panel,
   .template-card .v8-preview-btn{min-height:2.5rem!important;padding:.35rem .8rem!important;font-size:.72rem!important}
 }
 button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #2dd4bf;outline-offset:2px}
+
+/* v119 sample text must not flash away */
+.sample-pdf-sheet,.sample-pdf-sheet *{opacity:1!important;visibility:visible!important;animation:none!important}
+#sample-pdf-frame,.sample-cv-target{transform:none!important}

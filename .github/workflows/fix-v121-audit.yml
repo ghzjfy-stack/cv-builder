@@ -1,0 +1,51 @@
+name: Fix QuickCV v121 audit
+on:
+  push:
+    paths: [".github/workflows/fix-v121-audit.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fix:
+    if: github.repository == 'ghzjfy-stack/cv-builder'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Patch language toggle and experience parser
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import pathlib, re
+          p=pathlib.Path('lib/v4.js'); s=p.read_text()
+          old="try{ if(window.QCSiteI18n)QCSiteI18n.apply(next); }catch(e){}"
+          assert old in s, 'v4 apply not found'
+          s=s.replace(old, "try{ localStorage.setItem('qc-lang',next); var u=new URL(location.href); u.searchParams.set('lang',next); location.href=u.toString(); }catch(e){ location.reload(); } return;")
+          p.write_text(s); print('v4 patched')
+          p=pathlib.Path('lib/experienceEditor.js'); s=p.read_text(); orig=s
+          reps=[
+            (r"role=rest\[0\];\s*employer=rest\[1\]", "employer=rest[0]; role=rest[1]"),
+            (r"else if\(rest\.length===1\)\{\s*role=rest\[0\];\s*\}", "else if(rest.length===1){ employer=rest[0]; }"),
+            (r"if\(!job\.employer\)\{?\s*job\.employer=line", "if(!job.role){ job.role=line"),
+            (r"headerParts=\[job\.dates,\s*job\.role\]", "headerParts=[job.dates, job.employer]"),
+            (r"if\(job\.employer\) lines\.push\(job\.employer\)", "if(job.role) lines.push(job.role)"),
+            (r"role:\s*company,", "role: role,"),
+          ]
+          for pat,repl in reps:
+              s,n=re.subn(pat,repl,s); print(pat,n)
+          assert s!=orig
+          p.write_text(s); print('experienceEditor patched')
+          PY
+          node --check lib/v4.js
+          node --check lib/experienceEditor.js
+          echo ===EDU===; grep -rn 'מוסד לימודים\|parseEducation\|eduItems' index.html lib components | head -40 || true
+          echo ===IMPORT===; grep -rln 'החליפו' index.html lib components || true
+          echo ===SAMPLEBTN===; grep -rn 'עם סימן מים' index.html lib components | head -40 || true
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add lib/v4.js lib/experienceEditor.js
+          git rm -f .github/workflows/audit-v121.yml || true
+          git commit -m "Fix language toggle garbling and experience field swap (v121 audit)"
+          git push

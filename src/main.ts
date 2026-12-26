@@ -420,8 +420,8 @@ function syncPaidAccessChrome(paid = isUnlocked()) {
     ? "One-time payment • No subscription"
     : "תשלום חד-פעמי • ללא מנוי וללא התחייבות";
   const unpaidFormGuarantee = en
-    ? "One-time payment • No subscription • Instant download"
-    : "תשלום חד-פעמי • ללא מנוי • הורדה מיידית";
+    ? "One-time payment • No subscription • Manual approval 9:00–21:00"
+    : "תשלום חד-פעמי • ללא מנוי • אישור ידני 9:00–21:00";
 
   const pricedHtml = `${unpaidDlPrefix}<span data-price>${amount}</span> ${en ? "NIS" : "ש״ח"}`;
 

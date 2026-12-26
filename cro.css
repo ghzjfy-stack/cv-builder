@@ -2,27 +2,7 @@ html.qc-unpaid .paid-only,
 html:not(.qc-paid) .paid-only { display: none !important; }
 html.qc-paid .unpaid-only { display: none !important; }
 
-/* Preview blur only on Step 3 (Download/Payment). Steps 1–2 stay sharp. */
-body.qc-studio-step-3 #cv-preview-wrapper:not(.paid) .cv-sensitive,
-body.qc-studio-step-3 #cv-preview-wrapper:not(.paid) .cv-contact-header,
-body.qc-studio-step-3 #cv-preview-wrapper:not(.paid) .cv-contact-sidebar,
-body.qc-studio-step-3 #cv-preview-wrapper:not(.paid) .cv-photo-block,
-body.qc-studio-step-3 #cv-preview-wrapper:not(.paid) #out-experience,
-body.qc-studio-step-3 #cv-preview-wrapper:not(.paid) #out-education,
-body.qc-studio-step-3 #cv-preview-wrapper:not(.paid) #out-education-side,
-body.qc-studio-step-3 #cv-preview-wrapper:not(.paid) #out-references,
-body.qc-studio-step-3 #cv-preview-page-2:not(.paid) .cv-sensitive,
-body.qc-studio-step-3 #cv-preview-page-2:not(.paid) .cv-contact-header,
-body.qc-studio-step-3 #cv-preview-page-2:not(.paid) .cv-contact-sidebar,
-body.qc-studio-step-3 #cv-preview-page-2:not(.paid) .cv-photo-block,
-body.qc-studio-step-3 #cv-preview-page-2:not(.paid) #out-experience,
-body.qc-studio-step-3 #cv-preview-page-2:not(.paid) #out-education,
-body.qc-studio-step-3 #cv-preview-page-2:not(.paid) #out-education-side,
-body.qc-studio-step-3 #cv-preview-page-2:not(.paid) #out-references {
-    filter: blur(3.5px);
-    opacity: 0.9;
-}
-
+/* v121: step-3 preview stays sharp; only contact/surname masking + watermark protect paid value. */
 .cv-page-fit {
     position: absolute;
     inset: 0;

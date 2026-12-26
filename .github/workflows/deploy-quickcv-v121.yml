@@ -1,0 +1,36 @@
+name: Deploy QuickCV v121
+on:
+  push:
+    paths: [".github/workflows/deploy-quickcv-v121.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  deploy:
+    if: github.repository == 'ghzjfy-stack/cv-builder'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Unpack v121 and replace source, preserving env and secrets
+        shell: bash
+        run: |
+          set -euo pipefail
+          ZIP=quickcv-fixed-v121.zip
+          test -f "$ZIP"
+          rm -rf /tmp/q121 && mkdir -p /tmp/q121
+          unzip -q "$ZIP" -d /tmp/q121
+          SRC=$(find /tmp/q121 -maxdepth 2 -name package.json -printf '%h\n' | head -1)
+          test -n "$SRC"
+          test -f "$SRC/public/version.json"
+          grep -q '"version"[[:space:]]*:[[:space:]]*"v121"' "$SRC/public/version.json"
+          rm -f "$SRC/.env"
+          rsync -a --delete --exclude '.git/' --exclude '.github/' --exclude '.env' --exclude '.env.*' --exclude 'node_modules/' --exclude 'quickcv-fixed-v121.zip' "$SRC"/ ./
+          rm -f quickcv-fixed-v121.zip
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then echo "No changes"; exit 0; fi
+          git commit -m "Deploy QuickCV v121"
+          git push

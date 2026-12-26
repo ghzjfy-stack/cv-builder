@@ -13,39 +13,33 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: main
-      - name: Patch language toggle and experience parser
+      - name: Patch experience parser exact
         shell: bash
         run: |
           set -euo pipefail
           python3 - <<'PY'
-          import pathlib, re
-          p=pathlib.Path('lib/v4.js'); s=p.read_text()
-          old="try{ if(window.QCSiteI18n)QCSiteI18n.apply(next); }catch(e){}"
-          assert old in s, 'v4 apply not found'
-          s=s.replace(old, "try{ localStorage.setItem('qc-lang',next); var u=new URL(location.href); u.searchParams.set('lang',next); location.href=u.toString(); }catch(e){ location.reload(); } return;")
-          p.write_text(s); print('v4 patched')
-          p=pathlib.Path('lib/experienceEditor.js'); s=p.read_text(); orig=s
+          import pathlib
+          p=pathlib.Path('lib/experienceEditor.js'); s=p.read_text()
           reps=[
-            (r"role=rest\[0\];\s*employer=rest\[1\]", "employer=rest[0]; role=rest[1]"),
-            (r"else if\(rest\.length===1\)\{\s*role=rest\[0\];\s*\}", "else if(rest.length===1){ employer=rest[0]; }"),
-            (r"if\(!job\.employer\)\{?\s*job\.employer=line", "if(!job.role){ job.role=line"),
-            (r"headerParts=\[job\.dates,\s*job\.role\]", "headerParts=[job.dates, job.employer]"),
-            (r"if\(job\.employer\) lines\.push\(job\.employer\)", "if(job.role) lines.push(job.role)"),
-            (r"role:\s*company,", "role: role,"),
+            ("role = rest[0];", "employer = rest[0];"),
+            ("if (rest.length > 1) employer = rest.slice(1).join(' | ');", "if (rest.length > 1) role = rest.slice(1).join(' | ');"),
+            ("if (!parsed.employer) { parsed.employer = plain; }", "if (!parsed.role) { parsed.role = plain; }"),
+            ("if (!parsed.employer) { parsed.employer = line; }", "if (!parsed.role) { parsed.role = line; }"),
+            ("if (!job.employer) { job.employer = line; }", "if (!job.role) { job.role = line; }"),
           ]
-          for pat,repl in reps:
-              s,n=re.subn(pat,repl,s); print(pat,n)
-          assert s!=orig
-          p.write_text(s); print('experienceEditor patched')
+          for a,b in reps:
+              print(a, s.count(a)); s=s.replace(a,b)
+          p.write_text(s)
           PY
-          node --check lib/v4.js
+          grep -n -A3 -B3 'rest\[0\]\|parsed.role = plain\|parsed.role = line\|job.role = line' lib/experienceEditor.js | head -80 || true
+          echo ===SERIALIZE===; sed -n '/function serializeJob/,/^  }/p' lib/experienceEditor.js | head -40
+          echo ===EDU===; grep -rn 'מוסד לימודים' index.html lib components | head -20 || true
+          echo ===IMPORTFILES===; grep -rln 'החליפו' index.html lib components || true
+          echo ===SAMPLEBTN===; grep -rn 'עם סימן מים' index.html lib components | head -30 || true
           node --check lib/experienceEditor.js
-          echo ===EDU===; grep -rn 'מוסד לימודים\|parseEducation\|eduItems' index.html lib components | head -40 || true
-          echo ===IMPORT===; grep -rln 'החליפו' index.html lib components || true
-          echo ===SAMPLEBTN===; grep -rn 'עם סימן מים' index.html lib components | head -40 || true
+          node -e "global.window=global; require('./lib/experienceEditor.js'); const E=global.QCExperienceEditor; const j=E.parseJobs('2022 - נוכחי | Cloudlane\\nמפתח Full-Stack\\n• הובלתי צוות'); console.log(JSON.stringify(j)); if(!j[0]||j[0].employer!=='Cloudlane'||!/Full-Stack/.test(j[0].role||'')) process.exit(2); console.log('PARSE_OK'); console.log(E.serializeJobs(j));"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add lib/v4.js lib/experienceEditor.js
-          git rm -f .github/workflows/audit-v121.yml || true
-          git commit -m "Fix language toggle garbling and experience field swap (v121 audit)"
+          git add lib/experienceEditor.js
+          git commit -m "Fix experience company/role parsing to match sample format"
           git push

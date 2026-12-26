@@ -442,7 +442,11 @@ function syncPaidAccessChrome(paid = isUnlocked()) {
   }
 
   const sampleDl = document.getElementById("btn-sample-pdf-download");
-  if (sampleDl) sampleDl.innerHTML = paid ? freeDl : pricedHtml;
+  // v114: in sample context this CTA starts building (template/details),
+  // never payment for the sample — do not overwrite its label.
+  if (sampleDl && sampleDl.getAttribute("data-qc-preview-mode") !== "sample") {
+    sampleDl.innerHTML = paid ? freeDl : pricedHtml;
+  }
 
   const formGuarantee = document.getElementById("form-pay-guarantee");
   if (formGuarantee) {

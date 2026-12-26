@@ -37,7 +37,10 @@
     }
   },
   "rewrites": [
-    {"source":"/api/verify-token","destination":"/api/verify-payment?action=verify-token"},
+    {
+      "source": "/api/verify-token",
+      "destination": "/api/verify-payment?mode=verify-token"
+    },
     {
       "source": "/en",
       "destination": "/index.html?lang=en"

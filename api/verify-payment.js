@@ -1,4 +1,3 @@
-import { handleVerifyTokenRequest } from "../server/verifyToken.js";
 import { handleVerifyPaymentRequest } from "../server/verifyPayment.js";
 
 export const config = {
@@ -11,7 +10,6 @@ export const config = {
 };
 
 export default async function handler(req, res) {
-  if (req.query && req.query.action === 'verify-token') return handleVerifyTokenRequest(req, res);
   try {
     await handleVerifyPaymentRequest(req, res);
   } catch {

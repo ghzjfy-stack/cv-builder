@@ -12,11 +12,10 @@ jobs:
       - name: Audit greps
         shell: bash
         run: |
-          echo ===REFUNDS===; grep -rn 'refunds.html' --include='*.js' --include='*.jsx' --include='*.html' --include='*.ts' . | grep -v node_modules | head -40 || true
-          echo ===EXPITEMS===; grep -rn 'expItems\|eduItems' --include='*.js' --include='*.jsx' --include='*.ts' . | head -60 || true
-          echo ===IMPORT===; grep -rln 'החליפו את הטיוטה\|importedFields\|applyImport' --include='*.js' --include='*.jsx' . | head -20 || true
-          echo ===LANG===; grep -rn 'lang=he\|setLang\|toggleLang' --include='*.js' --include='*.jsx' . | head -60 || true
-          echo ===FREEPDF===; grep -rn 'downloadFreePdf\|downloadSample\|סימן מים' --include='*.js' --include='*.jsx' components lib src index.html 2>/dev/null | head -80 || true
-          echo ===OLDFREE===; grep -rn 'חינם עם תווית\|הורדה חינם\|חינם לגמרי\|free download\|completely free' --include='*.js' --include='*.jsx' --include='*.html' . | grep -v node_modules | head -80 || true
-          echo ===SRC===; ls src components lib | head -100
-          echo ===API===; ls api
+          echo ===TREE===; find . -maxdepth 2 -not -path './.git*' | sort | head -160
+          echo ===PKG===; cat package.json
+          echo ===REFUND===; grep -rn 'refund' --exclude-dir=.git . | head -60 || true
+          echo ===CLOUD===; grep -rln 'Cloudlane' --exclude-dir=.git . | head -20 || true
+          echo ===IMPORT===; grep -rln 'החליפו את הטיוטה' --exclude-dir=.git . | head -20 || true
+          echo ===COMPANYLABEL===; grep -rln 'שם חברה' --exclude-dir=.git . | head -20 || true
+          echo ===LANGFILES===; grep -rln 'lang=he' --exclude-dir=.git . | head -20 || true

@@ -1,159 +1,83 @@
 name: Deploy QuickCV v112
-
 on:
   push:
     paths:
       - 'quickcv-fixed-v112.zip'
       - '.github/workflows/deploy-quickcv-v112.yml'
   workflow_dispatch:
-
 permissions:
   contents: write
-
-concurrency:
-  group: deploy-quickcv-v112
-  cancel-in-progress: false
-
 jobs:
   deploy:
+    if: github.actor != 'github-actions[bot]'
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-
-      - name: Check if already applied
-        id: already
+      - name: Unpack QuickCV v112 and commit
         shell: bash
         run: |
-          if grep -q '"version": "v112"' version.json 2>/dev/null && [ ! -f quickcv-fixed-v112.zip ]; then
-            echo "applied=true" >> "$GITHUB_OUTPUT"
-            echo "QuickCV v112 already applied."
-          else
-            echo "applied=false" >> "$GITHUB_OUTPUT"
-          fi
-
-      - name: Verify package hash
-        if: steps.already.outputs.applied != 'true'
-        shell: bash
-        run: |
+          set -euo pipefail
           test -f quickcv-fixed-v112.zip
           echo "be9396a1b4387c95f55c1545eec329d69aa2a179ecc204ad292d04517a403809  quickcv-fixed-v112.zip" | sha256sum -c -
-
-      - name: Preserve env files
-        if: steps.already.outputs.applied != 'true'
-        shell: bash
-        run: |
-          mkdir -p /tmp/quickcv-preserve
-          find . -maxdepth 3 \( -name '.env' -o -name '.env.*' \) -not -path './.git/*' -print0 | while IFS= read -r -d '' file; do
-            mkdir -p "/tmp/quickcv-preserve/$(dirname "$file")"
-            cp "$file" "/tmp/quickcv-preserve/$file"
-          done
-
-      - name: Unpack package
-        if: steps.already.outputs.applied != 'true'
-        shell: bash
-        run: |
-          rm -rf /tmp/quickcv-package
-          mkdir -p /tmp/quickcv-package
-          unzip -q quickcv-fixed-v112.zip -d /tmp/quickcv-package
-          if [ -f /tmp/quickcv-package/version.json ]; then
-            PACKAGE_ROOT=/tmp/quickcv-package
-          else
-            PACKAGE_ROOT=$(find /tmp/quickcv-package -maxdepth 2 -name version.json -printf '%h\n' | head -n 1)
+          rm -rf /tmp/qcv /tmp/qcv-preserve && mkdir -p /tmp/qcv /tmp/qcv-preserve
+          find . -maxdepth 1 -name '.env*' ! -name '.env.example' -exec cp -a {} /tmp/qcv-preserve/ \; || true
+          unzip -q quickcv-fixed-v112.zip -d /tmp/qcv
+          ROOT=/tmp/qcv
+          if [ ! -f "$ROOT/version.json" ]; then
+            d=$(find /tmp/qcv -maxdepth 2 -name version.json -printf '%h\n' | head -1)
+            test -n "$d"; ROOT="$d"
           fi
-          test -n "$PACKAGE_ROOT"
-          test -f "$PACKAGE_ROOT/version.json"
-          grep -q 'v112' "$PACKAGE_ROOT/version.json"
-          echo "PACKAGE_ROOT=$PACKAGE_ROOT" >> "$GITHUB_ENV"
-
-      - name: Replace repository files
-        if: steps.already.outputs.applied != 'true'
-        shell: bash
-        run: |
-          rsync -a --delete \
-            --exclude '.git/' \
-            --exclude '.github/' \
-            --exclude '.env' \
-            --exclude '.env.*' \
-            --exclude 'quickcv-fixed-v112.zip' \
-            "$PACKAGE_ROOT/" ./
-
-      - name: Restore preserved env files
-        if: steps.already.outputs.applied != 'true'
-        shell: bash
-        run: |
-          if [ -d /tmp/quickcv-preserve ]; then
-            cp -a /tmp/quickcv-preserve/. ./
-          fi
-
-      - name: Fold verify-token endpoint into main API handler
-        if: steps.already.outputs.applied != 'true'
-        shell: bash
-        run: |
-          ls -la api || true
-          node <<'NODE'
-          const fs = require('fs');
-          const candidates = fs.readdirSync('api').filter(f => f.endsWith('.js') && f !== 'verify-token.js').map(f => 'api/' + f);
-          console.log('API files: ' + candidates.join(', '));
-          let mainPath = candidates.find(p => fs.readFileSync(p, 'utf8').includes('const action = req.query.action'));
-          if (!mainPath) mainPath = candidates.find(p => fs.readFileSync(p, 'utf8').includes('req.query.action'));
-          if (!mainPath) throw new Error('Could not find main API handler among: ' + candidates.join(', '));
-          console.log('Main API handler: ' + mainPath);
-          if (process.env.GITHUB_ENV) fs.appendFileSync(process.env.GITHUB_ENV, 'MAIN_API=' + mainPath + '\n');
-          let main = fs.readFileSync(mainPath, 'utf8');
-          if (fs.existsSync('api/verify-token.js')) {
-            let verify = fs.readFileSync('api/verify-token.js', 'utf8');
-            verify = verify.replace(/module\.exports\s*=\s*async\s+function\s+\w+\s*\(req,\s*res\)/, 'async function verifyTokenHandler(req, res)');
-            verify = verify.replace(/module\.exports\s*=\s*async\s*\(req,\s*res\)\s*=>/, 'async function verifyTokenHandler(req, res)');
-            verify = verify.replace(/export\s+default\s+async\s+function\s+\w+\s*\(req,\s*res\)/, 'async function verifyTokenHandler(req, res)');
-            verify = verify.replace(/export\s+default\s+async\s*\(req,\s*res\)\s*=>/, 'async function verifyTokenHandler(req, res)');
-            verify = verify.replace(/export\s+default\s+function\s+\w+\s*\(req,\s*res\)/, 'async function verifyTokenHandler(req, res)');
-            if (!verify.includes('async function verifyTokenHandler(req, res)')) {
-              verify = verify.replace(/async\s+function\s+handler\s*\(req,\s*res\)/, 'async function verifyTokenHandler(req, res)');
-              verify = verify.replace(/export\s+default\s+handler\s*;?/, '');
-              verify = verify.replace(/module\.exports\s*=\s*handler\s*;?/, '');
-            }
-            if (!verify.includes('async function verifyTokenHandler(req, res)')) {
-              throw new Error('Could not convert verify-token handler');
-            }
-            if (!main.includes('verifyTokenHandler')) {
-              main = verify + '\n\n' + main;
-            }
-            if (!main.includes("'verify-token'")) {
-              const match = main.match(/const\s+(\w+)\s*=\s*req\.query\.action[^\n]*\n/);
-              if (!match) throw new Error('Could not find action marker in ' + mainPath);
-              main = main.replace(match[0], match[0] + "  if (" + match[1] + " === 'verify-token') return verifyTokenHandler(req, res);\n");
-            }
-            fs.writeFileSync(mainPath, main);
-            fs.unlinkSync('api/verify-token.js');
-          }
-          NODE
-
-      - name: Verify deployed files
-        if: steps.already.outputs.applied != 'true'
-        shell: bash
-        run: |
-          grep -q 'v112' version.json
+          echo "Package root: $ROOT"; ls -la "$ROOT" | head -50
+          grep -q 'v112' "$ROOT/version.json"
+          find "$ROOT" -maxdepth 1 -name '.env*' ! -name '.env.example' -delete || true
+          rsync -a --delete --exclude '.git/' --exclude '.github/' --exclude '.env*' --exclude 'quickcv-fixed-v112.zip' "$ROOT/" ./
+          cp -a /tmp/qcv-preserve/. ./ 2>/dev/null || true
+          # Fold verify-token into verify-payment (Vercel Hobby function limit) so function count stays within limit.
+          python3 <<'PY'
+          import os, re, sys
+          vt='api/verify-token.js'; vp='api/verify-payment.js'
+          if os.path.exists(vt):
+              t=open(vt).read(); s=open(vp).read()
+              if 'verify-token' not in s:
+                  m=re.search(r'import\s*\{([^}]+)\}\s*from\s*["\']([^"\']*verifyToken[^"\']*)["\'];?', t)
+                  if m:
+                      names=[x.strip() for x in m.group(1).split(',') if x.strip()]
+                      local=None
+                      for n in names:
+                          if 'verifyToken' in n:
+                              local=n.split(' as ')[-1].strip()
+                      if not local:
+                          sys.exit('Could not identify verifyToken import in api/verify-token.js')
+                      import_line='import { '+', '.join(names)+' } from "'+m.group(2)+'";'
+                      if local not in s:
+                          s=import_line+'\n'+s
+                      hm=re.search(r'(export\s+default\s+(?:async\s+)?(?:function\s+\w*\s*)?\([^)]*\)\s*(?:=>\s*)?\{)', s)
+                      if not hm:
+                          sys.exit('Could not find default handler in api/verify-payment.js')
+                      dispatch="\n  if (req.query && req.query.action === 'verify-token') return "+local+"(req, res);"
+                      s=s[:hm.end()]+dispatch+s[hm.end():]
+                  else:
+                      if 'verifyToken' not in s:
+                          sys.exit('Could not find verifyToken import in api/verify-token.js or api/verify-payment.js')
+                      handler="\nasync function handleVerifyToken(req, res) {\n  const body = await readBody(req);\n  const token = body.token || req.query.token;\n  if (!token) return res.status(400).json({ error: 'missing token' });\n  try { const payload = verifyToken(token); return res.status(200).json({ valid: true, payload }); } catch (e) { return res.status(401).json({ valid: false, error: e.message }); }\n}\n"
+                      needle="const action = req.query.action;"
+                      if needle not in s:
+                          sys.exit('Could not find action dispatch in api/verify-payment.js')
+                      s=s.replace(needle, needle+"\n    if (action === 'verify-token') return handleVerifyToken(req, res);",1)
+                      s=s.replace('export default', handler+'\nexport default',1)
+                  open(vp,'w').write(s)
+              os.remove(vt)
+          print('verify-token folded into verify-payment')
+          PY
           test ! -f api/verify-token.js
-          test -n "$MAIN_API"
-          grep -q "verify-token" "$MAIN_API"
-          grep -q "verifyTokenHandler" "$MAIN_API"
-          node --check "$MAIN_API"
-          rm -f quickcv-fixed-v112.zip
-          rm -f .github/workflows/deploy-quickcv-v112.yml
-
-      - name: Commit deployment
-        if: steps.already.outputs.applied != 'true'
-        shell: bash
-        run: |
+          grep -q "verify-token" api/verify-payment.js
+          grep -q 'v112' version.json
+          rm -f quickcv-fixed-v112.zip .github/workflows/deploy-quickcv-v112.yml
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
-          if git diff --cached --quiet; then
-            echo "No changes to commit."
-            exit 0
-          fi
+          git diff --cached --quiet && echo "No changes" && exit 0
           git commit -m "Deploy QuickCV v112"
           git push

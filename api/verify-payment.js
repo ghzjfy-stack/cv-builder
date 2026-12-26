@@ -1,4 +1,5 @@
 import { handleVerifyPaymentRequest } from "../server/verifyPayment.js";
+import { handleVerifyTokenRequest } from "../server/verifyToken.js";
 
 export const config = {
   maxDuration: 30,
@@ -11,7 +12,14 @@ export const config = {
 
 export default async function handler(req, res) {
   try {
-    await handleVerifyPaymentRequest(req, res);
+    const mode =
+      req.query?.mode ||
+      new URL(req.url || "", "http://localhost").searchParams.get("mode");
+    if (mode === "verify-token") {
+      await handleVerifyTokenRequest(req, res);
+    } else {
+      await handleVerifyPaymentRequest(req, res);
+    }
   } catch {
     if (!res.headersSent) {
       res.statusCode = 500;

@@ -10358,3 +10358,18 @@ body.on-studio.qc-studio-step-1 #v4-progress-panel,
   }
   #studio-mobile-dock .studio-mobile-nav-inner>button{min-width:0;width:100%}
 }
+
+/* v115 wow templates: filled sample, shticks, anti-exploit watermark stays in preview */
+.template-card{transition:transform .25s ease,box-shadow .25s ease}
+.template-card:hover{transform:translateY(-4px) scale(1.015);box-shadow:0 18px 38px rgba(4,120,87,.22)}
+.template-thumb.tpl-mini{position:relative;overflow:hidden}
+.template-thumb.tpl-mini::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.45) 50%,transparent 65%);transform:translateX(120%);transition:transform .7s ease;pointer-events:none}
+.template-card:hover .template-thumb.tpl-mini::after{transform:translateX(-120%)}
+.tpl-mini-cv{width:82%!important;inset:auto .4rem .4rem auto!important;background:rgba(255,255,255,.97)!important;gap:.14rem!important}
+.tpl-mini-cv u{font-size:.56rem;font-weight:700;color:#334155;text-decoration:none;line-height:1.15}
+.tpl-mini-cv s{font-size:.54rem;line-height:1.25;color:#1e293b;text-decoration:none;font-weight:600}
+.tpl-mini-cv small{font-size:.5rem;color:#64748b;direction:ltr;text-align:end}
+.tpl-chips{display:flex;gap:.22rem;flex-wrap:wrap}
+.tpl-chips em{height:auto!important;width:auto!important;font-size:.5rem;font-style:normal;font-weight:800;color:#065f46;background:#d1fae5!important;border-radius:999px;padding:.08rem .34rem}
+.tpl-wow{position:absolute;top:.45rem;inset-inline-start:.45rem;z-index:6;background:linear-gradient(90deg,#059669,#0d9488);color:#fff;font-size:.58rem;font-weight:900;padding:.18rem .5rem;border-radius:999px;box-shadow:0 4px 12px rgba(4,120,87,.35)}
+#templates-panel .tpl-mini-cv u{font-size:.64rem}#templates-panel .tpl-mini-cv s{font-size:.62rem}

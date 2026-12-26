@@ -9,25 +9,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Locate import education sample code
+      - name: Print import education sample sections
         shell: bash
         run: |
-          python3 - <<'PY'
-          import pathlib, re
-          roots=['index.html','lib','src','components']
-          files=[]
-          for r in roots:
-              p=pathlib.Path(r)
-              files += [p] if p.is_file() else [x for x in p.rglob('*') if x.suffix in ('.js','.jsx','.ts','.tsx','.html')]
-          keys=['הדבקת טקסט','מלאו מהטקסט','החליפו','מזגו','מוסד לימודים','שם המוסד','תואר / מסלול','הורד PDF','downloadFree','samplePreview','qc-import','importCv','parseCvText','applyImport']
-          for k in keys:
-              print('===KEY',k,'===')
-              hits=0
-              for f in files:
-                  try: lines=f.read_text(errors='ignore').splitlines()
-                  except: continue
-                  for i,l in enumerate(lines):
-                      if k in l and hits<12:
-                          print(f'{f}:{i+1}:',l.strip()[:280]); hits+=1
-              if not hits: print('none')
-          PY
+          echo ===V8_90_280===; sed -n '90,280p' lib/v8.js
+          echo ===ENTRY===; cat lib/entryEditor.js
+          echo ===MAIN_FREE===; grep -n -A35 -B5 'downloadFreePdfFlow\|__qcMainDownloadFreePdf\|btn-free-preview' src/main.ts index.html | head -220
+          echo ===SAMPLEWRAP===; sed -n '6630,6720p' index.html

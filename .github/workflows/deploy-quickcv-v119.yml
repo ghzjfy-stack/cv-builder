@@ -27,7 +27,7 @@ jobs:
           ls -la /tmp/q119
           find /tmp/q119 -maxdepth 3 -name version.json -print
           SRC=""
-          for d in /tmp/q119/* /tmp/q119/*/*; do
+          for d in /tmp/q119 /tmp/q119/* /tmp/q119/*/*; do
             if [ -d "$d" ] && [ -f "$d/index.html" ] && { [ -f "$d/public/version.json" ] || [ -f "$d/version.json" ]; }; then SRC="$d"; break; fi
           done
           if [ -z "$SRC" ]; then echo "ERROR: no app root (index.html + version.json) in v119 zip - stopping, no changes"; find /tmp/q119 -maxdepth 3 | head -n 100; exit 1; fi

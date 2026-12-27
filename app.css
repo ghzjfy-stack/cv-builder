@@ -10415,4 +10415,4 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 @media (max-width:1039px){
   html:not(.qc-paid) #preview-column.mobile-preview-open{padding-bottom:1rem!important}
   .qc-paybar{padding:.6rem .7rem .65rem}
-}
+} /* v125 sample sheet */ .sample-pdf-sheet{background:#fff!important;color:#1e293b!important} .sample-pdf-clip{display:block!important;width:100%;height:100%;overflow:hidden} .sample-pdf-sheet #cv-target,.sample-pdf-sheet #cv-target-page2{display:block!important;visibility:visible!important;opacity:1!important;color:#1e293b!important;background:#fff!important;--cv-scale:1!important;--cv-fit-scale:1!important;transform:none!important}

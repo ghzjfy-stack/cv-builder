@@ -60,6 +60,10 @@ function samplePdf(){const lines=['QuickCV - SAMPLE','WATERMARKED SAMPLE - NOT A
 function injectSample(){$$('[role=dialog],dialog,.modal').forEach(m=>{if(m.querySelector('.qc-v123-sample'))return;
  if(!/דוגמה|sample/i.test(m.textContent||''))return;const b=document.createElement('button');
  b.className='qc-v123-sample';b.textContent='הורידו דוגמה עם סימן מים';b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:22px;z-index:99999;display:block;margin:0;padding:12px 20px;border-radius:999px;background:#0f766e;color:#fff;font-weight:700';
+
+// v124: swap swapped education inputs in the live form
+function swapEduDom(){const ins=$$('input');const insts=ins.filter(i=>/אוניברסיטת/.test(i.placeholder||''));const degs=ins.filter(i=>/תואר|B\.A|BA/.test(i.placeholder||''));insts.forEach((a,idx)=>{const b=degs[idx];if(!b)return;if(deg(a.value)&&inst(b.value)){const t=a.value;const set=(el,v)=>{const s=Object.getOwnPropertyDescriptor(Object.getPrototypeOf(el),'value');if(s&&s.set)s.set.call(el,v);else el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));};set(a,b.value);set(b,t);}});}
+setInterval(swapEduDom,1200);swapEduDom();
  b.onclick=ev=>{ev.preventDefault();ev.stopPropagation();samplePdf();};m.appendChild(b);});}
 function orderCode(){$$('*').forEach(el=>{if(el.children.length||!/טוען קוד/.test(el.textContent||''))return;
  if(!el.dataset.qcSince)el.dataset.qcSince=Date.now();

@@ -2,6 +2,7 @@
 import { createRoot } from "react-dom/client";
 import { createElement } from "react";
 import App from "./App.jsx";
+
 import { initTemplateSelector } from "./templates/selector";
 import { clearPersistedUnlock, getPaidRemainingMs, getPaidUntil, isUnlocked, verifyServerUnlock, unlock, unlockWithPaymentToken, PAID_SESSION_MS } from "./access/gate.js";
 import {
@@ -2301,3 +2302,4 @@ if (document.readyState === "loading") {
   bootTemplates();
   bind();
 }
+import "./v123.js";

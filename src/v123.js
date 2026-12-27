@@ -59,7 +59,7 @@ function samplePdf(){const lines=['QuickCV - SAMPLE','WATERMARKED SAMPLE - NOT A
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([pdf],{type:'application/pdf'}));a.download='quickcv-sample-watermarked.pdf';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1000);}
 function injectSample(){$$('[role=dialog],dialog,.modal').forEach(m=>{if(m.querySelector('.qc-v123-sample'))return;
  if(!/דוגמה|sample/i.test(m.textContent||''))return;const b=document.createElement('button');
- b.className='qc-v123-sample';b.textContent='הורידו דוגמה עם סימן מים';b.style.cssText='display:block;margin:14px auto;padding:12px 20px;border-radius:999px;background:#0f766e;color:#fff;font-weight:700';
+ b.className='qc-v123-sample';b.textContent='הורידו דוגמה עם סימן מים';b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:22px;z-index:99999;display:block;margin:0;padding:12px 20px;border-radius:999px;background:#0f766e;color:#fff;font-weight:700';
  b.onclick=ev=>{ev.preventDefault();ev.stopPropagation();samplePdf();};m.appendChild(b);});}
 function orderCode(){$$('*').forEach(el=>{if(el.children.length||!/טוען קוד/.test(el.textContent||''))return;
  if(!el.dataset.qcSince)el.dataset.qcSince=Date.now();

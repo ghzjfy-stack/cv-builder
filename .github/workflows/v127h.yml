@@ -1,0 +1,43 @@
+name: v127h patch
+on:
+  push:
+    paths: ['.github/workflows/v127h.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Apply v127h fixes
+        run: |
+          python3 - <<'PY'
+          import pathlib, sys
+          root = pathlib.Path('.')
+          def patch(path, pairs):
+              p = root/path
+              s = p.read_text(encoding='utf-8')
+              for old, new in pairs:
+                  n = s.count(old)
+                  print(path, repr(old[:70]), n)
+                  if n == 0:
+                      print('MISSING ANCHOR', path, old[:140]); sys.exit(1)
+                  s = s.replace(old, new)
+              p.write_text(s, encoding='utf-8')
+          patch('lib/samplePreview.js', [
+            ("sheet.appendChild(frame);", "sheet.appendChild(frame); [300,1000,2000,3500].forEach(function(ms){ setTimeout(function(){ fitContent(frame); }, ms); });"),
+            ("if (sheet.querySelector('iframe.qc-v127-sample-frame')) fit(sheet);", "var ex = sheet.querySelector('iframe.qc-v127-sample-frame'); if (ex) { fit(sheet); fitContent(ex); }"),
+          ])
+          print('v127h done')
+          PY
+          node --check lib/samplePreview.js
+          rm -f .github/workflows/v127h.yml
+          git config user.name "ghzjfy-stack"
+          git config user.email "ghzjfy-stack@users.noreply.github.com"
+          git add -A
+          git status --short
+          git commit -m "v127: run sample A4 fit on timers, not only iframe load"
+          git push origin main

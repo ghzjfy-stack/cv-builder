@@ -1,0 +1,60 @@
+name: v127b patch
+on:
+  push:
+    paths: ['.github/workflows/v127b.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Apply v127b fixes
+        run: |
+          python3 - <<'PY'
+          import pathlib, sys
+          root = pathlib.Path('.')
+          def patch(path, pairs):
+              p = root/path
+              s = p.read_text(encoding='utf-8')
+              for old, new in pairs:
+                  n = s.count(old)
+                  print(path, repr(old[:60]), n)
+                  if n == 0:
+                      print('MISSING ANCHOR', path, old[:120]); sys.exit(1)
+                  s = s.replace(old, new)
+              p.write_text(s, encoding='utf-8')
+          patch('lib/samplePreview.js', [
+            ("var PW = 794, PH = 1123;", "var PW = 794, PH = 1123, VW = 1280;"),
+            ("var inner = sheet.innerHTML;", "var inner = sheet.innerHTML.replace(/--cv-(scale|fit-scale|leading|density|line-height)\\s*:[^;\"']+;?/g, '');"),
+            ("<meta name=\\\"viewport\\\" content=\\\"width=' + PW + '\\\">", "<meta name=\\\"viewport\\\" content=\\\"width=' + VW + '\\\">"),
+            ("html,body{margin:0;padding:0;background:#fff;width:' + PW + 'px;height:' + PH + 'px;overflow:hidden}", "html,body{margin:0;padding:0;background:#fff;width:' + VW + 'px;height:' + PH + 'px;overflow:hidden}"),
+            ("#cv-preview-wrapper{width:' + PW + 'px;height:' + PH + 'px;overflow:hidden;background:#fff;position:relative}", "#cv-preview-wrapper{width:' + VW + 'px;height:' + PH + 'px;overflow:hidden;background:#fff;position:relative}"),
+            ("<div class=\\\"sample-pdf-sheet\\\" style=\\\"width:' + PW + 'px;height:' + PH + 'px;position:relative;overflow:hidden;background:#fff\\\">", "<div class=\\\"sample-pdf-sheet\\\" style=\\\"width:' + PW + 'px;height:' + PH + 'px;position:absolute;left:0;top:0;overflow:hidden;background:#fff\\\">"),
+            ("frame.style.cssText = 'position:absolute;top:0;left:0;width:' + PW + 'px;", "frame.style.cssText = 'position:absolute;top:0;left:0;width:' + VW + 'px;"),
+            ("windowWidth: PW, windowHeight: PH", "windowWidth: VW, windowHeight: PH"),
+            ("'.sample-pdf-watermark{position:absolute!important;", "'#cv-target{--cv-scale:1!important;--cv-fit-scale:1!important;--cv-leading:1.55!important;--cv-density:1!important;--cv-line-height:1.55!important}#cv-target p,#cv-target li{line-height:1.55!important}#cv-target h1,#cv-target h2,#cv-target h3{line-height:1.25!important}.sample-pdf-watermark{position:absolute!important;"),
+          ])
+          patch('lib/templateThumbs.js', [
+            ("'Customer Success'", "'CS'"),
+            ("'A/B Testing'", "'A/B'"),
+            ("'Google Ads'", "'Ads'"),
+            ("'Design System'", "'DS'"),
+            ("'ניהול פרויקטים'", "'פרויקטים'"),
+            ("'שיפור תהליכים'", "'תהליכים'"),
+            ("'מערכות מידע'", "'מערכות'"),
+          ])
+          print('v127b done')
+          PY
+          node --check lib/samplePreview.js
+          node --check lib/templateThumbs.js
+          rm .github/workflows/v127b.yml
+          git config user.name "ghzjfy-stack"
+          git config user.email "ghzjfy-stack@users.noreply.github.com"
+          git add -A
+          git status --short
+          git commit -m "v127: desktop-width sample iframe viewport and forced leading/density"
+          git push origin main

@@ -10424,4 +10424,4 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 .phrase-field-caret{display:none!important}
 .qc-v127-sample-frame{display:block;background:#fff}
 @media (max-width:767px){.phrase-field-trigger{min-height:48px!important;font-size:16px!important}}
-
+.sample-pdf-sheet:has(> iframe.qc-v127-sample-frame){zoom:1!important;transform:none!important}

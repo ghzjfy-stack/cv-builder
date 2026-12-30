@@ -332,3 +332,7 @@ body #cv-preview-wrapper,body #cl-preview-wrapper{aspect-ratio:210/297!important
 
 /*final133 tablet preview*/
 @media(max-width:1100px){#cv-preview-wrapper,#cl-preview-wrapper,.preview-panel,.live-preview{display:block!important;visibility:visible!important;opacity:1!important;min-height:420px!important;width:100%!important;max-width:100%!important;overflow:auto!important}}
+
+/*final134 touch scroll*/
+#cv-preview-wrapper,#cl-preview-wrapper,.preview-panel,#sample-pdf-modal article,#examples-modal{overflow:auto!important;-webkit-overflow-scrolling:touch!important;touch-action:pan-y!important;overscroll-behavior:auto!important}
+#cv-preview-wrapper *,#cl-preview-wrapper *{touch-action:pan-y!important}

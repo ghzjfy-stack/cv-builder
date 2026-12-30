@@ -1,0 +1,32 @@
+name: qa15c
+on:
+  push:
+    paths: ['.github/workflows/qa15c.yml']
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fix English paywall box
+        run: |
+          python3 - <<'PY'
+          import pathlib, re
+          f=pathlib.Path('lib/qc129.js'); s=f.read_text(encoding='utf-8')
+          extra="Object.assign(TR,{'ב-10 ש״ח: קורות חיים נקיים, מוכנים לשליחה':'For 10 NIS: a clean resume, ready to send','✕ בתצוגה החינמית: הכיתוב דוגמה על הדף ופרטי קשר מוסתרים':'✕ Free preview: SAMPLE across the page and contacts hidden','✓ אחרי תשלום: נקי ומקצועי למעסיק':'✓ After payment: clean and professional for employers','הורדה נקייה · 10 ש״ח ל-30 יום':'Clean file ready to send • 10 NIS for 30 days','PDF + מכתב מקדים • בלי הכיתוב דוגמה על הדף • מוכן לשליחה':'PDF + cover letter • ready to send','עריכה והורדה נקייה ל-30 יום אחרי תשלום':'Edit and download clean files for 30 days after payment'});\n"
+          s=s.replace('/Clean,|Cleanיה|הורדה נקייה/','/Clean|הורדה נקייה/',1)
+          s=s.replace('function translate()',extra+'function translate()',1)
+          f.write_text(s,encoding='utf-8')
+          f=pathlib.Path('index.html'); s=f.read_text(encoding='utf-8')
+          s=re.sub(r'v=129[a-z]','v=129s',s); f.write_text(s,encoding='utf-8')
+          html='<!doctype html><html><head><meta charset=utf-8><title>mobile390</title></head><body style="margin:0;background:#888"><iframe src="/?view=studio#studio" width="390" height="900" style="border:0;display:block;margin:0 auto;background:#fff"></iframe><iframe src="/templates/?lang=he" width="390" height="900" style="border:0;display:block;margin:20px auto;background:#fff"></iframe><iframe src="/terms.html?lang=he" width="390" height="900" style="border:0;display:block;margin:20px auto;background:#fff"></iframe></body></html>'
+          pathlib.Path('public/mobile390.html').write_text(html,encoding='utf-8')
+          print('QA15C done')
+          PY
+          rm .github/workflows/qa15c.yml
+          git config user.name ghzjfy
+          git config user.email ghzjfy@gmail.com
+          git add -A
+          git commit -m 'QuickCV English paywall box translation'
+          git push

@@ -345,3 +345,6 @@ body #cv-preview-wrapper,body #cl-preview-wrapper{aspect-ratio:210/297!important
 html,body{overflow-x:hidden!important;max-width:100%!important}img,iframe,video{max-width:100%!important}main,.container{max-width:1240px;margin-inline:auto;padding-inline:clamp(12px,3vw,32px);box-sizing:border-box}*{box-sizing:border-box}
 @media(max-width:1100px){.studio-grid,.builder-grid{display:block!important}#cv-preview-wrapper,#cl-preview-wrapper{margin-top:16px!important}}
 @media(min-width:1101px){#cv-preview-wrapper{position:sticky;top:16px}}
+
+/*final140 phone visible*/
+@media(max-width:768px){#cv-preview-wrapper,#cl-preview-wrapper,.preview-panel,#templates-panel{display:block!important;visibility:visible!important;opacity:1!important;width:100%!important;max-width:100%!important;min-height:380px!important;overflow:auto!important;-webkit-overflow-scrolling:touch!important;touch-action:pan-y!important}.template-card{display:flex!important;visibility:visible!important;opacity:1!important}}

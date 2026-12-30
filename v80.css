@@ -302,3 +302,5 @@ html[lang='en'] .template-card.qc-selected::after,html[lang='en'] .template-card
 #cv-preview-wrapper,#cl-preview-wrapper{aspect-ratio:210/297!important;height:auto!important;overflow:hidden!important}
 @media(min-width:901px){#cv-preview-wrapper,#cl-preview-wrapper{min-height:calc(100dvh - 25rem)}}
 #cv-target,#cl-target{min-height:100%!important}
+/*QC129K force A4*/
+@media(min-width:901px){#preview-column #cv-preview-wrapper,#preview-column #cl-preview-wrapper{height:calc(100dvh - 25rem)!important;min-height:calc(100dvh - 25rem)!important;width:auto!important;aspect-ratio:210/297!important;margin-inline:auto}}

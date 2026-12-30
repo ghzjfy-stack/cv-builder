@@ -340,3 +340,8 @@ body #cv-preview-wrapper,body #cl-preview-wrapper{aspect-ratio:210/297!important
 /*final135 template modal A4*/
 #examples-modal article,#template-modal article,.template-modal article{width:min(94vw,720px)!important;max-width:720px!important;margin:0 auto!important}
 #examples-modal iframe,#template-modal iframe,.template-modal iframe{width:100%!important;min-height:min(133vw,1018px)!important;display:block!important}
+
+/*final136 root layout*/
+html,body{overflow-x:hidden!important;max-width:100%!important}img,iframe,video{max-width:100%!important}main,.container{max-width:1240px;margin-inline:auto;padding-inline:clamp(12px,3vw,32px);box-sizing:border-box}*{box-sizing:border-box}
+@media(max-width:1100px){.studio-grid,.builder-grid{display:block!important}#cv-preview-wrapper,#cl-preview-wrapper{margin-top:16px!important}}
+@media(min-width:1101px){#cv-preview-wrapper{position:sticky;top:16px}}

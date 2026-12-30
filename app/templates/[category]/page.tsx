@@ -99,7 +99,7 @@ export default function TemplateCategoryPage({ params }: PageProps) {
           </Link>
           <span className="seo-nav-actions">
             <span className="qc-lang-toggle"><a href="?lang=he" data-lang-choice="he">עברית</a><a href="?lang=en" data-lang-choice="en">English</a></span>
-            <Link className="seo-nav-cta" href={cta}><span data-lang-block="he">לסטודיו</span><span data-lang-block="en" hidden>Open studio</span></Link>
+            <Link className="seo-nav-cta" href={cta}><span data-lang-block="he">לעורך</span><span data-lang-block="en" hidden>Open studio</span></Link>
           </span>
         </header>
 
@@ -209,7 +209,7 @@ export default function TemplateCategoryPage({ params }: PageProps) {
             </div>
           </section>
           <section className="seo-section">
-            <p className="seo-kicker">Frequently asked questions</p>
+            <p className="seo-kicker">שאלות נפוצות</p>
             <h2>Questions about this template</h2>
             <div className="seo-guide">
               <article><h3>Do I need to sign up?</h3><p>No. Open the example, enter your details and see a free preview; the clean download is 10 NIS for 30 days. No account and no password.</p></article>

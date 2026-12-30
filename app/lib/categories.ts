@@ -55,10 +55,10 @@ const CATEGORIES: TemplateCategory[] = [
     leadEn: "Targets, pipeline, CRM and results in numbers — written the way sales recruiters scan.",
     skillsEn: "B2B sales, CRM (Salesforce / HubSpot), negotiation, Excel, team management",
     prepositionHe: "למכירות",
-    ctaHe: "פתחו את תבנית המכירות בסטודיו",
+    ctaHe: "פתחו את תבנית המכירות בעורך",
     title: "קורות חיים למכירות | תבנית נקייה בעברית | QuickCV",
     description:
-      "מחפשים עבודה במכירות? תבנית קורות חיים למכירות בעברית עם תקציר, ניסיון עם יעדים ומספרים וכישורי CRM שכבר כתובים. פותחים בסטודיו, שמים את המספרים שלכם ומורידים PDF נקי.",
+      "מחפשים עבודה במכירות? תבנית קורות חיים למכירות בעברית עם תקציר, ניסיון עם יעדים ומספרים וכישורי CRM שכבר כתובים. פותחים בעורך, שמים את המספרים שלכם ומורידים PDF נקי.",
     ogTitle: "תבנית קורות חיים למכירות — QuickCV",
     kicker: "למי שמוכר למחייתו",
     h1: "קורות חיים למכירות",
@@ -89,11 +89,11 @@ const CATEGORIES: TemplateCategory[] = [
       },
       {
         q: "התבנית הזו תעבור סינון אוטומטי (ATS)?",
-        a: "המבנה פשוט וקריא לאדם, בטור אחד בלי טבלאות מסובכות. ה-PDF הוא תמונה של העמוד, לכן להגשה במערכת סינון (ATS) מומלץ להוריד את גרסת ה-Word — בה הטקסט ניתן לקריאה ממוחשבת. אחרי הלחיצה על הכפתור תוכלו לערוך כל שדה לפני ההורדה.",
+        a: "מקבלים שני קבצים: PDF נקי לשליחה במייל ובוואטסאפ, ו־Word עם טקסט קריא להגשה במערכות סינון (ATS). אחרי הלחיצה על הכפתור תוכלו לערוך כל שדה לפני ההורדה.",
       },
       {
         q: "אפשר להתאים את הדוגמה למשרה ספציפית?",
-        a: "בטח, בשביל זה היא כאן. הכפתור פותח את הסטודיו עם הטקסט מוכן — אתם מחליפים חברה, מספרים וכותרת, והמבנה של המשפטים נשאר.",
+        a: "בטח, בשביל זה היא כאן. הכפתור פותח את העורך עם הטקסט מוכן — אתם מחליפים חברה, מספרים וכותרת, והמבנה של המשפטים נשאר.",
       },
     ],
   },
@@ -107,10 +107,10 @@ const CATEGORIES: TemplateCategory[] = [
     leadEn: "Your stack, what you built, and what improved after your code shipped.",
     skillsEn: "JavaScript, React, Node, Git, APIs, SQL",
     prepositionHe: "להייטק",
-    ctaHe: "פתחו את תבנית ההייטק בסטודיו",
+    ctaHe: "פתחו את תבנית ההייטק בעורך",
     title: "קורות חיים להייטק | תבנית למפתחים | QuickCV",
     description:
-      "תבנית קורות חיים להייטק ולמפתחים בעברית: הסטאק שלכם, מה בניתם בפועל ומה השתפר בזכותכם. מוכנה לעריכה בסטודיו ולהורדה במבנה נקי וקריא; להגשה במערכת סינון (ATS) מומלץ Word.",
+      "תבנית קורות חיים להייטק ולמפתחים בעברית: הסטאק שלכם, מה בניתם בפועל ומה השתפר בזכותכם. מוכנה לעריכה בעורך ולהורדה במבנה נקי וקריא; להגשה במערכת סינון (ATS) מומלץ Word.",
     ogTitle: "תבנית קורות חיים להייטק — QuickCV",
     kicker: "למפתחים שמחפשים את התפקיד הבא",
     h1: "קורות חיים להייטק",
@@ -145,7 +145,7 @@ const CATEGORIES: TemplateCategory[] = [
       },
       {
         q: "אפשר לעבור בין עברית לאנגלית?",
-        a: "כן. בסטודיו מחליפים שפה והפריסה מתהפכת לבד, מימין לשמאל או משמאל לימין.",
+        a: "כן. בעורך מחליפים שפה והפריסה מתהפכת לבד, מימין לשמאל או משמאל לימין.",
       },
     ],
   },
@@ -159,7 +159,7 @@ const CATEGORIES: TemplateCategory[] = [
     leadEn: "Turn studies, a final project and part-time work into experience a recruiter takes seriously.",
     skillsEn: "Excel, presentations, teamwork, independent learning, English",
     prepositionHe: "לסטודנטים",
-    ctaHe: "פתחו את תבנית הסטודנטים בסטודיו",
+    ctaHe: "פתחו את תבנית הסטודנטים בעורך",
     title: "קורות חיים לסטודנטים | משרה ראשונה והתמחות | QuickCV",
     description:
       "אין לכם עדיין ניסיון? תבנית קורות חיים לסטודנטים ולבוגרים טריים: התמחות, פרויקט גמר, שירות ועבודה חלקית — כתובים ככה שזה נראה כמו ניסיון אמיתי, כי זה באמת כזה.",
@@ -193,7 +193,7 @@ const CATEGORIES: TemplateCategory[] = [
       },
       {
         q: "כדאי לשים תמונה?",
-        a: "בישראל זה לא חובה. בהייטק ובמשרדים רוב האנשים שולחים בלי. אם המודעה מבקשת תמונה, אפשר להוסיף בסטודיו בשנייה.",
+        a: "בישראל זה לא חובה. בהייטק ובמשרדים רוב האנשים שולחים בלי. אם המודעה מבקשת תמונה, אפשר להוסיף בעורך בשנייה.",
       },
       {
         q: "כמה ארוך זה צריך להיות?",
@@ -211,10 +211,10 @@ const CATEGORIES: TemplateCategory[] = [
     leadEn: "Volume, response time, satisfaction and the customers you kept — not just “great people skills”.",
     skillsEn: "Customer service, Zendesk, CRM, SLA delivery, training representatives",
     prepositionHe: "לשירות לקוחות",
-    ctaHe: "פתחו את תבנית שירות הלקוחות בסטודיו",
+    ctaHe: "פתחו את תבנית שירות הלקוחות בעורך",
     title: "קורות חיים לשירות לקוחות | תבנית CSAT ו-SLA | QuickCV",
     description:
-      "תבנית קורות חיים לשירות לקוחות ולתמיכה בעברית: שביעות רצון, זמני מענה והדרכת נציגים חדשים. פותחים בסטודיו, שמים את המספרים שלכם ומורידים PDF.",
+      "תבנית קורות חיים לשירות לקוחות ולתמיכה בעברית: שביעות רצון, זמני מענה והדרכת נציגים חדשים. פותחים בעורך, שמים את המספרים שלכם ומורידים PDF.",
     ogTitle: "תבנית קורות חיים לשירות לקוחות — QuickCV",
     kicker: "למי שמרגיע לקוחות למחייתו",
     h1: "קורות חיים לשירות לקוחות",
@@ -263,7 +263,7 @@ const CATEGORIES: TemplateCategory[] = [
     leadEn: "Campaigns, budgets, channels and measurable growth, with the tools named clearly.",
     skillsEn: "Google Ads, Meta Ads, social content, GA4, copywriting",
     prepositionHe: "לשיווק",
-    ctaHe: "פתחו את תבנית השיווק בסטודיו",
+    ctaHe: "פתחו את תבנית השיווק בעורך",
     title: "קורות חיים לשיווק דיגיטלי | תבנית לידים ותוכן | QuickCV",
     description:
       "תבנית קורות חיים לשיווק דיגיטלי בעברית: קמפיינים, לידים, תוכן ו־GA4, כתובים עם מספרים ולא עם סיסמאות. מוכנה לעריכה ולהגשה למשרדי פרסום ולמותגים.",
@@ -315,7 +315,7 @@ const CATEGORIES: TemplateCategory[] = [
     leadEn: "Teaching, lesson planning, classroom responsibility and results with learners.",
     skillsEn: "Language teaching, lesson planning, homeroom teaching, teamwork, digital tools",
     prepositionHe: "לחינוך",
-    ctaHe: "פתחו את תבנית החינוך בסטודיו",
+    ctaHe: "פתחו את תבנית החינוך בעורך",
     title: "קורות חיים למורים | תבנית חינוך בעברית | QuickCV",
     description:
       "תבנית קורות חיים לחינוך ולהוראה בעברית: כיתות שלימדתם, מערכים שבניתם ותלמידים שליוויתם עד הבגרות. מסמך נקי שמתאים לבתי ספר ולרשתות חינוך.",
@@ -345,7 +345,7 @@ const CATEGORIES: TemplateCategory[] = [
     faqs: [
       {
         q: "בתי ספר רוצים תמונה בקורות החיים?",
-        a: "לפעמים כן, במיוחד ברשתות חינוך. אפשר להוסיף בסטודיו. אבל מה שבאמת קובע זה ההסמכה והניסיון בכיתה, לא התמונה.",
+        a: "לפעמים כן, במיוחד ברשתות חינוך. אפשר להוסיף בעורך. אבל מה שבאמת קובע זה ההסמכה והניסיון בכיתה, לא התמונה.",
       },
       {
         q: "איפה שמים את תעודת ההוראה?",
@@ -367,7 +367,7 @@ const CATEGORIES: TemplateCategory[] = [
     leadEn: "Logistics, inventory, suppliers and processes that kept the business moving.",
     skillsEn: "Logistics, Excel, inventory management, supplier work, WMS",
     prepositionHe: "לתפעול",
-    ctaHe: "פתחו את תבנית התפעול בסטודיו",
+    ctaHe: "פתחו את תבנית התפעול בעורך",
     title: "קורות חיים לתפעול ולוגיסטיקה | תבנית SLA | QuickCV",
     description:
       "תבנית קורות חיים לתפעול ולוגיסטיקה בעברית: מלאי, ספקים, זמני אספקה וצוותי שטח, עם מספרים שמראים מה השתפר אצלכם. מוכנה לעריכה ולהורדת PDF.",
@@ -419,7 +419,7 @@ const CATEGORIES: TemplateCategory[] = [
     leadEn: "Recruiting, onboarding, employee support and the systems behind the work.",
     skillsEn: "Recruiting, LinkedIn Recruiter, onboarding, basic labour law, Excel",
     prepositionHe: "למשאבי אנוש",
-    ctaHe: "פתחו את תבנית משאבי האנוש בסטודיו",
+    ctaHe: "פתחו את תבנית משאבי האנוש בעורך",
     title: "קורות חיים למשאבי אנוש | גיוס ומשאבי אנוש | QuickCV",
     description:
       "תבנית קורות חיים למשאבי אנוש ולגיוס בעברית: כמה גייסתם, כמה מהר, ואיך ליוויתם מנהלים ועובדים חדשים. מתאימה למגייסות ולשותפות משאבי אנוש.",
@@ -453,7 +453,7 @@ const CATEGORIES: TemplateCategory[] = [
       },
       {
         q: "לכתוב באנגלית לתפקיד HR בהייטק?",
-        a: "אם המודעה באנגלית, כן. בסטודיו מחליפים שפה בלחיצה והפריסה מתהפכת לבד.",
+        a: "אם המודעה באנגלית, כן. בעורך מחליפים שפה בלחיצה והפריסה מתהפכת לבד.",
       },
       {
         q: "צריך לציין ידע בדיני עבודה?",
@@ -471,7 +471,7 @@ const CATEGORIES: TemplateCategory[] = [
     leadEn: "Budgets, controls, month-end close and reporting management can rely on.",
     skillsEn: "Advanced Excel, budgeting and control, SAP, month-end close, management reports",
     prepositionHe: "לכספים",
-    ctaHe: "פתחו את תבנית הכספים בסטודיו",
+    ctaHe: "פתחו את תבנית הכספים בעורך",
     title: "קורות חיים לכספים וחשבונאות | תבנית להנהלה | QuickCV",
     description:
       "תבנית קורות חיים לכספים ולחשבונאות בעברית: תקציב, סגירות חודשיות, תזרים ודוחות להנהלה. פורמט רגוע וברור שמתאים לחשבות ולמנהלות כספים.",
@@ -509,7 +509,7 @@ const CATEGORIES: TemplateCategory[] = [
       },
       {
         q: "מה אם הדוחות שלי באנגלית?",
-        a: "אז כנראה שגם קורות החיים צריכים להיות באנגלית. בסטודיו מחליפים שפה בלחיצה.",
+        a: "אז כנראה שגם קורות החיים צריכים להיות באנגלית. בעורך מחליפים שפה בלחיצה.",
       },
     ],
   },
@@ -523,7 +523,7 @@ const CATEGORIES: TemplateCategory[] = [
     leadEn: "Clinical care, accurate records, safety procedures and teamwork under pressure.",
     skillsEn: "Clinical care, EMR documentation, teamwork, safety procedures, staff training",
     prepositionHe: "לבריאות",
-    ctaHe: "פתחו את תבנית הבריאות בסטודיו",
+    ctaHe: "פתחו את תבנית הבריאות בעורך",
     title: "קורות חיים לסיעוד ובריאות | תבנית קלינית | QuickCV",
     description:
       "תבנית קורות חיים לסיעוד ולמקצועות הבריאות בעברית: מחלקה, רישיון, מערכות תיעוד והדרכת צוות. כתובה בפשטות, כמו שצוות רפואי באמת מדבר על העבודה.",
@@ -561,7 +561,7 @@ const CATEGORIES: TemplateCategory[] = [
       },
       {
         q: "עברית או אנגלית?",
-        a: "למערכת הבריאות בישראל — עברית. למשרות בחו\"ל או בחברות בינלאומיות, החליפו שפה בסטודיו.",
+        a: "למערכת הבריאות בישראל — עברית. למשרות בחו\"ל או בחברות בינלאומיות, החליפו שפה בעורך.",
       },
     ],
   },
@@ -575,7 +575,7 @@ const CATEGORIES: TemplateCategory[] = [
     leadEn: "Contracts, transactions, legal research and negotiation, stated precisely.",
     skillsEn: "Commercial contracts, transaction support, legal research, negotiation, legal English",
     prepositionHe: "למשפטים",
-    ctaHe: "פתחו את תבנית המשפטים בסטודיו",
+    ctaHe: "פתחו את תבנית המשפטים בעורך",
     title: "קורות חיים לעורכי דין | תבנית מסחרית | QuickCV",
     description:
       "תבנית קורות חיים למשפטים ולעורכי דין בעברית: חוזים, עסקאות ומשא ומתן, כתובים בדיוק ובלי לחשוף לקוחות. מתאימה למשרדים וליועצים משפטיים פנימיים.",
@@ -627,10 +627,10 @@ const CATEGORIES: TemplateCategory[] = [
     leadEn: "Roadmaps, user research, prioritisation and shipped outcomes.",
     skillsEn: "Roadmapping, user research, Jira, basic SQL, Amplitude",
     prepositionHe: "לניהול מוצר",
-    ctaHe: "פתחו את תבנית ניהול המוצר בסטודיו",
+    ctaHe: "פתחו את תבנית ניהול המוצר בעורך",
     title: "קורות חיים למנהלי מוצר | Roadmap ומדדים | QuickCV",
     description:
-      "תבנית קורות חיים לניהול מוצר בעברית: מפת דרכים, מחקר משתמשים והשקות — עם מספרים שמראים מה קרה אחרי שהפיצ'ר עלה. מוכנה לעריכה בסטודיו.",
+      "תבנית קורות חיים לניהול מוצר בעברית: מפת דרכים, מחקר משתמשים והשקות — עם מספרים שמראים מה קרה אחרי שהפיצ'ר עלה. מוכנה לעריכה בעורך.",
     ogTitle: "תבנית קורות חיים לניהול מוצר — QuickCV",
     kicker: "למנהלי מוצר",
     h1: "קורות חיים לניהול מוצר",
@@ -679,7 +679,7 @@ const CATEGORIES: TemplateCategory[] = [
     leadEn: "Product thinking, visual craft, accessibility and a portfolio that proves it.",
     skillsEn: "Figma, Illustrator, brand identity, accessibility, design systems",
     prepositionHe: "לעיצוב",
-    ctaHe: "פתחו את תבנית העיצוב בסטודיו",
+    ctaHe: "פתחו את תבנית העיצוב בעורך",
     title: "קורות חיים למעצבים | UX/UI וגרפיקה | QuickCV",
     description:
       "תבנית קורות חיים לעיצוב ול־UX/UI בעברית: ממשקים, זהות מותג ומערכות עיצוב. במבנה נקי וקריא ועדיין נראית כמו של מעצבת; להגשה במערכת סינון (ATS) מומלץ Word.",
@@ -717,7 +717,7 @@ const CATEGORIES: TemplateCategory[] = [
       },
       {
         q: "תמונה כן או לא?",
-        a: "איך שנוח לכם. במוצר דיגיטלי רוב האנשים שולחים בלי, בסטודיו גרפי לפעמים כן. אפשר להוסיף בסטודיו.",
+        a: "איך שנוח לכם. במוצר דיגיטלי רוב האנשים שולחים בלי, בעורך גרפי לפעמים כן. אפשר להוסיף בעורך.",
       },
     ],
   },
@@ -731,7 +731,7 @@ const CATEGORIES: TemplateCategory[] = [
     leadEn: "Guest service, shifts, inventory and calm problem-solving when it gets busy.",
     skillsEn: "Guest service, shift management, inventory and suppliers, till work, English",
     prepositionHe: "לאירוח",
-    ctaHe: "פתחו את תבנית האירוח בסטודיו",
+    ctaHe: "פתחו את תבנית האירוח בעורך",
     title: "קורות חיים לאירוח ומסעדנות | ניהול משמרת | QuickCV",
     description:
       "תבנית קורות חיים לאירוח ולמסעדנות בעברית: משמרות עמוסות, צוות שניהלתם ואורחים שחזרו. מתאימה למסעדות, לבתי מלון ולאירועים.",
@@ -765,11 +765,11 @@ const CATEGORIES: TemplateCategory[] = [
       },
       {
         q: "צריך תמונה?",
-        a: "במלונאות לפעמים מבקשים. אם המודעה מבקשת, הוסיפו בסטודיו. אם לא, אפשר בלי.",
+        a: "במלונאות לפעמים מבקשים. אם המודעה מבקשת, הוסיפו בעורך. אם לא, אפשר בלי.",
       },
       {
         q: "לכתוב באנגלית למשרה באילת?",
-        a: "אם האורחים והמנהלים מדברים אנגלית, כן. בסטודיו מחליפים שפה בלחיצה.",
+        a: "אם האורחים והמנהלים מדברים אנגלית, כן. בעורך מחליפים שפה בלחיצה.",
       },
     ],
   },
@@ -783,10 +783,10 @@ const CATEGORIES: TemplateCategory[] = [
     leadEn: "Calendars, purchasing, coordination and discretion — the work that keeps an office running.",
     skillsEn: "Office, calendar management, purchasing, meeting coordination, discretion",
     prepositionHe: "למנהלה",
-    ctaHe: "פתחו את תבנית המנהלה בסטודיו",
+    ctaHe: "פתחו את תבנית המנהלה בעורך",
     title: "קורות חיים למנהלה ולמשרד | עוזרת ומנהלת משרד | QuickCV",
     description:
-      "תבנית קורות חיים למנהלה ולניהול משרד בעברית: יומנים, תיאום, רכש ודיסקרטיות — כתובים כמו עבודה אמיתית, לא כמו רשימת מטלות. מוכנה לעריכה בסטודיו.",
+      "תבנית קורות חיים למנהלה ולניהול משרד בעברית: יומנים, תיאום, רכש ודיסקרטיות — כתובים כמו עבודה אמיתית, לא כמו רשימת מטלות. מוכנה לעריכה בעורך.",
     ogTitle: "תבנית קורות חיים למנהלה — QuickCV",
     kicker: "למנהלות משרד ולעוזרות",
     h1: "קורות חיים למנהלה ולמשרד",
@@ -835,7 +835,7 @@ const CATEGORIES: TemplateCategory[] = [
     leadEn: "Projects, drawings, specifications, supervision and safety, with scope in numbers.",
     skillsEn: "AutoCAD, Revit, project management, specifications and bills of quantities, supervision and safety",
     prepositionHe: "להנדסה",
-    ctaHe: "פתחו את תבנית ההנדסה בסטודיו",
+    ctaHe: "פתחו את תבנית ההנדסה בעורך",
     title: "קורות חיים להנדסה אזרחית ופרויקטים | QuickCV",
     description:
       "תבנית קורות חיים להנדסה אזרחית ולניהול פרויקטים בעברית: אתרים שניהלתם, תקציבים שעמדתם בהם ופיקוח בשטח. מתאימה למהנדסים ולמנהלי פרויקטים.",
@@ -887,10 +887,10 @@ const CATEGORIES: TemplateCategory[] = [
     leadEn: "Manual and automated testing, clear bug reports and coverage of critical paths.",
     skillsEn: "Manual testing, Jira, Postman, SQL, Playwright, test-case writing",
     prepositionHe: "לבדיקות תוכנה",
-    ctaHe: "פתחו את תבנית בדיקות התוכנה בסטודיו",
+    ctaHe: "פתחו את תבנית בדיקות התוכנה בעורך",
     title: "קורות חיים לבדיקות תוכנה | תבנית QA בעברית | QuickCV",
     description:
-      "תבנית קורות חיים לבדיקות תוכנה QA בעברית: בדיקות ידניות ואוטומציה, Jira ו־Postman, ובאגים שמצאתם לפני הלקוחות. מוכנה לעריכה בסטודיו ולהורדת PDF.",
+      "תבנית קורות חיים לבדיקות תוכנה QA בעברית: בדיקות ידניות ואוטומציה, Jira ו־Postman, ובאגים שמצאתם לפני הלקוחות. מוכנה לעריכה בעורך ולהורדת PDF.",
     ogTitle: "תבנית קורות חיים לבדיקות תוכנה — QuickCV",
     kicker: "לבודקי תוכנה ידניים ואוטומציה",
     h1: "קורות חיים לבדיקות תוכנה",
@@ -925,7 +925,7 @@ const CATEGORIES: TemplateCategory[] = [
       },
       {
         q: "אפשר לערוך את הדוגמה לניסיון שלי?",
-        a: "בטח. פותחים בסטודיו ומחליפים חברה, כלים ומספרים. המבנה של המשפטים נשאר, התוכן הופך לשלכם.",
+        a: "בטח. פותחים בעורך ומחליפים חברה, כלים ומספרים. המבנה של המשפטים נשאר, התוכן הופך לשלכם.",
       },
     ],
   },
@@ -939,10 +939,10 @@ const CATEGORIES: TemplateCategory[] = [
     leadEn: "SQL, dashboards and analysis that turns raw data into decisions.",
     skillsEn: "SQL, advanced Excel, Power BI, basic Python, dashboard building",
     prepositionHe: "לאנליסט נתונים",
-    ctaHe: "פתחו את תבנית אנליסט הנתונים בסטודיו",
+    ctaHe: "פתחו את תבנית אנליסט הנתונים בעורך",
     title: "קורות חיים לאנליסט נתונים | תבנית SQL ו-Power BI | QuickCV",
     description:
-      "תבנית קורות חיים לאנליסט נתונים בעברית: SQL, Excel ו־Power BI, ודוחות שההנהלה באמת השתמשה בהם. מוכנה לעריכה בסטודיו ולהורדת PDF.",
+      "תבנית קורות חיים לאנליסט נתונים בעברית: SQL, Excel ו־Power BI, ודוחות שההנהלה באמת השתמשה בהם. מוכנה לעריכה בעורך ולהורדת PDF.",
     ogTitle: "תבנית קורות חיים לאנליסט נתונים — QuickCV",
     kicker: "לאנליסטים שחיים ב־SQL ובדשבורדים",
     h1: "קורות חיים לאנליסט נתונים",
@@ -977,7 +977,7 @@ const CATEGORIES: TemplateCategory[] = [
       },
       {
         q: "אפשר להתאים את הדוגמה לתחום שלי?",
-        a: "כן. פותחים בסטודיו ומחליפים חברה, כלים ומספרים למה שעשיתם בפועל, בבנק, בקמעונאות או בהייטק.",
+        a: "כן. פותחים בעורך ומחליפים חברה, כלים ומספרים למה שעשיתם בפועל, בבנק, בקמעונאות או בהייטק.",
       },
     ],
   },
@@ -991,10 +991,10 @@ const CATEGORIES: TemplateCategory[] = [
     leadEn: "Monitoring, incident response, phishing investigation and SOC discipline.",
     skillsEn: "SIEM, monitoring and incident response, phishing investigation, SOC procedures, Security+",
     prepositionHe: "לסייבר",
-    ctaHe: "פתחו את תבנית הסייבר בסטודיו",
+    ctaHe: "פתחו את תבנית הסייבר בעורך",
     title: "קורות חיים לסייבר | תבנית SOC ואבטחת מידע | QuickCV",
     description:
-      "תבנית קורות חיים לסייבר ולאבטחת מידע בעברית: ניטור ב־SIEM, תגובה לאירועים ומשמרות SOC. כתובה בפשטות, בלי לחשוף מה שלא צריך. מוכנה לעריכה בסטודיו.",
+      "תבנית קורות חיים לסייבר ולאבטחת מידע בעברית: ניטור ב־SIEM, תגובה לאירועים ומשמרות SOC. כתובה בפשטות, בלי לחשוף מה שלא צריך. מוכנה לעריכה בעורך.",
     ogTitle: "תבנית קורות חיים לסייבר — QuickCV",
     kicker: "לאנליסטי SOC ולאנשי אבטחת מידע",
     h1: "קורות חיים לסייבר",
@@ -1029,7 +1029,7 @@ const CATEGORIES: TemplateCategory[] = [
       },
       {
         q: "לכתוב באנגלית?",
-        a: "בהרבה חברות סייבר כן, במיוחד אם המודעה באנגלית. בסטודיו מחליפים שפה בלחיצה.",
+        a: "בהרבה חברות סייבר כן, במיוחד אם המודעה באנגלית. בעורך מחליפים שפה בלחיצה.",
       },
     ],
   },
@@ -1043,10 +1043,10 @@ const CATEGORIES: TemplateCategory[] = [
     leadEn: "Retention, renewals, expansion and customers who actually use the product.",
     skillsEn: "Customer retention, account management, CRM, customer training, renewals and expansion",
     prepositionHe: "להצלחת לקוח",
-    ctaHe: "פתחו את תבנית הצלחת הלקוח בסטודיו",
+    ctaHe: "פתחו את תבנית הצלחת הלקוח בעורך",
     title: "קורות חיים להצלחת לקוח | תבנית Customer Success | QuickCV",
     description:
-      "תבנית קורות חיים להצלחת לקוח Customer Success בעברית: לקוחות שליוויתם, חידושים שסגרתם ולקוחות שהצלתם מנטישה. מוכנה לעריכה בסטודיו ולהורדת PDF.",
+      "תבנית קורות חיים להצלחת לקוח Customer Success בעברית: לקוחות שליוויתם, חידושים שסגרתם ולקוחות שהצלתם מנטישה. מוכנה לעריכה בעורך ולהורדת PDF.",
     ogTitle: "תבנית קורות חיים להצלחת לקוח — QuickCV",
     kicker: "למנהלי הצלחת לקוח",
     h1: "קורות חיים להצלחת לקוח",
@@ -1081,7 +1081,7 @@ const CATEGORIES: TemplateCategory[] = [
       },
       {
         q: "אפשר להתאים את הדוגמה לתיק הלקוחות שלי?",
-        a: "כן. פותחים בסטודיו ומחליפים מספר לקוחות, אחוזי שימור וכלים למה שהיה אצלכם באמת.",
+        a: "כן. פותחים בעורך ומחליפים מספר לקוחות, אחוזי שימור וכלים למה שהיה אצלכם באמת.",
       },
     ],
   },
@@ -1095,7 +1095,7 @@ const CATEGORIES: TemplateCategory[] = [
     leadEn: "Store results, team and shift management, inventory and customer service.",
     skillsEn: "Store management, sales, team and shift management, inventory, customer service",
     prepositionHe: "לקמעונאות",
-    ctaHe: "פתחו את תבנית הקמעונאות בסטודיו",
+    ctaHe: "פתחו את תבנית הקמעונאות בעורך",
     title: "קורות חיים לקמעונאות | תבנית מנהל סניף ומכירות שטח | QuickCV",
     description:
       "תבנית קורות חיים לקמעונאות ולמכירות שטח בעברית: סניף שניהלתם, יעדים שעמדתם בהם וצוות שהדרכתם. מתאימה למנהלי סניפים ולנציגי שטח.",

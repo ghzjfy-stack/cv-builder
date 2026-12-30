@@ -35,7 +35,7 @@ export default function TemplatesIndexPage() {
           </Link>
           <span className="seo-nav-actions">
             <span className="qc-lang-toggle"><a href="?lang=he" data-lang-choice="he">עברית</a><a href="?lang=en" data-lang-choice="en">English</a></span>
-            <Link className="seo-nav-cta" href="/#studio"><span data-lang-block="he">לסטודיו</span><span data-lang-block="en" hidden>Open studio</span></Link>
+            <Link className="seo-nav-cta" href="/#studio"><span data-lang-block="he">לעורך</span><span data-lang-block="en" hidden>Open studio</span></Link>
           </span>
         </header>
         <section className="seo-hero" style={{ gridTemplateColumns: "1fr" }} data-lang-block="he">

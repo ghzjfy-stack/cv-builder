@@ -3,7 +3,7 @@ export const PAYMENT_TOKEN_KEY = "quickcv.paymentToken";
 /** 30-day paid session expiry (epoch ms). */
 export const PAID_UNTIL_KEY = "quickcv_paid_until";
 export const PAID_SESSION_MS = 30 * 24 * 60 * 60 * 1000;
-export const WRONG_CODE_MSG = "קוד שגוי או שפג תוקפו. בדקו את ההודעה שקיבלתם לאחר התשלום.";
+export const WRONG_CODE_MSG = "הקוד לא תקין או שפג תוקפו. בדקו את קוד ההזמנה שמופיע כאן, או כתבו לנו בוואטסאפ.";
 
 let memoryUnlocked = false;
 let memoryPaidUntil = 0;

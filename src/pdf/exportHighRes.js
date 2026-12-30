@@ -1141,7 +1141,6 @@ function isMostlyBlankRow(data, width, y) {
 function findSplitY(canvas, idealY, minY) {
   if (idealY >= canvas.height) return canvas.height;
   // getImageData on large canvases can freeze mobile Safari for tens of seconds.
-  if (isMobileUa()) return idealY;
   const ctx = canvas.getContext("2d");
   const { width } = canvas;
   const search = Math.min(90, Math.max(0, idealY - minY));
@@ -1203,7 +1202,6 @@ function overlayPdfLinks(pdf, links, pageTopPx, pageBottomPx, sx, sy, pxPerMm, m
 }
 
 function isCanvasRegionBlank(canvas, y0, height) {
-  if (isMobileUa()) return false;
   const h = Math.min(canvas.height - y0, Math.max(0, Math.ceil(height)));
   if (h <= 0) return true;
   const ctx = canvas.getContext("2d");
@@ -1237,9 +1235,9 @@ function clampCanvasToPageBounds(canvas) {
     return canvas;
   }
   const overflow = canvas.height - pagePxH;
-  // Crop larger stubs too when the overflow is only a sidebar fragment / blank margin.
-  const softLimit = Math.ceil(pagePxH * 0.22);
-  if (overflow <= softLimit || isCanvasRegionBlank(canvas, pagePxH, overflow) || isSidebarStubSlice(canvas, pagePxH, overflow)) {
+  // v129: never crop real content. Crop only blank / sidebar-stub overflow;
+  // otherwise paginate so page 2 keeps the last sections.
+  if (isCanvasRegionBlank(canvas, pagePxH, overflow) || isSidebarStubSlice(canvas, pagePxH, overflow)) {
     const cropped = document.createElement("canvas");
     cropped.width = canvas.width;
     cropped.height = pagePxH;
@@ -1254,7 +1252,6 @@ function clampCanvasToPageBounds(canvas) {
 
 /** True when leftover pixels are only a dark sidebar strip (blank stub page 2). */
 function isSidebarStubSlice(canvas, y0, height) {
-  if (isMobileUa()) return false;
   const h = Math.min(canvas.height - y0, Math.max(0, Math.ceil(height)));
   if (h <= 0) return true;
   const ctx = canvas.getContext("2d");
@@ -1301,7 +1298,7 @@ function addCanvasPages(pdf, canvas, links, hostWidth, hostHeight, opts = {}) {
     const ctx = out.getContext("2d");
     ctx.fillStyle = "#ffffff";
     ctx.fillRect(0, 0, out.width, out.height);
-    ctx.drawImage(imgCanvas, 0, 0, out.width, contentPagePxH);
+    ctx.drawImage(imgCanvas, 0, 0, out.width, Math.min(imgCanvas.height, contentPagePxH));
     // Dense full-page tile baked into the JPEG: overlaps every text block,
     // so removing it with AI/image cleanup also damages the CV text itself.
     ctx.save();
@@ -1352,7 +1349,7 @@ function addCanvasPages(pdf, canvas, links, hostWidth, hostHeight, opts = {}) {
   /* Single A4 sheet — skip blank-row scanning and extra canvas copies. */
   if (source.height <= pagePxH + 2) {
     if (startNewPage) pdf.addPage();
-    pushJpeg(source, usableH, 0, source.height);
+    pushJpeg(source, Math.min(usableH, source.height / pxPerMm + (freeLabel ? 12 : 0)), 0, source.height);
     return;
   }
 
@@ -1390,7 +1387,7 @@ function addCanvasPages(pdf, canvas, links, hostWidth, hostHeight, opts = {}) {
 
     if (!first) pdf.addPage();
     first = false;
-    pushJpeg(slice, usableH, y, y + sliceH);
+    pushJpeg(slice, Math.min(usableH, sliceH / pxPerMm + (freeLabel ? 12 : 0)), y, y + sliceH);
     y += sliceH;
   }
 }

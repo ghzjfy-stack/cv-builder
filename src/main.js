@@ -432,7 +432,7 @@ function styleCta(el) {
 }
 
 function shieldLabel() {
-  return window.QCCvLang === "en" ? "PREVIEW - QUICKCV" : "תצוגה מקדימה - QUICKCV";
+  return window.QCCvLang === "en" ? "PREVIEW - QUICKCV" : "תצוגה מקדימה · QuickCV";
 }
 
 function buildShieldGrid() {

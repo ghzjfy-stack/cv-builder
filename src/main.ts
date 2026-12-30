@@ -405,14 +405,14 @@ function setPaidUi(paid) {
 function syncPaidAccessChrome(paid = isUnlocked()) {
   const en = (window as Window & { QCCvLang?: string }).QCCvLang === "en" || document.documentElement.lang === "en";
   const amount = displayAmountValue(CHECKOUT.amountIls);
-  const freeDl = en ? "Download PDF" : "הורד PDF";
+  const freeDl = en ? "Download PDF" : "הורידו PDF";
   const paidGuarantee = en
     ? "Access active • Free download for every template"
     : "גישה פעילה • הורדה חופשית לכל התבניות";
   const paidPromo = en
     ? "Access active — free edit & download for 30 days"
     : "גישה פעילה — עריכה והורדה חופשית ל-30 יום";
-  const unpaidDlPrefix = en ? "Clean, no watermark · " : "נקי בלי סימן מים · ";
+  const unpaidDlPrefix = en ? "Clean, no watermark · " : "הורדה נקייה מוכנה לשליחה • ";
   const unpaidPayBefore = en ? "Get clean PDF" : "להורדה נקייה";
   const unpaidPayAfter = ""; // v42: price lives in the banner title only
   const unpaidPromoBefore = en ? "Free preview • Clean download " : "תצוגה חינם • הורדה נקייה ב-";
@@ -422,7 +422,7 @@ function syncPaidAccessChrome(paid = isUnlocked()) {
     : "תשלום חד-פעמי • ללא מנוי וללא התחייבות";
   const unpaidFormGuarantee = en
     ? "One-time payment • No subscription • Manual approval 9:00–21:00"
-    : "תשלום חד-פעמי • ללא מנוי • אישור ידני 9:00–21:00";
+    : "תשלום חד־פעמי • בלי מנוי";
 
   const pricedHtml = `${unpaidDlPrefix}<span data-price>${amount}</span> ${en ? "NIS" : "ש״ח"}`;
 
@@ -619,7 +619,7 @@ function setWaitPanel(state) {
           : "בדקו ש-10 ש״ח נשלחו למספר הנכון עם קוד ההזמנה בהערה, או כתבו לנו בוואטסאפ עם הקוד.")
       : (en
           ? "You can close this and come back on the same device and browser — your access is saved here, and the download opens after approval."
-          : "אפשר לסגור ולחזור באותו מכשיר ובאותו דפדפן — הגישה נשמרת כאן, וההורדה תיפתח אחרי האישור.");
+          : "אפשר לסגור ולחזור — הקובץ נשמר לכם, וההורדה תיפתח אחרי האישור.");
   }
   modal()?.classList.toggle("is-waiting-approval", state === "waiting");
   modal()?.classList.toggle("is-wait-problem", state === "problem");
@@ -755,7 +755,7 @@ async function startManualOrderPolling(orderId, options = {}) {
       document.querySelector("#payment-modal .pay-wait-spinner")?.setAttribute("hidden", "");
       const statusEl = document.getElementById("manual-order-status");
       if (statusEl) statusEl.textContent = qcT("orderRejected", "עדיין לא מצאנו את התשלום. אם שילמתם עכשיו, חכו רגע ולחצו ״בדקו שוב״, או כתבו לנו בוואטסאפ עם קוד ההזמנה.");
-      setFeedback(qcT("orderRejectedFb", "בדקו ש-10 ש״ח נשלחו למספר הנכון. באתר עצמו לא חויבתם."), false);
+      setFeedback(qcT("orderRejectedFb", "בדקו שהתשלום נשלח ל-QuickCV ב-PayBox (או ב-Bit) ושקוד ההזמנה כתוב בהערה."), false);
       const retry = document.getElementById("btn-pay-retry");
       if (retry) {
         retry.textContent = qcT("payRetry", "בדקו שוב");
@@ -868,7 +868,7 @@ function applyMobilePayCopy() {
       const on = !!rootEl?.classList.contains("show-qr");
       const en = (window as Window & { QCCvLang?: string }).QCCvLang === "en";
       qrBtn.setAttribute("aria-expanded", on ? "true" : "false");
-      qrBtn.textContent = on ? (en ? "Hide Bit QR" : "הסתרת QR לביט") : (en ? "Bit QR (from another device)" : "QR לביט (ממכשיר אחר)");
+      qrBtn.textContent = on ? (en ? "Hide Bit QR" : "הסתרת QR לביט") : (en ? "Bit QR (from another device)" : "QR ל-Bit (ממכשיר אחר)");
     }
   }
   const bit = document.getElementById("btn-open-bit");
@@ -1127,7 +1127,7 @@ function prefersSameTabCheckout() {
   return /iPhone|iPad|iPod|Android|Mobile/i.test(ua);
 }
 
-const PAY_FALLBACK_TOAST = () => qcT("payFallbackToast", "המספר הועתק! שנה לאפליקציית התשלום");
+const PAY_FALLBACK_TOAST = () => qcT("payFallbackToast", "המספר הועתק — עברו לאפליקציית התשלום והדביקו אותו");
 let payToastTimer = 0;
 
 function showPayFallbackToast(message = PAY_FALLBACK_TOAST()) {
@@ -1237,7 +1237,7 @@ function openPayboxDirect(e) {
   /* Link missing or blocked: copy the number and point at the manual
      instructions right below the button. */
   copyPayboxNumber(e);
-  setFeedback(qcT("payNumberCopied", "המספר הועתק. שלמו 10 ש״ח ב-PayBox למספר הזה, וכתבו בהערה את קוד ההזמנה."), true);
+  setFeedback(qcT("payNumberCopied", "המספר הועתק. שלמו 10 ש״ח ב-PayBox ל-QuickCV, וכתבו בהערה את קוד ההזמנה."), true);
   document.getElementById("paybox-manual-hint")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
 }
 
@@ -2054,7 +2054,7 @@ function styleCta(el) {
 }
 
 function shieldLabel() {
-  return (window as Window & { QCCvLang?: string }).QCCvLang === "en" ? "PREVIEW - QUICKCV" : "תצוגה מקדימה - QUICKCV";
+  return (window as Window & { QCCvLang?: string }).QCCvLang === "en" ? "PREVIEW - QUICKCV" : "תצוגה מקדימה · QuickCV";
 }
 
 function buildShieldGrid() {

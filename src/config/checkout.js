@@ -14,7 +14,7 @@ export const CHECKOUT = {
   payboxPayUrl: "https://links.payboxapp.com/0yx6tLqi38b",
   bitAppUrl: "https://www.bitpay.co.il/app/",
   bitMeUrl: "https://www.bitpay.co.il/app/me/E4F7DC01-399F-3467-8DB6-0EC0B9DF1ACDF11F",
-  whatsappMessage: 'היי, שילמתי 10 ש״ח ב-Bit עבור קורות החיים.',
+  whatsappMessage: 'היי, שילמתי 10 ש״ח ב-PayBox עבור קורות החיים. קוד הזמנה: ',
   packageName: "הורדת קובץ PDF מוכן להגשה",
 };
 

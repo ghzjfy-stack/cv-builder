@@ -61,7 +61,7 @@ function filteredList(): CvTemplate[] {
 
 function cardHtml(tpl: CvTemplate): string {
   const L = lang();
-  const useLabel = L === "en" ? "Use This Template" : "השתמש בתבנית זו";
+  const useLabel = L === "en" ? "Use This Template" : "השתמשו בתבנית זו";
   const title = titleOf(tpl);
   const badge = badgeOf(tpl);
   const badgeLabel = L === "en" ? badge.en : badge.he;

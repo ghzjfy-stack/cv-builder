@@ -1,0 +1,32 @@
+name: v129k a4 height
+on:
+  push:
+    paths: ['.github/workflows/v129k.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Force A4 preview height and sticky CTA
+        run: |
+          cat >> v80.css <<'CSS'
+          /*QC129K force A4*/
+          @media(min-width:901px){#preview-column #cv-preview-wrapper,#preview-column #cl-preview-wrapper{height:calc(100dvh - 25rem)!important;min-height:calc(100dvh - 25rem)!important;width:auto!important;aspect-ratio:210/297!important;margin-inline:auto}}
+          CSS
+          python3 - <<'PY'
+          import pathlib
+          p=pathlib.Path('lib/qc129.js'); s=p.read_text(encoding='utf-8')
+          s=s.replace("c.style.display=(studio&&studio.offsetParent!==null)?'':'none';","c.style.display=(studio&&studio.getClientRects().length)?'':'none';")
+          p.write_text(s,encoding='utf-8')
+          p=pathlib.Path('index.html'); s=p.read_text(encoding='utf-8'); s=s.replace('?v=129j','?v=129k'); p.write_text(s,encoding='utf-8')
+          PY
+          node --check lib/qc129.js
+          git config user.name github-actions
+          git config user.email actions@github.com
+          rm -f .github/workflows/v129k.yml
+          git add -A
+          git commit -m 'QuickCV v129 force A4 preview height and sticky CTA'
+          git push

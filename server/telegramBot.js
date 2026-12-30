@@ -513,7 +513,7 @@ function normalizeCallbackLabel(raw) {
 }
 
 /**
- * Parse Inline Keyboard callback_data: pay:/deny: snapshots, ok:/no:, or Yes/No watermarks.
+ * Parse Inline Keyboard callback_data: pay:/deny: snapshots, ok:/no:, or Yes/Clean files.
  */
 function parseCallbackQueryData(data, messageText) {
   const raw = String(data || "").trim();

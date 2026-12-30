@@ -1,0 +1,40 @@
+name: final135
+on:
+  push:
+    paths: ['.github/workflows/final135.yml']
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Template modal full A4 readable
+        run: |
+          python3 - <<'PY'
+          import pathlib
+          css='''
+          /*final135 template modal A4*/
+          #examples-modal article,#template-modal article,.template-modal article{width:min(94vw,720px)!important;max-width:720px!important;margin:0 auto!important}
+          #examples-modal iframe,#template-modal iframe,.template-modal iframe{width:100%!important;min-height:min(133vw,1018px)!important;display:block!important}
+          '''
+          f=pathlib.Path('v80.css'); s=f.read_text(encoding='utf-8')
+          if 'final135 template modal' not in s: f.write_text(s+css,encoding='utf-8')
+          pairs=[('Your photo stays in this browser','Your photo, like your draft, stays in this browser only'),('התמונה שלכם נשארת בדפדפן זה','התמונה שלכם, כמו הטיוטה, נשארת בדפדפן זה בלבד'),('within a few hours','within one business day'),('תוך כמה שעות','תוך יום עסקים אחד')]
+          files=[pathlib.Path('index.html')]
+          for r in ['app','public']:
+              d=pathlib.Path(r)
+              if d.exists(): files+=[p for p in d.rglob('*') if p.suffix in ('.tsx','.html')]
+          for f in files:
+              if f.is_file():
+                  s=f.read_text(encoding='utf-8',errors='ignore'); o=s
+                  for a,b in pairs: s=s.replace(a,b)
+                  if s!=o: f.write_text(s,encoding='utf-8')
+          print('FINAL135 done')
+          PY
+          rm .github/workflows/final135.yml
+          git config user.name ghzjfy
+          git config user.email ghzjfy@gmail.com
+          git add -A
+          git commit -m 'QuickCV template modal full readable A4'
+          git push

@@ -1,0 +1,43 @@
+name: v129f template clicks
+on:
+  push:
+    paths: ['.github/workflows/v129f.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fix template whole-card and enlarge clicks
+        run: |
+          cat > /tmp/fix.py <<'PY'
+          import pathlib
+          p=pathlib.Path('index.html'); s=p.read_text(encoding='utf-8')
+          # enlarge: thumbnail click opens modal; apply via applyCvTemplate directly
+          s=s.replace("e.target.closest('.v8-preview-btn,[data-preview-template]')","e.target.closest('.v8-preview-btn,[data-preview-template],.tpl-mini-cv,.template-thumb,[data-preview]')")
+          s=s.replace("var use=card.querySelector('.template-use-btn,[data-template-use],[data-use]');if(use&&card!==prevCard)use.click();","var kb=card.querySelector('[data-use-template]');var key=kb&&kb.getAttribute('data-use-template');if(card!==prevCard){if(window.applyCvTemplate&&key)window.applyCvTemplate(key);else if(kb)kb.click();}")
+          s=s.replace("var b=prevCard.querySelector('.template-use-btn,[data-template-use],[data-use]');if(b)b.click();","var pb=prevCard.querySelector('[data-use-template]');var pk=pb&&pb.getAttribute('data-use-template');if(window.applyCvTemplate&&pk)window.applyCvTemplate(pk);else if(pb)pb.click();")
+          script='''<script>/*QC129F*/(function(){if(window.__qc129f)return;window.__qc129f=true;document.addEventListener('click',function(e){var card=e.target.closest&&e.target.closest('#templates-panel .template-card,#examples-modal .template-card');if(!card)return;if(e.target.closest('.tpl-mini-cv,.v8-preview-btn,.template-thumb'))return;var b=card.querySelector('[data-use-template]');var key=b&&b.getAttribute('data-use-template');if(!key)return;document.querySelectorAll('#templates-panel .template-card,#examples-modal .template-card').forEach(function(c){var on=c===card;c.classList.toggle('qc-selected',on);c.setAttribute('aria-pressed',on?'true':'false');});var t=card.querySelector('.template-card-title');var out=document.getElementById('qc-selected-template');if(out&&t)out.textContent=(document.documentElement.lang==='en'?' • Selected template: ':' • נבחרה תבנית: ')+t.textContent.trim();if(window.applyCvTemplate){window.applyCvTemplate(key);e.stopPropagation();}else if(window.loadExample){window.loadExample(key);e.stopPropagation();}},true);})();</script>'''
+          if 'QC129F' not in s:
+              s=s.replace('</body>',script+'</body>',1); print('click script added')
+          s=s.replace('?v=129e','?v=129f')
+          p.write_text(s,encoding='utf-8')
+          p=pathlib.Path('v80.css'); s=p.read_text(encoding='utf-8')
+          css='''
+          /*QC129F thumbnail enlarge clickable*/
+          .template-card .tpl-mini-cv{pointer-events:auto!important;cursor:zoom-in}
+          .template-card .tpl-badge{pointer-events:none!important}
+          '''
+          if 'QC129F' not in s:
+              s+=css; p.write_text(s,encoding='utf-8'); print('css appended')
+          PY
+          python3 /tmp/fix.py
+          git config user.name github-actions
+          git config user.email actions@github.com
+          rm -f .github/workflows/v129f.yml
+          git add -A
+          git status --short
+          git commit -m 'QuickCV v129 template whole-card click and enlarge modal fix'
+          git push

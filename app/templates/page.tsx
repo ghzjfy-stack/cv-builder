@@ -74,7 +74,7 @@ export default function TemplatesIndexPage() {
             ))}
           </div>
         </section>
-        <div data-lang-block="he" style={{display:"flex",flexWrap:"wrap",gap:12,alignItems:"center",margin:"18px 0"}}><a href="/?view=studio#studio" style={{background:"#0f766e",color:"#fff",padding:"12px 20px",borderRadius:12,fontWeight:800,textDecoration:"none"}}>בנו קורות חיים עכשיו — תצוגה חינם</a><span style={{fontWeight:700,marginInlineStart:12}}>הורדה נקייה מוכנה לשליחה • 10 ש״ח • בלי מנוי</span></div><div data-lang-block="en" style={{display:"flex",flexWrap:"wrap",gap:12,alignItems:"center",margin:"18px 0"}}><a href="/?view=studio#studio" style={{background:"#0f766e",color:"#fff",padding:"12px 20px",borderRadius:12,fontWeight:800,textDecoration:"none"}}>Build your resume now — free preview</a><span style={{fontWeight:700,marginInlineStart:12}}>Clean file ready to send • 10 NIS • no subscription</span></div><section className="seo-section" data-lang-block="he">
+        <section className="seo-section" data-lang-block="he">
           <h2>דוגמאות מוכנות</h2>
           <p><Link href="/cv-example">קורות חיים לדוגמה</Link> · <Link href="/cv-sales">קורות חיים למכירות</Link> · <Link href="/cv-tech">קורות חיים להייטק</Link> · <Link href="/cv-no-experience">קורות חיים ללא ניסיון</Link></p>
         </section>

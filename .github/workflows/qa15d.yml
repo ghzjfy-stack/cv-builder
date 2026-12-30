@@ -1,0 +1,42 @@
+name: qa15d
+on:
+  push:
+    paths: ['.github/workflows/qa15d.yml']
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fix English paywall box directly
+        run: |
+          python3 - <<'PY'
+          import pathlib, re
+          js="""
+          ;(function(){var M={'ב-10 ש״ח: קורות חיים נקיים, מוכנים לשליחה':'For 10 NIS: a clean resume, ready to send','ב-10 ש״ח: קורות חיים Cleanים, מוכנים לשליחה':'For 10 NIS: a clean resume, ready to send','✕ בתצוגה החינמית: הכיתוב דוגמה על הדף ופרטי קשר מוסתרים':'✕ Free preview: SAMPLE across the page and contacts hidden','✕ בPreview החינמית: הכיתוב דוגמה על הדף ופרטי קשר מוסתרים':'✕ Free preview: SAMPLE across the page and contacts hidden','✓ אחרי תשלום: נקי ומקצועי למעסיק':'✓ After payment: clean and professional for employers','✓ אחרי תשלום: Clean ומקצועי למעסיק':'✓ After payment: clean and professional for employers','הורדה נקייה · 10 ש״ח ל-30 יום':'Clean file ready to send • 10 NIS for 30 days','הורדה Cleanיה · 10 ש״ח ל-30 יום':'Clean file ready to send • 10 NIS for 30 days','PDF + מכתב מקדים • בלי הכיתוב דוגמה על הדף • מוכן לשליחה':'PDF + cover letter • ready to send','PDF + Cover letter • בלי הכיתוב דוגמה על הדף • מוכן לשליחה':'PDF + cover letter • ready to send','עריכה והורדה נקייה ל-30 יום אחרי תשלום':'Edit and download clean files for 30 days after payment','עריכה והורדה Cleanיה ל-30 יום אחרי תשלום':'Edit and download clean files for 30 days after payment'};function fix(){if(document.documentElement.lang!=='en')return;var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);var n;while(n=w.nextNode()){var t=n.nodeValue.trim();if(M[t])n.nodeValue=n.nodeValue.replace(t,M[t]);}}setInterval(fix,700);fix();})();
+          """
+          f=pathlib.Path('lib/qc129.js'); s=f.read_text(encoding='utf-8')
+          if 'For 10 NIS: a clean resume, ready to send' not in s or 'createTreeWalker' not in s:
+              f.write_text(s+js,encoding='utf-8')
+          for root in ['src','lib','app','public','components']:
+              d=pathlib.Path(root)
+              if not d.exists(): continue
+              for p in d.rglob('*'):
+                  if p.suffix in ('.ts','.tsx','.js','.html') and p.is_file():
+                      t=p.read_text(encoding='utf-8',errors='ignore')
+                      if 'Clean, clean file' in t:
+                          p.write_text(t.replace('Clean, clean file','Clean file ready to send'),encoding='utf-8'); print('swept',p)
+          f=pathlib.Path('index.html'); s=f.read_text(encoding='utf-8')
+          s=s.replace('Clean, clean file','Clean file ready to send')
+          s=re.sub(r'v=129[a-z]','v=129t',s); f.write_text(s,encoding='utf-8')
+          m=pathlib.Path('public/mobile390.html')
+          if m.exists(): m.unlink()
+          print('QA15D done')
+          PY
+          rm .github/workflows/qa15d.yml
+          git config user.name ghzjfy
+          git config user.email ghzjfy@gmail.com
+          git add -A
+          git commit -m 'QuickCV English paywall box direct fix'
+          git push

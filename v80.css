@@ -288,3 +288,7 @@ html[lang='en'] .template-card.qc-selected::after,html[lang='en'] .template-card
 .qc-tpl-clean{background:#059669;color:#fff}
 .sample-pdf-card{max-width:min(720px,94vw)!important;border-radius:20px!important}
 @media(max-width:640px){.qc-tpl-page{width:100%}.qc-tpl-wm-row{font-size:26px}.qc-tpl-actions button{flex:1}}
+
+/*QC129F thumbnail enlarge clickable*/
+.template-card .tpl-mini-cv{pointer-events:auto!important;cursor:zoom-in}
+.template-card .tpl-badge{pointer-events:none!important}

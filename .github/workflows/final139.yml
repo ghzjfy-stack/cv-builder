@@ -1,0 +1,28 @@
+name: final139
+on:
+  push:
+    paths: ['.github/workflows/final139.yml']
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Insert real spaces between split spans
+        run: |
+          python3 - <<'PY'
+          import pathlib
+          f=pathlib.Path('index.html'); s=f.read_text(encoding='utf-8')
+          js='''<script>/*merged139*/(function(){function fix(){document.querySelectorAll('span,button,a,p,div,label,strong,b').forEach(function(el){if(el.children.length===0){var t=el.textContent;if(/(download|for|·)$/.test(t)&&el.nextElementSibling&&/^10/.test(el.nextElementSibling.textContent))el.textContent=t+' ';}});}setInterval(fix,900);fix();})();</script>'''
+          if 'merged139' not in s:
+              s=s.replace('</html>',js+'</html>',1) if '</html>' in s else s+js
+              f.write_text(s,encoding='utf-8')
+          print('FINAL139 done')
+          PY
+          rm .github/workflows/final139.yml
+          git config user.name ghzjfy
+          git config user.email ghzjfy@gmail.com
+          git add -A
+          git commit -m 'QuickCV real spaces split spans accessibility'
+          git push

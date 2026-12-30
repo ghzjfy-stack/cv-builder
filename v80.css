@@ -336,3 +336,7 @@ body #cv-preview-wrapper,body #cl-preview-wrapper{aspect-ratio:210/297!important
 /*final134 touch scroll*/
 #cv-preview-wrapper,#cl-preview-wrapper,.preview-panel,#sample-pdf-modal article,#examples-modal{overflow:auto!important;-webkit-overflow-scrolling:touch!important;touch-action:pan-y!important;overscroll-behavior:auto!important}
 #cv-preview-wrapper *,#cl-preview-wrapper *{touch-action:pan-y!important}
+
+/*final135 template modal A4*/
+#examples-modal article,#template-modal article,.template-modal article{width:min(94vw,720px)!important;max-width:720px!important;margin:0 auto!important}
+#examples-modal iframe,#template-modal iframe,.template-modal iframe{width:100%!important;min-height:min(133vw,1018px)!important;display:block!important}

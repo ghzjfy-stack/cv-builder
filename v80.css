@@ -304,3 +304,7 @@ html[lang='en'] .template-card.qc-selected::after,html[lang='en'] .template-card
 #cv-target,#cl-target{min-height:100%!important}
 /*QC129K force A4*/
 @media(min-width:901px){#preview-column #cv-preview-wrapper,#preview-column #cl-preview-wrapper{height:calc(100dvh - 25rem)!important;min-height:calc(100dvh - 25rem)!important;width:auto!important;aspect-ratio:210/297!important;margin-inline:auto}}
+/*QC129M force A4 preview*/
+body #cv-preview-wrapper,body #cl-preview-wrapper{aspect-ratio:210/297!important;overflow:hidden!important;background:#fff}
+@media(min-width:901px){body #cv-preview-wrapper,body #cl-preview-wrapper{height:559px!important;min-height:559px!important;max-height:559px!important;width:395px!important;margin-inline:auto!important}}
+@media(max-width:900px){body #cv-preview-wrapper,body #cl-preview-wrapper{width:min(92vw,395px)!important;height:auto!important;margin-inline:auto!important}}

@@ -298,3 +298,7 @@ html[lang='en'] .template-card.qc-selected::after,html[lang='en'] .template-card
 .sample-pdf-header{padding:.65rem 1rem!important}
 .sample-pdf-header h2,.sample-pdf-title{font-size:1rem!important;margin:0!important}
 .sample-pdf-stage{max-height:calc(100dvh - 8.5rem)!important}
+/*QC129J A4 preview height*/
+#cv-preview-wrapper,#cl-preview-wrapper{aspect-ratio:210/297!important;height:auto!important;overflow:hidden!important}
+@media(min-width:901px){#cv-preview-wrapper,#cl-preview-wrapper{min-height:calc(100dvh - 25rem)}}
+#cv-target,#cl-target{min-height:100%!important}

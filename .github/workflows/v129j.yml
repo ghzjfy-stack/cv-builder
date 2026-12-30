@@ -1,0 +1,34 @@
+name: v129j preview height
+on:
+  push:
+    paths: ['.github/workflows/v129j.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Restore A4 preview height
+        run: |
+          cat >> v80.css <<'CSS'
+          /*QC129J A4 preview height*/
+          #cv-preview-wrapper,#cl-preview-wrapper{aspect-ratio:210/297!important;height:auto!important;overflow:hidden!important}
+          @media(min-width:901px){#cv-preview-wrapper,#cl-preview-wrapper{min-height:calc(100dvh - 25rem)}}
+          #cv-target,#cl-target{min-height:100%!important}
+          CSS
+          python3 - <<'PY'
+          import pathlib
+          p=pathlib.Path('lib/qc129.js'); s=p.read_text(encoding='utf-8')
+          s=s.replace("setInterval(function(){sync();translate();},1200);","setInterval(function(){sync();translate();document.querySelectorAll('#cv-preview-wrapper,#cl-preview-wrapper').forEach(function(el){el.className=el.className.replace(/\\blayout-[a-z-]+/g,'').trim();});},1200);")
+          p.write_text(s,encoding='utf-8')
+          p=pathlib.Path('index.html'); s=p.read_text(encoding='utf-8'); s=s.replace('?v=129i','?v=129j'); p.write_text(s,encoding='utf-8')
+          PY
+          node --check lib/qc129.js
+          git config user.name github-actions
+          git config user.email actions@github.com
+          rm -f .github/workflows/v129j.yml
+          git add -A
+          git commit -m 'QuickCV v129 restore A4 preview height'
+          git push

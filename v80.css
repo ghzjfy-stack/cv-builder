@@ -348,3 +348,7 @@ html,body{overflow-x:hidden!important;max-width:100%!important}img,iframe,video{
 
 /*final140 phone visible*/
 @media(max-width:768px){#cv-preview-wrapper,#cl-preview-wrapper,.preview-panel,#templates-panel{display:block!important;visibility:visible!important;opacity:1!important;width:100%!important;max-width:100%!important;min-height:380px!important;overflow:auto!important;-webkit-overflow-scrolling:touch!important;touch-action:pan-y!important}.template-card{display:flex!important;visibility:visible!important;opacity:1!important}}
+
+/*final142 phone preview root*/
+.scroll-hint,[class*=scroll-hint],[class*=hint]{writing-mode:horizontal-tb!important;text-orientation:mixed!important;transform:none!important;white-space:normal!important;width:auto!important;height:auto!important}
+@media(max-width:768px){#cv-preview-wrapper,#cl-preview-wrapper{min-height:520px!important;height:auto!important;background:#0b1220!important}#cv-target,#cv-target-page2,#cl-target{width:794px!important;max-width:none!important;min-height:1123px!important;transform-origin:top left!important;background:#fff!important;color:#111!important;visibility:visible!important;opacity:1!important}}

@@ -1,0 +1,33 @@
+name: v129d cards
+on:
+  push:
+    paths: ['.github/workflows/v129d.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Template card polish
+        run: |
+          cat >> v80.css <<'CSS'
+          /*QC129D template cards slightly smaller, selected glow check, hover lift*/
+          #templates-panel *:has(>.template-card),#examples-modal *:has(>.template-card),.templates-grid{grid-template-columns:repeat(auto-fill,minmax(9.25rem,1fr))!important;gap:.85rem!important}
+          .template-card{min-height:10rem;padding:.85rem!important}
+          .template-card-title{font-size:1rem!important}
+          .template-card:hover{transform:translateY(-4px) scale(1.01);box-shadow:0 16px 36px rgba(0,0,0,.38),0 0 0 2px rgba(52,211,153,.45)!important}
+          .template-card.qc-selected,.template-card[aria-pressed='true']{outline:3px solid #34d399!important;outline-offset:2px;box-shadow:0 0 0 5px rgba(52,211,153,.28),0 0 28px rgba(16,185,129,.65),0 16px 36px rgba(0,0,0,.4)!important}
+          .template-card.qc-selected::after,.template-card[aria-pressed='true']::after{content:'✓ נבחר';position:absolute;top:.55rem;inset-inline-end:.55rem;z-index:9;background:#059669;color:#fff;font-weight:900;font-size:.8rem;padding:.28rem .6rem;border-radius:999px;box-shadow:0 6px 16px rgba(4,120,87,.5);pointer-events:none}
+          html[lang='en'] .template-card.qc-selected::after,html[lang='en'] .template-card[aria-pressed='true']::after{content:'✓ Selected'}
+          @media(max-width:640px){#templates-panel *:has(>.template-card),#examples-modal *:has(>.template-card){grid-template-columns:repeat(auto-fill,minmax(8.25rem,1fr))!important}.template-card{min-height:9.5rem}}
+          CSS
+          sed -i 's/?v=129c/?v=129d/g' index.html
+          git config user.name github-actions
+          git config user.email actions@github.com
+          rm -f .github/workflows/v129d.yml
+          git add -A
+          git status --short
+          git commit -m 'QuickCV v129 template cards smaller with selected glow and check'
+          git push

@@ -1,0 +1,31 @@
+name: v129n english paywall
+on:
+  push:
+    paths: ['.github/workflows/v129n.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: English paywall plain wording
+        run: |
+          python3 - <<'PY'
+          import pathlib
+          p=pathlib.Path('lib/qc129.js'); s=p.read_text(encoding='utf-8')
+          add="""'ב-10 ש״ח: קורות חיים נקיים, מוכנים לשליחה':'For 10 NIS: a clean resume, ready to send','ב-10 ש״ח: קורות חיים Cleanים, מוכנים לשליחה':'For 10 NIS: a clean resume, ready to send','✕ בתצוגה החינמית: הכיתוב דוגמה על הדף ופרטי קשר מוסתרים':'✕ Free preview: SAMPLE across the page and contacts hidden','✕ בPreview החינמית: הכיתוב דוגמה על הדף ופרטי קשר מוסתרים':'✕ Free preview: SAMPLE across the page and contacts hidden','✓ אחרי תשלום: נקי ומקצועי למעסיק':'✓ After payment: clean and professional for employers','✓ אחרי תשלום: Clean ומקצועי למעסיק':'✓ After payment: clean and professional for employers','הורדה נקייה · 10 ש״ח ל-30 יום':'Clean file ready to send · 10 NIS for 30 days','הורדה Cleanיה · 10 ש״ח ל-30 יום':'Clean file ready to send · 10 NIS for 30 days','PDF + מכתב מקדים • בלי הכיתוב דוגמה על הדף • מוכן לשליחה':'PDF + cover letter • ready to send','עריכה והורדה נקייה ל-30 יום אחרי תשלום':'Edit and download clean for 30 days after payment','עריכה והורדה Cleanיה ל-30 יום אחרי תשלום':'Edit and download clean for 30 days after payment',"""
+          if 'For 10 NIS: a clean resume' not in s:
+              s=s.replace("var TR={","var TR={"+add,1)
+          s=s.replace("setInterval(function(){sync();translate();","setInterval(function(){sync();translate();if(en())document.querySelectorAll('button').forEach(function(b){if((b.textContent||'').indexOf('Clean, no watermark')>-1)b.textContent='Clean file ready to send • 10 NIS';});")
+          p.write_text(s,encoding='utf-8')
+          p=pathlib.Path('index.html'); s=p.read_text(encoding='utf-8'); s=s.replace('?v=129m','?v=129n'); p.write_text(s,encoding='utf-8')
+          PY
+          node --check lib/qc129.js
+          git config user.name github-actions
+          git config user.email actions@github.com
+          rm -f .github/workflows/v129n.yml
+          git add -A
+          git commit -m 'QuickCV v129 English paywall plain wording'
+          git push

@@ -327,3 +327,5 @@ body #cv-preview-wrapper,body #cl-preview-wrapper{aspect-ratio:210/297!important
 #sample-pdf-modal article{width:min(94vw,640px)!important;max-width:640px!important;margin:0 auto!important;overflow:auto!important}
 #sample-pdf-frame{width:100%!important;max-width:100%!important;height:min(133vw,905px)!important;transform:none!important;display:block!important;margin:0 auto!important}
 @media(max-width:640px){#sample-pdf-modal article{width:96vw!important}#sample-pdf-frame{height:136vw!important}}
+
+/*final132 cards*/.template-card{display:flex!important;flex-direction:column!important;height:100%!important}.template-card h3{margin:.4rem 0!important}

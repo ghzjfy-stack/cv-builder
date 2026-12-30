@@ -292,3 +292,9 @@ html[lang='en'] .template-card.qc-selected::after,html[lang='en'] .template-card
 /*QC129F thumbnail enlarge clickable*/
 .template-card .tpl-mini-cv{pointer-events:auto!important;cursor:zoom-in}
 .template-card .tpl-badge{pointer-events:none!important}
+
+/*QC129G sleek sample modal*/
+.sample-pdf-card{width:min(720px,94vw)!important;max-height:calc(100dvh - 2rem)!important;border-radius:20px!important;overflow:hidden}
+.sample-pdf-header{padding:.65rem 1rem!important}
+.sample-pdf-header h2,.sample-pdf-title{font-size:1rem!important;margin:0!important}
+.sample-pdf-stage{max-height:calc(100dvh - 8.5rem)!important}

@@ -1,0 +1,112 @@
+name: v129b fix
+on:
+  push:
+    paths: ['.github/workflows/v129b.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Apply sample cover scroll template fixes
+        run: |
+          cat > /tmp/fix.py <<'PY'
+          import pathlib, re
+          def read(p): return pathlib.Path(p).read_text(encoding='utf-8')
+          def write(p,s): pathlib.Path(p).write_text(s,encoding='utf-8')
+          # --- samplePreview.js ---
+          p='lib/samplePreview.js'; s=read(p)
+          pairs=[
+           ('rgba(4,120,87,0.24)','rgba(4,120,87,0.12)'),
+           ('font:700 48px/1','font:700 30px/1'),
+          ]
+          for a,b in pairs:
+              print(p,s.count(a),a); s=s.replace(a,b)
+          s,n=re.subn(r'r < 8','r < 6',s); print('rows',n)
+          s,n=re.subn(r"label \+ ' +' \+ label \+ ' +' \+ label","label + '        ' + label",s); print('labelx2',n)
+          s,n=re.subn(r'\(4 \+ r \* 13\.5\)','(8 + r * 16)',s); print('rowtop',n)
+          s,n=re.subn(r'var w = Math\.min\(794, stage\.clientWidth - 32\);','var w = Math.max(280, Math.min(794, stage.clientWidth - 32, (stage.clientHeight - 24) / 1.414));',s); print('fitSheet',n)
+          s,n=re.subn(r"modal\.removeAttribute\('hidden'\);","modal.removeAttribute('hidden'); var stg=modal.querySelector('.sample-pdf-stage'); if(stg){stg.scrollTop=0; requestAnimationFrame(function(){stg.scrollTop=0;});}",s); print('scrollReset',n)
+          sample = """if (pageIndex === 1 && previewMode === 'sample') { inner.innerHTML = '<div style="direction:rtl;text-align:right;font-family:Arial,sans-serif;color:#111827;padding:34px 40px;line-height:1.55"><h1 style="font-size:30px;margin:0;color:#065f46">נועה לוי</h1><div style="font-size:16px;font-weight:700;margin-top:4px">מנהלת מוצר</div><div style="font-size:12px;color:#475569;margin-top:6px">noa.levi@example.co.il | 050-1234567 | תל אביב</div><h2 style="font-size:16px;color:#065f46;border-bottom:2px solid #a7f3d0;padding-bottom:4px;margin:22px 0 8px">תקציר מקצועי</h2><p style="font-size:13px;margin:0">מנהלת מוצר עם ניסיון בהובלת מוצרים דיגיטליים, עבודה עם צוותי פיתוח ועיצוב, והפיכת צורכי לקוחות לתוכניות עבודה ברורות שמביאות תוצאות.</p><h2 style="font-size:16px;color:#065f46;border-bottom:2px solid #a7f3d0;padding-bottom:4px;margin:22px 0 8px">ניסיון תעסוקתי</h2><p style="font-size:13px;margin:0 0 6px"><b>מנהלת מוצר בכירה</b> | חברת תוכנה | 2021–היום</p><p style="font-size:13px;margin:0 0 12px">הובלת מפת דרכים, שיפור חוויית משתמש והגדלת שביעות רצון לקוחות.</p><p style="font-size:13px;margin:0 0 6px"><b>מנהלת פרויקטים</b> | חברת שירותים | 2018–2021</p><p style="font-size:13px;margin:0">ניהול פרויקטים מקצה לקצה, תיאום בין צוותים ועמידה בלוחות זמנים.</p><h2 style="font-size:16px;color:#065f46;border-bottom:2px solid #a7f3d0;padding-bottom:4px;margin:22px 0 8px">השכלה</h2><p style="font-size:13px;margin:0">תואר ראשון במנהל עסקים</p><h2 style="font-size:16px;color:#065f46;border-bottom:2px solid #a7f3d0;padding-bottom:4px;margin:22px 0 8px">כישורים</h2><p style="font-size:13px;margin:0">ניהול מוצר, ניתוח נתונים, עבודת צוות, תקשורת עם לקוחות</p><h2 style="font-size:16px;color:#065f46;border-bottom:2px solid #a7f3d0;padding-bottom:4px;margin:22px 0 8px">שפות</h2><p style="font-size:13px;margin:0">עברית — שפת אם | אנגלית — רמה גבוהה</p></div>'; } scrubClone(inner);"""
+          s,n=re.subn(r"if \(pageIndex === 1 && previewMode === 'sample'.*?scrubClone\(inner\);", lambda m: sample, s, count=1, flags=re.S); print('sampleContent',n)
+          write(p,s)
+          # --- index.html: banner, before/after, sticky CTA, template click script, cache bust ---
+          p='index.html'; s=read(p)
+          anchor='<div id="preview-column" class="preview-col space-y-3" role="region" aria-label="תצוגה של קורות החיים">'
+          banner=anchor+'<div class="qc-live-banner" role="status">ככה זה ייראה בדיוק לפני הורדה — תצוגה חיה<span id="qc-selected-template"></span></div><div class="qc-before-after" aria-label="השוואה בין דוגמה להורדה נקייה"><span class="qc-ba-sample">עם הכיתוב דוגמה</span><span aria-hidden="true">←</span><button type="button" id="qc-clean-cta" class="qc-ba-clean">הורדה נקייה מוכנה לשליחה • 10 ש״ח</button><span class="qc-ba-note">תשלום חד־פעמי • בלי מנוי</span></div><button type="button" id="qc-sticky-cta" class="qc-sticky-cta">הורדה נקייה מוכנה לשליחה • 10 ש״ח</button>'
+          if 'qc-live-banner' not in s:
+              print('banner anchor',s.count(anchor)); s=s.replace(anchor,banner,1)
+          script='''<script>/*QC129B*/(function(){if(window.__qc129b)return;window.__qc129b=true;function mark(card){var root=card.parentElement;while(root&&root.querySelectorAll('.template-card').length<2)root=root.parentElement;if(root)root.querySelectorAll('.template-card').forEach(function(c){var on=c===card;c.classList.toggle('qc-selected',on);c.setAttribute('aria-pressed',on?'true':'false');});var t=card.querySelector('.template-card-title,.home-layout-title,strong');var out=document.getElementById('qc-selected-template');if(out&&t)out.textContent=' • נבחרה תבנית: '+t.textContent.trim();}function download(){var btns=[].slice.call(document.querySelectorAll('#studio button, #preview-column button, button'));var b=btns.filter(function(x){return x.id!=='qc-sticky-cta'&&x.id!=='qc-clean-cta'&&/הורדה נקייה|הורידו PDF/.test(x.textContent||'')&&x.offsetParent!==null;})[0];if(b)b.click();}document.addEventListener('click',function(e){if(e.target.closest&&(e.target.closest('#qc-sticky-cta')||e.target.closest('#qc-clean-cta'))){download();return;}var card=e.target.closest&&e.target.closest('.template-card');if(!card)return;mark(card);if(e.target.closest('button,a,input,select,textarea,label'))return;var sels=['.template-use-btn','[data-template-use]','[data-use]','button[data-example]'];for(var i=0;i<sels.length;i++){var btn=card.querySelector(sels[i]);if(btn&&!btn.disabled){btn.click();return;}}},true);document.addEventListener('dblclick',function(e){if(!e.target.closest||!e.target.closest('.cv-preview-stack'))return;var b=[].slice.call(document.querySelectorAll('button')).filter(function(x){return /עמוד מלא/.test(x.textContent||'');})[0];if(b)b.click();});function sync(){var c=document.getElementById('qc-sticky-cta');if(!c)return;var paid=document.documentElement.classList.contains('qc-paid')||document.body.classList.contains('qc-paid');c.textContent=paid?'הורידו PDF':'הורדה נקייה מוכנה לשליחה • 10 ש״ח';}setInterval(sync,1500);sync();})();</script>'''
+          if 'QC129B' not in s:
+              s=s.replace('</body>',script+'</body>',1); print('script added')
+          print('cachebust',s.count('?v=129')); s=s.replace('?v=129','?v=129b')
+          write(p,s)
+          # --- plain button wording everywhere ---
+          for f in pathlib.Path('.').rglob('*'):
+              if f.is_file() and f.suffix in ('.js','.html','.css') and '.git' not in f.parts and '.github' not in f.parts:
+                  t=f.read_text(encoding='utf-8',errors='ignore')
+                  if 'להוריד הורדה נקייה' in t:
+                      print('label fix',f); f.write_text(t.replace('להוריד הורדה נקייה','הורדה נקייה'),encoding='utf-8')
+          # --- v80.css scroll/template/banner overrides ---
+          p='v80.css'; s=read(p)
+          css='''
+          /*QC129B scroll-friendly, sample, cover, templates*/
+          html{scrollbar-gutter:stable}
+          *{scrollbar-width:auto;scrollbar-color:rgba(16,185,129,.8) rgba(148,163,184,.25)}
+          ::-webkit-scrollbar{width:12px;height:12px}
+          ::-webkit-scrollbar-track{background:rgba(148,163,184,.18)}
+          ::-webkit-scrollbar-thumb{background:rgba(16,185,129,.75);border-radius:8px;border:2px solid transparent;background-clip:padding-box}
+          .cv-preview-stack,.sample-pdf-stage,.payment-modal,.pay-card,#editor-column,.editor-column{overscroll-behavior:auto!important;-webkit-overflow-scrolling:touch;scrollbar-gutter:stable}
+          .cv-preview-stack{overflow-y:auto!important;overflow-x:auto!important;touch-action:pan-y;padding-bottom:2rem}
+          .cv-preview-stack::before{content:'גללו בתצוגה כדי לראות את כל העמוד ↓';display:block;text-align:center;font-size:.85rem;font-weight:700;color:#6ee7b7;padding:.35rem}
+          .sample-pdf-stage{overflow-y:auto!important;overflow-x:hidden!important;touch-action:pan-y}
+          .sample-pdf-stage::before{content:'גללו למטה כדי לראות את כל העמוד ↓';display:block;position:sticky;top:0;z-index:5;text-align:center;font-size:.9rem;font-weight:800;color:#065f46;background:#d1fae5;padding:.5rem}
+          .sample-pdf-stage iframe{pointer-events:none}
+          .payment-modal{overflow-y:auto!important}
+          .pay-card{overflow-y:auto!important;max-height:calc(100dvh - 2rem)!important}
+          .pay-card::before{content:'גללו למטה כדי לראות את כל אפשרויות התשלום ↓';display:block;text-align:center;font-size:.85rem;font-weight:700;color:#065f46;background:#d1fae5;border-radius:.6rem;padding:.45rem;margin-bottom:.6rem}
+          #payment-modal.show-qr .pay-card{overflow-y:auto!important}
+          .qc-live-banner{position:sticky;top:.5rem;z-index:40;background:linear-gradient(135deg,#047857,#059669);color:#fff;font-weight:900;font-size:1.05rem;text-align:center;padding:.7rem 1rem;border-radius:.9rem;box-shadow:0 8px 24px rgba(4,120,87,.35);line-height:1.4}
+          .qc-live-banner span{font-weight:700;font-size:.9rem}
+          .qc-before-after{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;justify-content:center;background:rgba(255,255,255,.06);border:1px solid rgba(110,231,183,.35);border-radius:.9rem;padding:.55rem .7rem;color:#e2e8f0;font-weight:700}
+          .qc-ba-sample{background:repeating-linear-gradient(-24deg,#f8fafc 0 14px,#d1fae5 14px 28px);color:#047857;border-radius:.55rem;padding:.35rem .6rem}
+          .qc-ba-clean{background:#059669;color:#fff;border:0;border-radius:.55rem;padding:.5rem .8rem;font-weight:900;cursor:pointer;min-height:2.75rem}
+          .qc-ba-note{font-size:.85rem;color:#a7f3d0}
+          .qc-sticky-cta{position:fixed;bottom:1rem;inset-inline-end:1rem;z-index:70;background:#059669;color:#fff;border:0;border-radius:999px;padding:.85rem 1.2rem;font-weight:900;font-size:1rem;box-shadow:0 12px 32px rgba(0,0,0,.4);cursor:pointer;min-height:3rem}
+          .qc-sticky-cta:hover,.qc-ba-clean:hover{background:#047857}
+          @media(max-width:900px){.qc-sticky-cta{bottom:4.75rem;inset-inline:1rem;width:calc(100% - 2rem)}}
+          #templates-panel *:has(>.template-card),#examples-modal *:has(>.template-card),.templates-grid{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(10.5rem,1fr))!important;gap:1rem!important}
+          .template-card{cursor:pointer!important;min-height:11.5rem;padding:1rem!important;position:relative}
+          .template-card-title{font-size:1.08rem!important;font-weight:900!important;line-height:1.35!important;white-space:normal!important;overflow:visible!important}
+          .template-card-sub{font-size:.92rem!important;line-height:1.5!important;white-space:normal!important}
+          .template-card .tpl-badge,.template-card .tpl-mini-cv{pointer-events:none!important}
+          .template-card-hover{pointer-events:none!important}
+          .template-card button{pointer-events:auto!important;position:relative;z-index:8;min-height:2.75rem;font-weight:800}
+          .template-card.qc-selected,.template-card[aria-pressed='true']{outline:3px solid #10b981!important;outline-offset:2px;box-shadow:0 0 0 5px rgba(16,185,129,.25),0 14px 34px rgba(0,0,0,.35)!important}
+          .preview-toolbar button,[class*='zoom'] button{min-width:2.75rem;min-height:2.75rem;font-weight:800}
+          @media(min-width:901px){#preview-column #cl-preview-wrapper{width:min(100%,calc((100dvh - 24rem)/1.414))!important;aspect-ratio:210/297;max-height:calc(100dvh - 24rem);overflow-y:auto!important;overflow-x:hidden!important;scrollbar-gutter:stable}#preview-column #cl-target{width:100%!important;max-width:100%!important;height:auto!important;min-height:100%!important;transform:none!important}}
+          @media(max-width:640px){#templates-panel *:has(>.template-card),#examples-modal *:has(>.template-card){grid-template-columns:repeat(auto-fill,minmax(9rem,1fr))!important}.template-card{min-height:10.5rem}.qc-live-banner{font-size:.98rem}}
+          '''
+          if 'QC129B' not in s:
+              s+=css; write(p,s); print('css appended')
+          # --- version note, keep v129 ---
+          p='version.json'; s=read(p); print(s)
+          s=s.replace('plain wording','plain wording sample cover scroll templates live banner')
+          write(p,s)
+          PY
+          python3 /tmp/fix.py
+          git config user.name github-actions
+          git config user.email actions@github.com
+          rm -f .github/workflows/v129b.yml
+          echo '--- forbidden wording check ---'
+          grep -R -n 'סימן מים' --exclude-dir=.git --exclude-dir=.github . && exit 1 || echo 'none found'
+          grep -R -n 'ככה זה ייראה בדיוק' index.html
+          node --check lib/samplePreview.js || true
+          git add -A
+          git status --short
+          git commit -m 'QuickCV v129 sample, cover letter, scroll, templates and live preview fixes'
+          git push

@@ -1,0 +1,29 @@
+name: final140
+on:
+  push:
+    paths: ['.github/workflows/final140.yml']
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Phone preview templates visible
+        run: |
+          python3 - <<'PY'
+          import pathlib
+          css='''
+          /*final140 phone visible*/
+          @media(max-width:768px){#cv-preview-wrapper,#cl-preview-wrapper,.preview-panel,#templates-panel{display:block!important;visibility:visible!important;opacity:1!important;width:100%!important;max-width:100%!important;min-height:380px!important;overflow:auto!important;-webkit-overflow-scrolling:touch!important;touch-action:pan-y!important}.template-card{display:flex!important;visibility:visible!important;opacity:1!important}}
+          '''
+          f=pathlib.Path('v80.css'); s=f.read_text(encoding='utf-8')
+          if 'final140 phone visible' not in s: f.write_text(s+css,encoding='utf-8')
+          print('FINAL140 done')
+          PY
+          rm .github/workflows/final140.yml
+          git config user.name ghzjfy
+          git config user.email ghzjfy@gmail.com
+          git add -A
+          git commit -m 'QuickCV phone preview templates visible'
+          git push

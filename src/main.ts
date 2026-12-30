@@ -412,7 +412,7 @@ function syncPaidAccessChrome(paid = isUnlocked()) {
   const paidPromo = en
     ? "Access active — free edit & download for 30 days"
     : "גישה פעילה — עריכה והורדה חופשית ל-30 יום";
-  const unpaidDlPrefix = en ? "Clean, no watermark · " : "הורדה נקייה מוכנה לשליחה • ";
+  const unpaidDlPrefix = en ? "Clean file ready to send · " : "הורדה נקייה מוכנה לשליחה • ";
   const unpaidPayBefore = en ? "Get clean PDF" : "להורדה נקייה";
   const unpaidPayAfter = ""; // v42: price lives in the banner title only
   const unpaidPromoBefore = en ? "Free preview • Clean download " : "תצוגה חינם • הורדה נקייה ב-";

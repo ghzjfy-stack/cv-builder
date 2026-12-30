@@ -4,7 +4,7 @@ import { listCategories } from "../lib/categories";
 import { SITE_NAME, absUrl } from "../lib/site";
 
 export const metadata: Metadata = {
-  title: "תבניות קורות חיים לפי תחום | QuickCV",
+  title: "תבניות קורות חיים לפי תחום — תצוגה חינם, הורדה נקייה 10 ש״ח | QuickCV",
   description:
     "תבניות קורות חיים בעברית למכירות, הייטק, סטודנטים ועוד — עם דוגמה כתובה ומשפטים מוכנים לעריכה. תצוגה חינם, הורדה נקייה ב־10 ש״ח ל־30 יום, בלי מנוי.",
   alternates: { canonical: absUrl("/templates/") },
@@ -17,7 +17,7 @@ export const metadata: Metadata = {
     type: "website",
     images: [{ url: "/og-v110.jpg", width: 1200, height: 630, alt: "QuickCV — תבניות קורות חיים בעברית לפי תחום" }],
   },
-  twitter: { card: "summary_large_image", title: "תבניות קורות חיים לפי תחום | QuickCV", description: "תצוגה חינם, הורדה נקייה ב-10 ש״ח ל-30 יום, בלי מנוי.", images: ["/og-v110.jpg"] },
+  twitter: { card: "summary_large_image", title: "תבניות קורות חיים לפי תחום — תצוגה חינם, הורדה נקייה 10 ש״ח | QuickCV", description: "תצוגה חינם, הורדה נקייה ב-10 ש״ח ל-30 יום, בלי מנוי.", images: ["/og-v110.jpg"] },
 };
 
 export default function TemplatesIndexPage() {
@@ -54,7 +54,7 @@ export default function TemplatesIndexPage() {
             <p className="seo-lead">Choose your field and open an example already written in its language. Replace the numbers with yours and see a free preview; the clean download is 10 ILS for 30 days.</p>
           </div>
         </section>
-        <section className="seo-section" data-lang-block="he">
+        <div data-lang-block="he" style={{display:"flex",flexWrap:"wrap",gap:12,alignItems:"center",margin:"18px 0"}}><a href="/?view=studio#studio" style={{background:"#0f766e",color:"#fff",padding:"12px 20px",borderRadius:12,fontWeight:800,textDecoration:"none"}}>בנו קורות חיים עכשיו — תצוגה חינם</a><span style={{fontWeight:700}}>הורדה נקייה מוכנה לשליחה • 10 ש״ח • בלי מנוי</span></div><div data-lang-block="en" style={{display:"flex",flexWrap:"wrap",gap:12,alignItems:"center",margin:"18px 0"}}><a href="/?view=studio#studio" style={{background:"#0f766e",color:"#fff",padding:"12px 20px",borderRadius:12,fontWeight:800,textDecoration:"none"}}>Build your resume now — free preview</a><span style={{fontWeight:700}}>Clean file ready to send • 10 NIS • no subscription</span></div><section className="seo-section" data-lang-block="he">
           <div className="seo-grid">
             {categories.map((cat) => (
               <Link className="seo-card" key={cat.slug} href={`/templates/${cat.slug}/`}>
@@ -74,7 +74,7 @@ export default function TemplatesIndexPage() {
             ))}
           </div>
         </section>
-        <section className="seo-section" data-lang-block="he">
+        <div data-lang-block="he" style={{display:"flex",flexWrap:"wrap",gap:12,alignItems:"center",margin:"18px 0"}}><a href="/?view=studio#studio" style={{background:"#0f766e",color:"#fff",padding:"12px 20px",borderRadius:12,fontWeight:800,textDecoration:"none"}}>בנו קורות חיים עכשיו — תצוגה חינם</a><span style={{fontWeight:700}}>הורדה נקייה מוכנה לשליחה • 10 ש״ח • בלי מנוי</span></div><div data-lang-block="en" style={{display:"flex",flexWrap:"wrap",gap:12,alignItems:"center",margin:"18px 0"}}><a href="/?view=studio#studio" style={{background:"#0f766e",color:"#fff",padding:"12px 20px",borderRadius:12,fontWeight:800,textDecoration:"none"}}>Build your resume now — free preview</a><span style={{fontWeight:700}}>Clean file ready to send • 10 NIS • no subscription</span></div><section className="seo-section" data-lang-block="he">
           <h2>דוגמאות מוכנות</h2>
           <p><Link href="/cv-example">קורות חיים לדוגמה</Link> · <Link href="/cv-sales">קורות חיים למכירות</Link> · <Link href="/cv-tech">קורות חיים להייטק</Link> · <Link href="/cv-no-experience">קורות חיים ללא ניסיון</Link></p>
         </section>

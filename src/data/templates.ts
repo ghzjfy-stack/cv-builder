@@ -771,7 +771,7 @@ export const STYLE_FILTERS = [
 ] as const;
 
 export const ATS_TOOLTIP_HE =
-  "מקבלים שני קבצים: PDF נקי לשליחה במייל ובוואטסאפ, ו־Word עם טקסט קריא להגשה במערכות סינון (ATS).";
+  "מקבלים PDF, Word ו־PNG של קורות החיים, ומכתב מקדים נקי תואם: PDF נקי לשליחה במייל ובוואטסאפ, ו־Word עם טקסט קריא להגשה במערכות סינון (ATS).";
 
 export function registerQcTemplates(globalObj: Window & typeof globalThis = window): void {
   const g = globalObj as Window & {

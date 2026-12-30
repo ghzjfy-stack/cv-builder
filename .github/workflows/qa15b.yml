@@ -1,0 +1,46 @@
+name: qa15b
+on:
+  push:
+    paths: ['.github/workflows/qa15b.yml']
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply QA follow-up fixes
+        run: |
+          python3 - <<'PY'
+          import pathlib, re
+          def edit(p, pairs):
+              f=pathlib.Path(p); s=f.read_text(encoding='utf-8'); o=s
+              for a,b in pairs:
+                  print(p, s.count(a), a[:40]); s=s.replace(a,b)
+              if s!=o: f.write_text(s,encoding='utf-8')
+          f=pathlib.Path('app/sitemap.ts'); s=f.read_text(encoding='utf-8')
+          s=s.replace('2026-12-25','2026-12-30')
+          s2=re.sub(r'\.\.\.\["/terms\.html".*?\}\)\),\n','',s,flags=re.S)
+          print('legal removed', s!=s2)
+          f.write_text(s2,encoding='utf-8')
+          f=pathlib.Path('public/contact.html'); s=f.read_text(encoding='utf-8')
+          s=re.sub(r'(or a download)(\s*<a)',r'\1?\2',s)
+          s=s.replace('בהורדה, כתבו','בהורדה? כתבו')
+          f.write_text(s,encoding='utf-8')
+          edit('app/templates/page.tsx',[
+           ('Resumes by your role | QuickCV','Resume templates by field — free preview, clean download 10 NIS | QuickCV'),
+           ('style={{fontWeight:700}}','style={{fontWeight:700,marginInlineStart:12}}')])
+          extra="Object.assign(TR,{'ב-10 ש״ח: קורות חיים Cleanים, מוכנים לשליחה':'For 10 NIS: a clean resume, ready to send','✕ בPreview החינמית: הכיתוב דוגמה על הדף ופרטי קשר מוסתרים':'✕ Free preview: SAMPLE across the page and contacts hidden','✓ אחרי תשלום: Clean ומקצועי למעסיק':'✓ After payment: clean and professional for employers','הורדה Cleanיה · 10 ש״ח ל-30 יום':'Clean file ready to send • 10 NIS for 30 days','PDF + Cover letter • בלי הכיתוב דוגמה על הדף • מוכן לשליחה':'PDF + cover letter • ready to send','עריכה והורדה Cleanיה ל-30 יום אחרי תשלום':'Edit and download clean files for 30 days after payment'});\n"
+          edit('lib/qc129.js',[
+           ('/Clean,|הורדה נקייה/','/Clean,|Cleanיה|הורדה נקייה/'),
+           ('function translate()', extra+'function translate()')])
+          f=pathlib.Path('index.html'); s=f.read_text(encoding='utf-8')
+          s=re.sub(r'v=129[a-z]','v=129r',s); f.write_text(s,encoding='utf-8')
+          print('QA15B done')
+          PY
+          rm .github/workflows/qa15b.yml
+          git config user.name ghzjfy
+          git config user.email ghzjfy@gmail.com
+          git add -A
+          git commit -m 'QuickCV QA follow-up sitemap contact templates paywall box'
+          git push

@@ -1,0 +1,46 @@
+name: v129p mobile 390 check
+on:
+  push:
+    paths: ['.github/workflows/v129p-check.yml']
+  workflow_dispatch:
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check template overlap at 390px
+        run: |
+          npm init -y >/dev/null 2>&1; npm i puppeteer-core --no-save --silent
+          cat > /tmp/check.js <<'JS'
+          const puppeteer=require('puppeteer-core');
+          const fs=require('fs');
+          const exe=['/usr/bin/google-chrome','/usr/bin/google-chrome-stable','/usr/bin/chromium','/usr/bin/chromium-browser'].find(p=>fs.existsSync(p));
+          console.log('chrome',exe);
+          (async()=>{
+            const browser=await puppeteer.launch({executablePath:exe,args:['--no-sandbox','--disable-dev-shm-usage']});
+            const page=await browser.newPage();
+            await page.setViewport({width:390,height:844,deviceScaleFactor:2,isMobile:true,hasTouch:true});
+            await page.goto('https://cv-builder-nine-nu.vercel.app/?view=studio#studio',{waitUntil:'networkidle2',timeout:60000});
+            await page.waitForSelector('.template-card',{timeout:30000});
+            await new Promise(r=>setTimeout(r,2500));
+            const data=await page.evaluate(()=>{
+              const cards=[...document.querySelectorAll('.template-card')].filter(c=>c.getClientRects().length);
+              const rects=cards.map(c=>{const r=c.getBoundingClientRect();return{title:(c.querySelector('.template-card-title')||{}).textContent||'',x:Math.round(r.x),y:Math.round(r.y+window.scrollY),w:Math.round(r.width),h:Math.round(r.height)};});
+              const overlaps=[];
+              for(let i=0;i<rects.length;i++)for(let j=i+1;j<rects.length;j++){const a=rects[i],b=rects[j];const ox=Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x);const oy=Math.min(a.y+a.h,b.y+b.h)-Math.max(a.y,b.y);if(ox>2&&oy>2)overlaps.push({a:a.title,b:b.title,ox,oy});}
+              return{innerWidth:window.innerWidth,scrollWidth:document.documentElement.scrollWidth,rects,overlaps};
+            });
+            console.log(JSON.stringify(data,null,2));
+            await page.screenshot({path:'mobile-390.png',fullPage:false});
+            await browser.close();
+            if(data.innerWidth!==390)process.exit(2);
+            if(data.overlaps.length)process.exit(3);
+            if(data.scrollWidth>395)process.exit(4);
+          })().catch(e=>{console.error(e);process.exit(1);});
+          JS
+          node /tmp/check.js
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mobile-390
+          path: mobile-390.png

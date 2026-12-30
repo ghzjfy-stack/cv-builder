@@ -1,0 +1,55 @@
+name: final132
+on:
+  push:
+    paths: ['.github/workflows/final132.yml']
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Final tiny batches and sample no flicker crop
+        run: |
+          python3 - <<'PY'
+          import pathlib, re
+          pairs=[('PayBox או Bit','Bit או PayBox'),('PayBox or Bit','Bit or PayBox'),('אקסל','Excel'),('Refund policy','Refunds'),('Download a clean PDF','Download clean files — PDF, Word, PNG + cover letter'),('הורידו PDF נקי','הורידו קבצים נקיים — PDF, Word, PNG + מכתב מקדים'),('so we can help faster',''),('ככה נוכל לעזור מהר יותר',''),(', so we can help faster',''),(' — ככה נוכל לעזור מהר יותר',''),('תבניות Design','תבניות עיצוב'),('תבניות Data','תבניות נתונים'),('תבניות Operations','תבניות תפעול'),('Before: Word','Before — plain Word file:'),('לפני: Word','לפני — קובץ Word פשוט:')]
+          files=[pathlib.Path('index.html')]
+          for r in ['src','lib','app','public','components']:
+              d=pathlib.Path(r)
+              if d.exists(): files+=[p for p in d.rglob('*') if p.suffix in ('.ts','.tsx','.js','.html')]
+          for f in files:
+              if not f.is_file(): continue
+              s=f.read_text(encoding='utf-8',errors='ignore'); o=s
+              for a,b in pairs: s=s.replace(a,b)
+              if 'app/templates' in str(f):
+                  s=s.replace('clean PDF ready','clean PDF, Word, PNG + cover letter ready')
+              if s!=o: f.write_text(s,encoding='utf-8'); print('swept',f)
+          for p in ['public/terms.html','public/contact.html','public/privacy.html','public/refund.html','public/cv-no-experience.html']:
+              f=pathlib.Path(p)
+              if f.exists():
+                  s=f.read_text(encoding='utf-8')
+                  if '<h1' not in s:
+                      s=re.sub(r'<h2(\s|>)',r'<h1\1',s,count=1); s=s.replace('</h2>','</h1>',1)
+                  s=s.replace('© 2026 QuickCV · <a href="/terms.html">Terms / תקנון</a> · <a href="/refund.html">Refunds / החזר</a> · <a href="/privacy.html">Privacy / פרטיות</a> · <a href="/contact.html">Contact / צור קשר</a>','© 2026 QuickCV · <a href="/terms.html">Terms / תקנון</a> · <a href="/refund.html">Refunds / החזר</a> · <a href="/privacy.html">Privacy / פרטיות</a> · <a href="/contact.html">Contact / צור קשר</a>')
+                  f.write_text(s,encoding='utf-8')
+          f=pathlib.Path('index.html'); s=f.read_text(encoding='utf-8')
+          js='''<script>/*samplefit132*/(function(){function fit(){document.querySelectorAll('iframe').forEach(function(fr){try{var d=fr.contentDocument;if(!d||!d.body)return;var t=d.body.innerText||'';if(!/SAMPLE|דוגמה/.test(t))return;var w=fr.clientWidth;if(w<200)return;var key=w+'x'+t.length;if(fr.dataset.fitted===key)return;fr.dataset.fitted=key;var sc=Math.min(1,(w-4)/794);var b=d.body;b.style.margin='0';b.style.padding='0';b.style.overflow='hidden';b.style.width='794px';b.style.position='relative';b.style.left='0';b.style.transformOrigin='0 0';b.style.transform='scale('+sc+')';fr.style.height=Math.ceil(1123*sc)+'px';fr.style.width='100%';fr.style.maxWidth='100%';}catch(e){}});}setInterval(fit,600);window.addEventListener('resize',function(){document.querySelectorAll('iframe').forEach(function(fr){delete fr.dataset.fitted;});fit();});})();</script>'''
+          s=re.sub(r'<script>/\*samplefit13[01]\*/.*?</script>','',s,flags=re.S)
+          if 'samplefit132' not in s:
+              s=s.replace('</html>',js+'</html>',1) if '</html>' in s else s+js
+          f.write_text(s,encoding='utf-8')
+          css='\n/*final132 cards*/.template-card{display:flex!important;flex-direction:column!important;height:100%!important}.template-card h3{margin:.4rem 0!important}\n'
+          f=pathlib.Path('v80.css'); s=f.read_text(encoding='utf-8')
+          if 'final132 cards' not in s: f.write_text(s+css,encoding='utf-8')
+          for p in ['version.json','public/version.json']:
+              f=pathlib.Path(p)
+              if f.exists(): f.write_text('{"version":"v130","proof":"QuickCV v130"}\n',encoding='utf-8')
+          print('FINAL132 done')
+          PY
+          rm .github/workflows/final132.yml
+          git config user.name ghzjfy
+          git config user.email ghzjfy@gmail.com
+          git add -A
+          git commit -m 'QuickCV final tiny batches sample no flicker'
+          git push

@@ -1,0 +1,75 @@
+name: qa15
+on:
+  push:
+    paths: ['.github/workflows/qa15.yml']
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply QA 1-5 fixes
+        run: |
+          python3 - <<'PY'
+          import pathlib, re
+          def edit(p, pairs):
+              f=pathlib.Path(p)
+              if not f.exists(): print('missing',p); return
+              s=f.read_text(encoding='utf-8'); o=s
+              for a,b in pairs:
+                  print(p, s.count(a), a[:40])
+                  s=s.replace(a,b)
+              if s!=o: f.write_text(s,encoding='utf-8')
+          edit('public/terms.html',[
+           ('הקובץ הנקי מוכן לשליחה, בלי הכיתוב דוגמה על הדף היא','ההורדה הנקייה — קובץ מוכן לשליחה, בלי הכיתוב דוגמה על הדף — עולה'),
+           ('The clean, clean download is','The clean download — a file ready to send — is'),
+           ('clean, clean','clean')])
+          edit('public/contact.html',[
+           (' או שסתם יש שאלה?',''),
+           (', or do you simply have a question?','')])
+          edit('app/sitemap.ts',[
+           ("'2026-12-25'","'2026-12-30'"),
+           ("'/terms.html', '/refund.html', '/privacy.html', '/contact.html'",''),
+           ("'/terms.html','/refund.html','/privacy.html','/contact.html'",'')])
+          f=pathlib.Path('sitemap.xml')
+          if f.exists():
+              s=f.read_text(encoding='utf-8')
+              s=re.sub(r'<url>.*?(terms|refund|privacy|contact).*?</url>','',s,flags=re.S)
+              s=re.sub(r'<lastmod>[^<]+</lastmod>','<lastmod>2026-12-30</lastmod>',s)
+              f.write_text(s,encoding='utf-8'); print('sitemap.xml done')
+          cta_he='<div data-lang-block="he" style={{display:"flex",flexWrap:"wrap",gap:12,alignItems:"center",margin:"18px 0"}}><a href="/?view=studio#studio" style={{background:"#0f766e",color:"#fff",padding:"12px 20px",borderRadius:12,fontWeight:800,textDecoration:"none"}}>בנו קורות חיים עכשיו — תצוגה חינם</a><span style={{fontWeight:700}}>הורדה נקייה מוכנה לשליחה • 10 ש״ח • בלי מנוי</span></div>'
+          cta_en='<div data-lang-block="en" style={{display:"flex",flexWrap:"wrap",gap:12,alignItems:"center",margin:"18px 0"}}><a href="/?view=studio#studio" style={{background:"#0f766e",color:"#fff",padding:"12px 20px",borderRadius:12,fontWeight:800,textDecoration:"none"}}>Build your resume now — free preview</a><span style={{fontWeight:700}}>Clean file ready to send • 10 NIS • no subscription</span></div>'
+          edit('app/templates/page.tsx',[
+           ('תבניות קורות חיים לפי תחום | QuickCV','תבניות קורות חיים לפי תחום — תצוגה חינם, הורדה נקייה 10 ש״ח | QuickCV'),
+           ('Resume templates by field | QuickCV','Resume templates by field — free preview, clean download 10 NIS | QuickCV'),
+           ('בחרו תחום, ראו דוגמה מלאה ובנו קורות חיים באותו סגנון בעורך.','בחרו תחום, ראו דוגמה מלאה ובנו קורות חיים באותו סגנון בעורך. תצוגה חינם, הורדה נקייה מוכנה לשליחה ב־10 ש״ח, בלי מנוי.'),
+           ('Pick a field, see a full example, and build your resume in the same style in the editor.','Pick a field, see a full example, and build your resume in the same style in the editor. Free preview, clean file ready to send for 10 NIS, no subscription.'),
+           ('<section className="seo-section" data-lang-block="he">', cta_he+cta_en+'<section className="seo-section" data-lang-block="he">')])
+          extra="Object.assign(TR,{'ב־10 ש״ח: קורות חיים נקיים ומקצועיים למעסיקים':'For 10 NIS: a clean, professional resume for employers','ב-10 ש״ח: קורות חיים נקיים ומקצועיים למעסיקים':'For 10 NIS: a clean, professional resume for employers','הורדה נקייה ב־10 ש״ח ל־30 יום':'Clean file ready to send • 10 NIS for 30 days','הורדה נקייה ב-10 ש״ח ל-30 יום':'Clean file ready to send • 10 NIS for 30 days','PDF + מכתב מקדים • מוכן לשליחה':'PDF + cover letter • ready to send','עריכה והורדות נקיות ל־30 יום לאחר התשלום':'Edit and download clean files for 30 days after payment','תצוגה חינם: הכיתוב דוגמה על הדף ופרטי קשר מוסתרים':'Free preview: SAMPLE across the page and contacts hidden','תצוגה חינם — הכיתוב דוגמה על הדף ופרטי קשר מוסתרים':'Free preview: SAMPLE across the page and contacts hidden'});\n"
+          edit('lib/qc129.js',[
+           ("(b.textContent||'').indexOf('Clean, no watermark')>-1","(/Clean,|הורדה נקייה/.test(b.textContent||''))"),
+           ('function translate()', extra+'function translate()')])
+          phrases=[('Clean, no watermark','Clean file ready to send'),('clean, no watermark','clean file ready to send'),('without a watermark','ready to send'),('without watermark','ready to send'),('No watermark','Ready to send'),('no watermark','ready to send'),('with watermark','with SAMPLE across the page'),('With watermark','With SAMPLE across the page')]
+          roots=['src','lib','app','public','components']
+          files=[pathlib.Path('index.html')]+list(pathlib.Path('.').glob('*.js'))
+          for r in roots:
+              d=pathlib.Path(r)
+              if d.exists(): files+= [p for p in d.rglob('*') if p.suffix in ('.ts','.tsx','.js','.html')]
+          for f in files:
+              if not f.is_file(): continue
+              try: s=f.read_text(encoding='utf-8')
+              except Exception: continue
+              o=s
+              for a,b in phrases: s=s.replace(a,b)
+              if s!=o: f.write_text(s,encoding='utf-8'); print('swept',f)
+          f=pathlib.Path('index.html')
+          s=f.read_text(encoding='utf-8'); s=re.sub(r'v=129[a-z]','v=129q',s); f.write_text(s,encoding='utf-8')
+          print('QA15 done')
+          PY
+          rm .github/workflows/qa15.yml
+          git config user.name ghzjfy
+          git config user.email ghzjfy@gmail.com
+          git add -A
+          git commit -m 'QuickCV QA1-5 terms contact paywall sitemap templates'
+          git push

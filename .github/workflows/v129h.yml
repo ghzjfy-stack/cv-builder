@@ -1,0 +1,68 @@
+name: v129h live script
+on:
+  push:
+    paths: ['.github/workflows/v129h.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Add lib/qc129.js and load it
+        run: |
+          cat > lib/qc129.js <<'JS'
+          /* QuickCV v129 live preview, templates, modal, English */
+          (function(){
+          if(window.__qc129)return;window.__qc129=true;
+          function en(){return document.documentElement.lang==='en';}
+          var MAP={'signature-pro':['layout-sidebar','#0f766e'],'executive':['layout-sidebar','#1e3a5f'],'classic-clean':['layout-classic','#475569'],'modern-photo':['layout-sidebar','#0284c7'],'express':['layout-classic','#059669'],'blue-profile':['layout-sidebar','#2563eb']};
+          function apply(key){var t=MAP[key];if(!t)return false;window.QCCurrentTemplate=key;try{localStorage.setItem('quickcv-template',key);localStorage.setItem('qc-template',key);}catch(e){}document.querySelectorAll('#cv-target,#cv-target-page2,#cl-target,#cv-preview-wrapper,#cl-preview-wrapper').forEach(function(el){el.className=el.className.replace(/\blayout-[a-z-]+/g,'').trim()+' '+t[0];el.style.setProperty('--accent',t[1]);el.style.setProperty('--cv-accent-color',t[1]);el.setAttribute('data-template',key);});document.documentElement.style.setProperty('--accent',t[1]);document.documentElement.style.setProperty('--cv-accent-color',t[1]);window.dispatchEvent(new Event('resize'));return true;}
+          window.applyCvTemplate=apply;
+          function mark(card){document.querySelectorAll('.template-card').forEach(function(c){var on=c===card;c.classList.toggle('qc-selected',on);c.setAttribute('aria-pressed',on?'true':'false');});var t=card.querySelector('.template-card-title');var out=document.getElementById('qc-selected-template');if(out&&t)out.textContent=(en()?' • Selected template: ':' • נבחרה תבנית: ')+t.textContent.trim();}
+          function download(){var btns=[].slice.call(document.querySelectorAll('button'));var b=btns.filter(function(x){return x.id!=='qc-sticky-cta'&&x.id!=='qc-clean-cta'&&/הורדה נקייה|הורידו PDF|Clean file ready to send|Download PDF/.test(x.textContent||'')&&x.offsetParent!==null;})[0];if(b)b.click();}
+          function sync(){var isEn=en();var paid=document.documentElement.classList.contains('qc-paid')||document.body.classList.contains('qc-paid');var c=document.getElementById('qc-sticky-cta');if(c){if(c.parentElement!==document.body)document.body.appendChild(c);var studio=document.getElementById('studio');c.style.display=(studio&&studio.offsetParent!==null)?'':'none';c.textContent=paid?(isEn?'Download PDF':'הורידו PDF'):(isEn?'Clean file ready to send • 10 NIS':'הורדה נקייה מוכנה לשליחה • 10 ש״ח');c.dir=isEn?'ltr':'rtl';}var b=document.querySelector('.qc-live-banner');if(b&&b.firstChild)b.firstChild.textContent=isEn?'Exactly how it will look before download — live preview':'ככה זה ייראה בדיוק לפני הורדה — תצוגה חיה';var ba=document.querySelector('.qc-before-after');if(ba){ba.dir=isEn?'ltr':'rtl';var sm=ba.querySelector('.qc-ba-sample');if(sm)sm.textContent=isEn?'With SAMPLE across the page':'עם הכיתוב דוגמה';var cl=ba.querySelector('.qc-ba-clean');if(cl)cl.textContent=isEn?'Clean file ready to send • 10 NIS':'הורדה נקייה מוכנה לשליחה • 10 ש״ח';var nt=ba.querySelector('.qc-ba-note');if(nt)nt.textContent=isEn?'One-time payment • No subscription':'תשלום חד־פעמי • בלי מנוי';}}
+          var TR={'הדביקו Job posting. ראו מה חסר לכם.':'Paste a job posting. See what you are missing.','עידו שפירא':'Ido Shapira','מאיה רוזן':'Maya Rosen','בוגרת מנהל עסקים':'Business Administration graduate','דוגמה לקורות חיים בעברית שנבנו ב־QuickCV':'Resume sample built with QuickCV','דוגמה לקורות חיים':'Resume sample','בחירת תחום לדוגמה':'Choose a sample field','כל התחומים':'All fields'};
+          var orig=new WeakMap();
+          function translate(){if(!document.body)return;var isEn=en();var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);var ns=[];while(w.nextNode())ns.push(w.currentNode);ns.forEach(function(n){if(!orig.has(n))orig.set(n,n.nodeValue);var base=orig.get(n);if(!isEn){if(n.nodeValue!==base)n.nodeValue=base;return;}var out=base;Object.keys(TR).forEach(function(k){out=out.split(k).join(TR[k]);});if(out!==n.nodeValue)n.nodeValue=out;});}
+          setInterval(function(){sync();translate();},1200);
+          function snapshot(){var d=[];document.querySelectorAll('#studio input,#studio textarea,#studio select').forEach(function(el){d.push([el,el.value,el.checked]);});return d;}
+          function restore(d){if(!d)return;d.forEach(function(x){if(x[0].value!==x[1]){x[0].value=x[1];x[0].dispatchEvent(new Event('input',{bubbles:true}));}x[0].checked=x[2];});}
+          function mask(root){var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);var ns=[];while(w.nextNode())ns.push(w.currentNode);ns.forEach(function(n){n.nodeValue=n.nodeValue.replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g,'•••@•••').replace(/(\+972|0)5\d[-\s]?\d{3}[-\s]?\d{4}/g,'05•-•••-••••').replace(/linkedin\.com\/in\/[A-Za-z0-9_-]+/gi,'linkedin.com/in/•••');});root.querySelectorAll('a').forEach(function(a){a.removeAttribute('href');});root.querySelectorAll('input,textarea,button').forEach(function(el){el.remove();});}
+          var prevCard=null,keep=false,snap=null;
+          function keyOf(card){var b=card&&card.querySelector('[data-use-template]');return b&&b.getAttribute('data-use-template');}
+          function closeModal(){var m=document.getElementById('qc-tpl-modal');if(m)m.remove();document.body.style.overflow='';if(!keep&&prevCard){apply(keyOf(prevCard));mark(prevCard);setTimeout(function(){restore(snap);},80);}keep=false;}
+          function openModal(card){var title=((card.querySelector('.template-card-title')||{}).textContent||'').trim();prevCard=document.querySelector('.template-card.qc-selected,.template-card[aria-pressed="true"]');snap=snapshot();apply(keyOf(card));mark(card);setTimeout(function(){restore(snap);setTimeout(function(){var src=document.getElementById('cv-target')||document.querySelector('#cv-preview-wrapper > *');if(!src)return;var clone=src.cloneNode(true);clone.removeAttribute('id');mask(clone);var isEn=en();var m=document.createElement('div');m.id='qc-tpl-modal';m.className='qc-tpl-modal';m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');var label=isEn?'SAMPLE':'דוגמה';var rows='';for(var i=0;i<6;i++)rows+='<div class="qc-tpl-wm-row">'+label+'&nbsp;&nbsp;&nbsp;&nbsp;'+label+'&nbsp;&nbsp;&nbsp;&nbsp;'+label+'</div>';m.innerHTML='<div class="qc-tpl-backdrop"></div><div class="qc-tpl-card" dir="'+(isEn?'ltr':'rtl')+'"><div class="qc-tpl-top"><span>'+title+'</span><button type="button" class="qc-tpl-x" aria-label="Close">✕</button></div><div class="qc-tpl-scroll"><div class="qc-tpl-page"><div class="qc-tpl-clone"></div><div class="qc-tpl-wm" aria-hidden="true">'+rows+'</div></div><p class="qc-tpl-note">'+(isEn?'Your actual details in this template. Contacts are hidden here. Scroll to see the whole page ↓':'הפרטים האמיתיים שלכם בתבנית הזאת. פרטי הקשר מוסתרים כאן. גללו כדי לראות את כל העמוד ↓')+'</p></div><div class="qc-tpl-actions"><button type="button" class="qc-tpl-use">'+(isEn?'Use this template':'השתמשו בתבנית הזאת')+'</button><button type="button" class="qc-tpl-clean">'+(isEn?'Clean file ready to send • 10 NIS':'הורדה נקייה מוכנה לשליחה • 10 ש״ח')+'</button></div></div>';document.body.appendChild(m);document.body.style.overflow='hidden';var holder=m.querySelector('.qc-tpl-clone');holder.appendChild(clone);var page=m.querySelector('.qc-tpl-page');function fit(){var sc=page.clientWidth/794;clone.style.width='794px';clone.style.height='1123px';clone.style.transform='scale('+sc+')';clone.style.transformOrigin='top left';holder.style.height=(1123*sc)+'px';}fit();window.addEventListener('resize',fit);m.querySelector('.qc-tpl-x').onclick=closeModal;m.querySelector('.qc-tpl-backdrop').onclick=closeModal;m.querySelector('.qc-tpl-use').onclick=function(){keep=true;closeModal();};m.querySelector('.qc-tpl-clean').onclick=function(){keep=true;closeModal();download();};m.addEventListener('contextmenu',function(e){e.preventDefault();});m.addEventListener('dragstart',function(e){e.preventDefault();});},120);},320);}
+          document.addEventListener('click',function(e){
+            if(e.target.closest&&(e.target.closest('#qc-sticky-cta')||e.target.closest('#qc-clean-cta'))){download();return;}
+            var card=e.target.closest&&e.target.closest('.template-card');if(!card)return;
+            var enlarge=e.target.closest('.tpl-mini-cv,.v8-preview-btn,.template-thumb,[data-preview]');
+            if(enlarge){e.preventDefault();e.stopPropagation();openModal(card);return;}
+            if(card.closest('#templates-panel,#examples-modal')){mark(card);if(apply(keyOf(card)))e.stopPropagation();}
+          },true);
+          document.addEventListener('dblclick',function(e){if(!e.target.closest||!e.target.closest('.cv-preview-stack'))return;var b=[].slice.call(document.querySelectorAll('button')).filter(function(x){return /עמוד מלא|Full page/.test(x.textContent||'');})[0];if(b)b.click();});
+          document.addEventListener('keydown',function(e){if(e.key==='Escape')closeModal();});
+          if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){sync();translate();});else{sync();translate();}
+          })();
+          JS
+          python3 - <<'PY'
+          import pathlib
+          p=pathlib.Path('index.html'); s=p.read_text(encoding='utf-8')
+          tag='<script src="/lib/qc129.js?v=129h" defer></script>'
+          if 'lib/qc129.js' not in s:
+              if '</html>' in s: s=s.replace('</html>',tag+'</html>',1)
+              else: s=s.rstrip()+tag
+              print('script tag added')
+          s=s.replace('?v=129g','?v=129h')
+          p.write_text(s,encoding='utf-8')
+          print('tail',s[-200:])
+          PY
+          node --check lib/qc129.js
+          git config user.name github-actions
+          git config user.email actions@github.com
+          rm -f .github/workflows/v129h.yml
+          git add -A
+          git status --short
+          git commit -m 'QuickCV v129 live template modal and preview script'
+          git push

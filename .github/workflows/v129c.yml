@@ -1,0 +1,118 @@
+name: v129c english
+on:
+  push:
+    paths: ['.github/workflows/v129c.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Fix English LTR and plain wording
+        run: |
+          cat > /tmp/fix.py <<'PY'
+          import pathlib, re
+          def read(p): return pathlib.Path(p).read_text(encoding='utf-8')
+          def write(p,s): pathlib.Path(p).write_text(s,encoding='utf-8')
+          # plain English wording, no watermark wording in visible copy
+          reps=[
+           ('Download clean, no watermark','Clean file ready to send'),
+           ('Clean version with no watermark','Clean file ready to send'),
+           ('Clean download: PDF with no watermark','Clean file ready to send: PDF'),
+           ('Clean PDF, no watermark','Clean file ready to send: PDF'),
+           ('the version with no watermark','the clean file ready to send'),
+           ('version with no watermark','clean file ready to send'),
+           ('with no watermark','ready to send'),
+           ('without a watermark','clean'),
+           ('without watermark','clean'),
+           ('no watermark','clean file'),
+           ('No watermark','Clean file'),
+           ('watermark-free','clean'),
+           ('quickcv-sample-watermark.pdf','quickcv-sample.pdf'),
+          ]
+          for f in pathlib.Path('.').rglob('*'):
+              if f.is_file() and f.suffix in ('.js','.html','.css','.json','.md','.txt') and '.git' not in f.parts and '.github' not in f.parts:
+                  t=f.read_text(encoding='utf-8',errors='ignore'); o=t
+                  for a,b in reps: t=t.replace(a,b)
+                  if t!=o: print('wording',f); f.write_text(t,encoding='utf-8')
+          # dictionary fixes in index.html
+          p='index.html'; s=read(p)
+          pairs={
+           'שואלים אותנו הרבה':'Frequently asked questions',
+           'כל התחומים':'All fields',
+           'ככה מגייס רואה ב־6 שניות':'What a recruiter sees in 6 seconds',
+           'הדביקו Job posting. ראו מה חסר לכם.':'Paste a job posting. See what you are missing.',
+           'בודקים מול הדוגמה שבחרתם, או מול קובץ שהעליתם. בלי הרשמה.':'We check it against your chosen example or an uploaded file. No sign-up.',
+           'אין לכם מודעה? נסו עם דוגמה':'No posting? Try with an example',
+           'דוגמה לקורות חיים':'Resume sample',
+           'בחירת תחום לדוגמה':'Choose a sample field',
+           'עידו שפירא':'Ido Shapira',
+           'מאיה רוזן':'Maya Rosen',
+           'בוגרת מנהל עסקים':'Business Administration graduate',
+           'ככה זה ייראה בדיוק לפני הורדה — תצוגה חיה':'Exactly how it will look before download — live preview',
+           'עם הכיתוב דוגמה':'With SAMPLE across the page',
+           'תשלום חד־פעמי • בלי מנוי':'One-time payment • No subscription',
+           'הורדה נקייה מוכנה לשליחה • 10 ש״ח':'Clean file ready to send • 10 NIS',
+          }
+          for he,en in pairs.items():
+              ident="'"+he+"':'"+he+"'"
+              if ident in s:
+                  s=s.replace(ident,"'"+he+"':'"+en+"'"); print('dict identity fixed',he)
+              elif ("'"+he+"':'"+en+"'") not in s:
+                  anchor="'האם זה מנוי?':'Is it a subscription?'"
+                  if anchor in s:
+                      s=s.replace(anchor,"'"+he+"':'"+en+"',"+anchor,1); print('dict added',he)
+          # selected template prefix by language
+          s=s.replace("' • נבחרה תבנית: '","(document.documentElement.lang==='en'?' • Selected template: ':' • נבחרה תבנית: ')")
+          # expanded sync: translate banner/before-after/sticky, move sticky to body
+          sync_new='''function sync(){var en=document.documentElement.lang==='en';var paid=document.documentElement.classList.contains('qc-paid')||document.body.classList.contains('qc-paid');var c=document.getElementById('qc-sticky-cta');if(c){if(c.parentElement!==document.body)document.body.appendChild(c);c.textContent=paid?(en?'Download PDF':'הורידו PDF'):(en?'Clean file ready to send • 10 NIS':'הורדה נקייה מוכנה לשליחה • 10 ש״ח');c.dir=en?'ltr':'rtl';}var b=document.querySelector('.qc-live-banner');if(b&&b.firstChild)b.firstChild.textContent=en?'Exactly how it will look before download — live preview':'ככה זה ייראה בדיוק לפני הורדה — תצוגה חיה';var ba=document.querySelector('.qc-before-after');if(ba){ba.dir=en?'ltr':'rtl';var sm=ba.querySelector('.qc-ba-sample');if(sm)sm.textContent=en?'With SAMPLE across the page':'עם הכיתוב דוגמה';var cl=ba.querySelector('.qc-ba-clean');if(cl)cl.textContent=en?'Clean file ready to send • 10 NIS':'הורדה נקייה מוכנה לשליחה • 10 ש״ח';var nt=ba.querySelector('.qc-ba-note');if(nt)nt.textContent=en?'One-time payment • No subscription':'תשלום חד־פעמי • בלי מנוי';}}'''
+          s,n=re.subn(r'function sync\(\)\{.*?\}setInterval', lambda m: sync_new+'setInterval', s, count=1, flags=re.S); print('sync replaced',n)
+          print('cachebust',s.count('?v=129b')); s=s.replace('?v=129b','?v=129c')
+          write(p,s)
+          # English sample content in samplePreview.js
+          p='lib/samplePreview.js'; s=read(p)
+          en_html='''<div style="direction:ltr;text-align:left;font-family:Arial,sans-serif;color:#111827;padding:34px 40px;line-height:1.55"><h1 style="font-size:30px;margin:0;color:#065f46">Noa Levi</h1><div style="font-size:16px;font-weight:700;margin-top:4px">Product Manager</div><div style="font-size:12px;color:#475569;margin-top:6px">noa.levi@example.co.il | 050-1234567 | Tel Aviv</div><h2 style="font-size:16px;color:#065f46;border-bottom:2px solid #a7f3d0;padding-bottom:4px;margin:22px 0 8px">Professional Summary</h2><p style="font-size:13px;margin:0">Product manager experienced in leading digital products, working with engineering and design teams, and turning customer needs into clear plans that deliver results.</p><h2 style="font-size:16px;color:#065f46;border-bottom:2px solid #a7f3d0;padding-bottom:4px;margin:22px 0 8px">Work Experience</h2><p style="font-size:13px;margin:0 0 6px"><b>Senior Product Manager</b> | Software company | 2021–Present</p><p style="font-size:13px;margin:0 0 12px">Led the product roadmap, improved user experience and increased customer satisfaction.</p><p style="font-size:13px;margin:0 0 6px"><b>Project Manager</b> | Services company | 2018–2021</p><p style="font-size:13px;margin:0">Managed projects end to end, coordinated teams and met delivery timelines.</p><h2 style="font-size:16px;color:#065f46;border-bottom:2px solid #a7f3d0;padding-bottom:4px;margin:22px 0 8px">Education</h2><p style="font-size:13px;margin:0">B.A. Business Administration</p><h2 style="font-size:16px;color:#065f46;border-bottom:2px solid #a7f3d0;padding-bottom:4px;margin:22px 0 8px">Skills</h2><p style="font-size:13px;margin:0">Product management, data analysis, teamwork, customer communication</p><h2 style="font-size:16px;color:#065f46;border-bottom:2px solid #a7f3d0;padding-bottom:4px;margin:22px 0 8px">Languages</h2><p style="font-size:13px;margin:0">Hebrew — Native | English — Fluent</p></div>'''
+          old="inner.innerHTML = '<div style=\"direction:rtl"
+          if old in s and 'Noa Levi</h1>' not in s:
+              s=s.replace(old,"inner.innerHTML = (global.QCCvLang === 'en' ? '"+en_html+"' : '<div style=\"direction:rtl",1)
+              s=s.replace("עברית — שפת אם | אנגלית — רמה גבוהה</p></div>'; }","עברית — שפת אם | אנגלית — רמה גבוהה</p></div>'); }",1)
+              print('english sample added')
+          write(p,s)
+          # CSS: English hints, LTR, preview polish
+          p='v80.css'; s=read(p)
+          css='''
+          /*QC129C english + preview polish*/
+          html[lang='en'] .cv-preview-stack::before{content:'Scroll in the preview to see the whole page ↓'}
+          html[lang='en'] .sample-pdf-stage::before{content:'Scroll down to see the whole page ↓'}
+          html[lang='en'] .pay-card::before{content:'Scroll down to see all payment options ↓'}
+          html[lang='en'] .qc-live-banner,html[lang='en'] .qc-before-after{direction:ltr}
+          html[lang='en'] body{direction:ltr}
+          .qc-live-banner{padding:.55rem .9rem;font-size:1rem}
+          .qc-before-after{padding:.45rem .6rem}
+          .cv-preview-stack{background:radial-gradient(ellipse at top,rgba(16,185,129,.16),transparent 55%)}
+          #cv-preview-wrapper,#cl-preview-wrapper{filter:drop-shadow(0 18px 38px rgba(0,0,0,.45))}
+          .template-card{border-radius:1rem!important;transition:transform .15s ease,box-shadow .15s ease}
+          .template-card:hover{transform:translateY(-3px)}
+          .template-card:focus-visible{outline:3px solid #34d399!important;outline-offset:3px}
+          @media(max-width:640px){.qc-live-banner{font-size:.92rem;padding:.5rem}.qc-before-after{font-size:.88rem}.qc-sticky-cta{font-size:.95rem}}
+          '''
+          if 'QC129C' not in s:
+              s+=css; write(p,s); print('css appended')
+          PY
+          python3 /tmp/fix.py
+          git config user.name github-actions
+          git config user.email actions@github.com
+          rm -f .github/workflows/v129c.yml
+          echo '--- visible watermark wording check ---'
+          grep -R -i -n 'no watermark\|watermark-free\|without.*watermark' --exclude-dir=.git --exclude-dir=.github . || echo 'none found'
+          grep -R -n 'סימן מים' --exclude-dir=.git --exclude-dir=.github . && exit 1 || echo 'hebrew none found'
+          grep -n 'Clean file ready to send' index.html | head
+          node --check lib/samplePreview.js || true
+          git add -A
+          git status --short
+          git commit -m 'QuickCV v129 English LTR, plain clean wording and preview polish'
+          git push

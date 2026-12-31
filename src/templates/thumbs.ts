@@ -446,7 +446,7 @@ export function thumbHtml(tpl: CvTemplate, lang: ThumbLang): string {
   const bullet2 = lang === "en" ? "▲ Cut response time by 30%" : "▲ קיצרתי זמן מענה ב־30%";
   const wow = lang === "en" ? "Full sample" : "דוגמה מלאה";
   return `<div class="template-thumb tpl-mini" data-thumb-id="${tpl.id}" data-thumb-layout="${tpl.layout}" aria-hidden="true">
-    <svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMin slice" style="background:${paper}">
+    <svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" style="background:${paper}">
       ${inner}
     </svg>
     <span class="tpl-mini-cv"><b>${name.replace(/&/g, "&amp;").replace(/</g, "&lt;")}</b><u>${role.replace(/&/g, "&amp;").replace(/</g, "&lt;")}</u><small>054-***-**88 · g***@gmail.com</small><i>${exp}</i><s>${bullet}</s><s>${bullet2}</s><i>${skills}</i><span class="tpl-chips"><em>Excel</em><em>CRM</em><em>${lang === "en" ? "Team lead" : "ניהול צוות"}</em></span></span><span class="tpl-wow">${wow}</span>

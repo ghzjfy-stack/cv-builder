@@ -352,3 +352,12 @@ html,body{overflow-x:hidden!important;max-width:100%!important}img,iframe,video{
 /*final142 phone preview root*/
 .scroll-hint,[class*=scroll-hint],[class*=hint]{writing-mode:horizontal-tb!important;text-orientation:mixed!important;transform:none!important;white-space:normal!important;width:auto!important;height:auto!important}
 @media(max-width:768px){#cv-preview-wrapper,#cl-preview-wrapper{min-height:520px!important;height:auto!important;background:#0b1220!important}#cv-target,#cv-target-page2,#cl-target{width:794px!important;max-width:none!important;min-height:1123px!important;transform-origin:top left!important;background:#fff!important;color:#111!important;visibility:visible!important;opacity:1!important}}
+
+/*v159 customer-eye order: badge, hierarchy, duplicates*/
+.template-card .tpl-badge,.tpl-badge{max-width:calc(100% - .7rem)!important;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.15!important;inset-inline-start:.35rem!important;inset-inline-end:auto!important}
+#btn-next-step,#btn-continue-details{position:sticky!important;bottom:.75rem!important;z-index:40!important;min-height:3.25rem!important;font-size:1.05rem!important;font-weight:800!important;box-shadow:0 10px 28px rgba(37,99,235,.35)!important}
+#design-panel .lang-toggle,#design-panel [class*=lang]{opacity:.75!important}
+#editor-column #btn-download-pdf,#editor-panel #btn-download-pdf{opacity:.65!important;filter:saturate(.4)!important}
+footer nav[aria-label='מידע']~nav[aria-label='מידע']{display:none!important}
+button,a.btn,.btn{min-height:2.75rem}
+@media(max-width:640px){#examples-modal *:has(>.template-card),#templates-panel *:has(>.template-card){grid-template-columns:repeat(2,minmax(0,1fr))!important}}

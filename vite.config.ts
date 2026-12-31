@@ -32,6 +32,8 @@ function copyLibAssets(): Plugin {
       for (const file of ["analytics.js", "secondaryI18n.js", "studioExtras.js", "v79.js", "v80.js", "v81.js", "v82.js", "v83.js", "v84.js", "v85.js", "qrLocal.js", "v108.js", "v109.js", "qc129.js", "qc131.js"]) {
         cpSync(resolve(from, file), resolve(to, file));
       }
+      const idx = resolve("dist/index.html");
+      if (existsSync(idx)) writeFileSync(idx, readFileSync(idx, "utf8").replace(/\?v=15[89]/g, "?v=163"));
     },
   };
 }
@@ -39,11 +41,13 @@ function copyLibAssets(): Plugin {
 export default defineConfig({
   root: ".",
   appType: "spa",
+  plugins: [paymentApiPlugin(), copyLibAssets()],
   server: {
+    host: "127.0.0.1",
     port: 5173,
   },
   preview: {
+    host: "127.0.0.1",
     port: 4173,
   },
-  plugins: [paymentApiPlugin(), copyLibAssets()],
 });

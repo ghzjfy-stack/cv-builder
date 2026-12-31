@@ -33,7 +33,7 @@ function copyLibAssets(): Plugin {
         cpSync(resolve(from, file), resolve(to, file));
       }
       const idx = resolve("dist/index.html");
-      if (existsSync(idx)) writeFileSync(idx, readFileSync(idx, "utf8").replace(/\?v=15[89]/g, "?v=163"));
+      if (existsSync(idx)) writeFileSync(idx, readFileSync(idx, "utf8").replace(/([?&]v=)\d+/g, "$1164"));
     },
   };
 }

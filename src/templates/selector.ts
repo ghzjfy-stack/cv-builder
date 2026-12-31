@@ -255,10 +255,10 @@ function applyTemplate(key: string): void {
   };
 
   // Design/layout only — never overwrite the user's form text or language.
-  applyDesign(tpl);
+  markSelected(key); try { applyDesign(tpl); } catch { /* selection must update even if a design step fails */ }
 
   markSelected(key);
-  w.updateCV?.();
+  try { w.updateCV?.(); } catch { /* ignore */ }
   w.QCDraft?.save?.();
   w.closeExamplesModal?.();
   w.showStudio?.({ keepStep: true });
@@ -286,7 +286,7 @@ function bindEvents(): void {
       }
 
       const useBtn = t.closest("[data-use-template]") as HTMLElement | null;
-      if (useBtn) {
+      if (!useBtn) { const card = t.closest(".template-card[data-example]") as HTMLElement | null; const ck = card?.getAttribute("data-example"); if (ck) { applyTemplate(ck); return; } } if (useBtn) {
         e.preventDefault();
         e.stopPropagation();
         const key = useBtn.getAttribute("data-use-template");

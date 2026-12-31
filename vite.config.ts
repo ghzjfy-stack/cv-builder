@@ -5,11 +5,11 @@ import { paymentApiPlugin } from "./server/vitePlugin.js";
 
 /** Classic <script src="lib/..."> tags are not bundled by Vite — copy them into dist. */
 const CORE_LIB = [
-  "security/hash.js", "security/sanitize.js", "security/log.js", "security/rateLimit.js",
+  "qc131.js", "security/hash.js", "security/sanitize.js", "security/log.js", "security/rateLimit.js",
   "siteI18n.js", "draft.js", "cvStrength.js", "experienceEditor.js", "addJobBoot.js",
   "entryEditor.js", "phrases.js", "templates.js", "templateThumbs.js", "premiumExecutive.js",
   "export.js", "coverLetter.js", "seoLandings.js", "seoPresets.js", "spellcheck.js",
-  "pageFit.js", "modalFocus.js", "handoff.js", "samplePreview.js", "qc131.js",
+  "pageFit.js", "modalFocus.js", "handoff.js", "samplePreview.js",
 ];
 const LAYER_LIB = [
   "v4.js", "v8.js", "v18.js", "v60.js", "v61.js", "v62.js", "v63.js", "v64.js",

@@ -241,7 +241,7 @@ function applyDesign(tpl: CvTemplate): void {
 function applyTemplate(key: string): void {
   key = resolveTemplateId(key);
   const tpl = TEMPLATES[key] || ((window as Window & { QCTemplates?: Record<string, CvTemplate> }).QCTemplates || {})[key];
-  if (!tpl) return;
+  markSelected(key); if (!tpl) return;
 
   const fromHome = document.body.classList.contains("on-home");
   const w = window as Window & {

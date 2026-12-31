@@ -33,7 +33,7 @@ function copyLibAssets(): Plugin {
         cpSync(resolve(from, file), resolve(to, file));
       }
       const idx = resolve("dist/index.html");
-      if (existsSync(idx)) writeFileSync(idx, readFileSync(idx, "utf8").replace(/([?&]v=)\d+/g, "$1164"));
+      if (existsSync(idx)) writeFileSync(idx, readFileSync(idx, "utf8").replace(/([?&]v=)\d+/g, "$1165"));
     },
   };
 }
@@ -42,12 +42,6 @@ export default defineConfig({
   root: ".",
   appType: "spa",
   plugins: [paymentApiPlugin(), copyLibAssets()],
-  server: {
-    host: "127.0.0.1",
-    port: 5173,
-  },
-  preview: {
-    host: "127.0.0.1",
-    port: 4173,
-  },
+  server: { host: "127.0.0.1", port: 5173 },
+  preview: { host: "127.0.0.1", port: 4173 },
 });

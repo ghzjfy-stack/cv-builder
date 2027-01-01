@@ -32,8 +32,8 @@ function copyLibAssets(): Plugin {
       }
       const idx = resolve("dist/index.html");
       if (existsSync(idx)) {
-        let html = readFileSync(idx, "utf8").replace(/([?&]v=)\d+/g, "$1192");
-        if (!html.includes("qc166.js")) html = html.replace("</body>", '<script src="lib/qc166.js?v=192" defer></script><script src="lib/qc171.js?v=192" defer></script><script src="lib/qc172.js?v=192" defer></script><script src="lib/qc175.js?v=192" defer></script><script src="lib/qc192.js?v=192" defer></script></body>');
+        let html = readFileSync(idx, "utf8").replace(/([?&]v=)\d+/g, "$1193");
+        if (!html.includes("qc166.js")) html = html.replace("</body>", '<script src="lib/qc166.js?v=193" defer></script><script src="lib/qc171.js?v=193" defer></script><script src="lib/qc172.js?v=193" defer></script><script src="lib/qc175.js?v=193" defer></script><script src="lib/qc192.js?v=193" defer></script></body>');
         writeFileSync(idx, html);
       }
     },

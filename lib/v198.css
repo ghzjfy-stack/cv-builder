@@ -1,0 +1,85 @@
+/* QuickCV v198 — root layout fixes for phone, tablet and desktop.
+   Root cause of the cropped / dark / half-empty pages: a 794px A4 page
+   was scaled from its top-left corner while sitting in an RTL box, so
+   the page was anchored to the right and shrank off-screen to the left.
+   Every scaled page below is therefore pinned to left:0 inside an
+   explicit direction:ltr stage, while the CV content itself keeps
+   its own direction. */
+:root{--qc198-dock:118px}
+html,body{overflow-x:clip!important;max-width:100%!important}
+body{padding-bottom:calc(var(--qc198-dock) + env(safe-area-inset-bottom))!important}
+main,section,footer,header{max-width:100%!important;box-sizing:border-box!important}
+footer{padding-bottom:calc(var(--qc198-dock) + 24px)!important}
+section,form,[id]{scroll-margin-bottom:calc(var(--qc198-dock) + 16px)}
+img,video,iframe,canvas{max-width:100%!important}
+button,a,input,select,textarea{touch-action:manipulation}
+button,a[role=button]{min-height:44px}
+:focus-visible{outline:3px solid #f5b301!important;outline-offset:2px!important}
+input,select,textarea{scroll-margin-bottom:calc(var(--qc198-dock) + 24px);box-sizing:border-box!important;max-width:100%!important}
+input[type=email],input[type=tel],input[type=url]{direction:ltr!important;text-align:left!important;unicode-bidi:plaintext}
+button[disabled],button[aria-disabled="true"],a[aria-disabled="true"]{opacity:.55!important;filter:grayscale(.35)!important;cursor:not-allowed!important}
+
+/* ---------- Template cards: real text, never a skeleton ---------- */
+.tpl-thumb,.home-layout-frame,.template-thumb,.tpl-mini{position:relative!important;display:block!important;width:100%!important;height:auto!important;aspect-ratio:794/1123!important;overflow:hidden!important;background:#fff!important;box-sizing:border-box!important}
+.tpl-thumb>svg,.home-layout-frame>svg,.template-thumb>svg,.tpl-mini>svg{display:none!important}
+.tpl-mini-cv{position:absolute!important;inset:0!important;display:flex!important;flex-direction:column!important;gap:.55em!important;padding:8% 7%!important;box-sizing:border-box!important;background:#fff!important;color:#17233b!important;opacity:1!important;visibility:visible!important;filter:none!important;font-size:clamp(7px,1.5vw,11px)!important;line-height:1.35!important;text-align:start!important;overflow:hidden!important;border-top:.9em solid var(--tpl-accent,#1f3a5f)!important}
+.tpl-mini-cv *{opacity:1!important;visibility:visible!important;filter:none!important;max-width:100%!important;box-sizing:border-box!important}
+.tpl-mini-name{font-size:2em!important;font-weight:800!important;line-height:1.1!important;color:#101c30!important;margin:0!important}
+.tpl-mini-role{font-size:1.15em!important;font-weight:700!important;color:var(--tpl-accent,#1f3a5f)!important;margin:0!important}
+.tpl-mini-contact{font-size:.9em!important;color:#44546e!important;margin:0!important;overflow-wrap:anywhere!important}
+.tpl-mini-cv h3,.tpl-mini-cv h4{font-size:1em!important;margin:.5em 0 .15em!important;padding-bottom:.2em!important;border-bottom:1px solid #d7deea!important;color:#17233b!important}
+.tpl-mini-cv p{margin:0!important;color:#2c3a52!important}
+.tpl-mini-cv ul{margin:0!important;padding-inline-start:1.25em!important;color:#2c3a52!important}
+.tpl-mini-cv li{margin:.12em 0!important}
+.tpl-layout-sidebar .tpl-mini-cv,.tpl-layout-dark .tpl-mini-cv{border-top:0!important;border-inline-start:2.6em solid var(--tpl-accent,#1f3a5f)!important}
+.tpl-layout-signature .tpl-mini-name,.tpl-layout-elegant .tpl-mini-name{font-family:Georgia,'Times New Roman',serif!important;font-style:italic!important}
+.tpl-layout-minimal .tpl-mini-cv{border-top:.25em solid var(--tpl-accent,#1f3a5f)!important}
+.tpl-card,.template-card{box-sizing:border-box!important;max-width:100%!important}
+.tpl-card button,.template-card button{position:relative;z-index:2}
+
+/* ---------- Enlarged template window, every screen ---------- */
+.qc-tpl-modal{position:fixed!important;inset:0!important;z-index:9999!important;display:flex!important;align-items:center!important;justify-content:center!important;padding:max(10px,env(safe-area-inset-top)) 10px max(10px,env(safe-area-inset-bottom))!important;box-sizing:border-box!important;background:rgba(10,18,32,.74)!important;overflow:auto!important}
+.qc-tpl-card{width:min(640px,100%)!important;max-height:100%!important;overflow:auto!important;margin:auto!important;box-sizing:border-box!important;background:#fff!important}
+.qc-tpl-page{width:min(540px,100%,calc((100dvh - 215px)*.7071))!important;min-width:min(260px,100%)!important;margin-inline:auto!important;direction:ltr!important;background:#fff!important;overflow:hidden!important;box-shadow:0 10px 34px rgba(0,0,0,.28)!important}
+.qc-tpl-holder{position:relative!important;width:100%!important;height:auto!important;aspect-ratio:794/1123!important;direction:ltr!important;overflow:hidden!important;background:#fff!important}
+.qc-tpl-clone{position:absolute!important;left:0!important;top:0!important;right:auto!important;margin:0!important;transform-origin:0 0!important;opacity:1!important;filter:none!important;background:#fff!important}
+.qc-tpl-clone *{opacity:1!important;filter:none!important;text-shadow:none!important}
+.qc-tpl-actions{position:sticky!important;bottom:0!important;z-index:3!important;background:#fff!important;padding:12px 12px calc(12px + env(safe-area-inset-bottom))!important;box-sizing:border-box!important}
+.qc-tpl-close{min-width:44px!important;min-height:44px!important;z-index:4!important}
+body.qc198-modal-open{overflow:hidden!important}
+body.qc198-modal-open #qc-sticky-cta,body.qc198-modal-open .qc-sticky-cta,body.qc198-modal-open #studio-mobile-nav,body.qc198-modal-open .studio-mobile-nav{display:none!important}
+
+/* ---------- Live preview / cover letter / sample page ---------- */
+.qc198-stage{position:relative!important;direction:ltr!important;overflow:hidden!important;background:#e9eef6!important;margin-inline:auto!important;max-width:100%!important;box-sizing:border-box!important}
+#cv-target,.qc198-page{position:absolute!important;left:0!important;top:0!important;right:auto!important;margin:0!important;transform-origin:0 0!important;opacity:1!important;filter:none!important;background:#fff!important}
+.qc198-stage iframe{position:absolute!important;left:0!important;top:0!important;right:auto!important;margin:0!important;transform-origin:0 0!important;background:#fff!important;border:0!important}
+[role=dialog]{max-width:calc(100vw - 16px)!important;max-height:calc(100dvh - 16px)!important;overflow:auto!important;box-sizing:border-box!important}
+
+/* ---------- Sticky continue / download dock ---------- */
+#qc-sticky-cta,.qc-sticky-cta,#studio-mobile-nav,.studio-mobile-nav{position:fixed!important;left:10px!important;right:10px!important;bottom:calc(10px + env(safe-area-inset-bottom))!important;top:auto!important;z-index:900!important;width:auto!important;max-width:780px!important;margin-inline:auto!important;box-sizing:border-box!important}
+#templates,#templates-panel{padding-bottom:calc(var(--qc198-dock) + 20px)!important;scroll-padding-bottom:calc(var(--qc198-dock) + 20px)!important}
+
+/* ---------- Payment / download dialogs ---------- */
+[class*=pay][class*=modal],[class*=pay][class*=dialog],#download-panel{max-width:calc(100vw - 16px)!important;max-height:calc(100dvh - 16px)!important;overflow:auto!important;box-sizing:border-box!important;padding-bottom:calc(20px + env(safe-area-inset-bottom))!important}
+#download-panel button,#download-panel a{visibility:visible!important}
+
+/* ---------- Direction ---------- */
+html[lang^=en] body{direction:ltr!important}
+html[lang^=he] body{direction:rtl!important}
+[dir=ltr]{text-align:left}
+[dir=rtl]{text-align:right}
+
+@media (max-width:700px){
+  :root{--qc198-dock:132px}
+  input,select,textarea{font-size:16px!important}
+  .qc-tpl-page{width:min(100%,calc((100dvh - 205px)*.7071))!important}
+  .tpl-mini-cv{font-size:clamp(7px,2.6vw,10px)!important}
+  h1{overflow-wrap:break-word!important}
+}
+@media (min-width:701px) and (max-width:1100px){
+  .qc-tpl-page{width:min(560px,100%,calc((100dvh - 205px)*.7071))!important}
+}
+@media (min-width:1101px){
+  .qc-tpl-page{width:min(560px,100%,calc((100dvh - 195px)*.7071))!important}
+}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}

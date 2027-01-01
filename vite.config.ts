@@ -27,13 +27,13 @@ function copyLibAssets(): Plugin {
       const bundle = (files: string[]) => files.map((file) => `\n/* ${file} */\n` + readFileSync(resolve(from, file), "utf8")).join("\n;\n");
       writeFileSync(resolve(to, "core.js"), bundle(CORE_LIB));
       writeFileSync(resolve(to, "app-layers.js"), bundle(LAYER_LIB));
-      for (const file of ["analytics.js", "secondaryI18n.js", "studioExtras.js", "v79.js", "v80.js", "v81.js", "v82.js", "v83.js", "v84.js", "v85.js", "qrLocal.js", "v108.js", "v109.js", "qc129.js", "qc131.js", "qc166.js", "qc171.js", "qc172.js", "qc175.js"]) {
+      for (const file of ["analytics.js", "secondaryI18n.js", "studioExtras.js", "v79.js", "v80.js", "v81.js", "v82.js", "v83.js", "v84.js", "v85.js", "qrLocal.js", "v108.js", "v109.js", "qc129.js", "qc131.js", "qc166.js", "qc171.js", "qc172.js", "qc176.js"]) {
         cpSync(resolve(from, file), resolve(to, file));
       }
       const idx = resolve("dist/index.html");
       if (existsSync(idx)) {
-        let html = readFileSync(idx, "utf8").replace(/([?&]v=)\d+/g, "$1175");
-        if (!html.includes("qc166.js")) html = html.replace("</body>", '<script src="lib/qc166.js?v=175" defer></script><script src="lib/qc171.js?v=175" defer></script><script src="lib/qc172.js?v=175" defer></script><script src="lib/qc175.js?v=175" defer></script></body>');
+        let html = readFileSync(idx, "utf8").replace(/([?&]v=)\d+/g, "$1176");
+        if (!html.includes("qc166.js")) html = html.replace("</body>", '<script src="lib/qc166.js?v=176" defer></script><script src="lib/qc171.js?v=176" defer></script><script src="lib/qc172.js?v=176" defer></script><script src="lib/qc176.js?v=176" defer></script></body>');
         writeFileSync(idx, html);
       }
     },
